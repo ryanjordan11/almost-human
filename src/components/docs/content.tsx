@@ -145,14 +145,14 @@ const MODELS_JSON = `{
 function chatSnippets(base: string, stream = false) {
   const s = stream;
   return [
-    { label: "cURL", code: `curl ${base}/chat/completions \\\n  -H "Authorization: Bearer $ZERO_LABS_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{\n    "model": "${M}",\n    "messages": [\n      {"role": "user", "content": "What is the meaning of life?"}\n    ]${s ? `,\n    "stream": true` : ""}\n  }'${s ? " --no-buffer" : ""}` },
+    { label: "cURL", code: `curl ${base}/chat/completions \\\n  -H "Authorization: Bearer $(printenv 000_LABS_API_KEY)" \\\n  -H "Content-Type: application/json" \\\n  -d '{\n    "model": "${M}",\n    "messages": [\n      {"role": "user", "content": "What is the meaning of life?"}\n    ]${s ? `,\n    "stream": true` : ""}\n  }'${s ? " --no-buffer" : ""}` },
     { label: "Python", code: s
-      ? `from openai import OpenAI\n\nclient = OpenAI(base_url="${base}", api_key="<ZERO_LABS_API_KEY>")\n\nstream = client.chat.completions.create(\n    model="${M}",\n    messages=[{"role": "user", "content": "What is the meaning of life?"}],\n    stream=True,\n)\nfor chunk in stream:\n    print(chunk.choices[0].delta.content or "", end="", flush=True)`
-      : `from openai import OpenAI\n\nclient = OpenAI(\n    base_url="${base}",\n    api_key="<ZERO_LABS_API_KEY>",\n)\n\ncompletion = client.chat.completions.create(\n    model="${M}",\n    messages=[{"role": "user", "content": "What is the meaning of life?"}],\n)\nprint(completion.choices[0].message.content)` },
+      ? `import os\nfrom openai import OpenAI\n\nclient = OpenAI(base_url="${base}", api_key=os.environ.get("000_LABS_API_KEY"))\n\nstream = client.chat.completions.create(\n    model="${M}",\n    messages=[{"role": "user", "content": "What is the meaning of life?"}],\n    stream=True,\n)\nfor chunk in stream:\n    print(chunk.choices[0].delta.content or "", end="", flush=True)`
+      : `import os\nfrom openai import OpenAI\n\nclient = OpenAI(\n    base_url="${base}",\n    api_key=os.environ.get("000_LABS_API_KEY"),\n)\n\ncompletion = client.chat.completions.create(\n    model="${M}",\n    messages=[{"role": "user", "content": "What is the meaning of life?"}],\n)\nprint(completion.choices[0].message.content)` },
     { label: "TypeScript", code: s
-      ? `import OpenAI from "openai";\n\nconst client = new OpenAI({ baseURL: "${base}", apiKey: process.env.ZERO_LABS_API_KEY });\n\nconst stream = await client.chat.completions.create({\n  model: "${M}",\n  messages: [{ role: "user", content: "What is the meaning of life?" }],\n  stream: true,\n});\nfor await (const chunk of stream) {\n  process.stdout.write(chunk.choices[0]?.delta?.content ?? "");\n}`
-      : `import OpenAI from "openai";\n\nconst client = new OpenAI({\n  baseURL: "${base}",\n  apiKey: process.env.ZERO_LABS_API_KEY,\n});\n\nconst completion = await client.chat.completions.create({\n  model: "${M}",\n  messages: [{ role: "user", content: "What is the meaning of life?" }],\n});\nconsole.log(completion.choices[0].message.content);` },
-    { label: "Go", code: `package main\n\nimport (\n\t"context"\n\t"fmt"\n\n\t"github.com/openai/openai-go"\n\t"github.com/openai/openai-go/option"\n)\n\nfunc main() {\n\tclient := openai.NewClient(\n\t\toption.WithBaseURL("${base}/"),\n\t\toption.WithAPIKey("<ZERO_LABS_API_KEY>"),\n\t)\n\tresp, err := client.Chat.Completions.New(context.TODO(), openai.ChatCompletionNewParams{\n\t\tModel: "${M}",\n\t\tMessages: []openai.ChatCompletionMessageParamUnion{\n\t\t\topenai.UserMessage("What is the meaning of life?"),\n\t\t},\n\t})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(resp.Choices[0].Message.Content)\n}` },
+      ? `import OpenAI from "openai";\n\nconst client = new OpenAI({ baseURL: "${base}", apiKey: process.env["000_LABS_API_KEY"] });\n\nconst stream = await client.chat.completions.create({\n  model: "${M}",\n  messages: [{ role: "user", content: "What is the meaning of life?" }],\n  stream: true,\n});\nfor await (const chunk of stream) {\n  process.stdout.write(chunk.choices[0]?.delta?.content ?? "");\n}`
+      : `import OpenAI from "openai";\n\nconst client = new OpenAI({\n  baseURL: "${base}",\n  apiKey: process.env["000_LABS_API_KEY"],\n});\n\nconst completion = await client.chat.completions.create({\n  model: "${M}",\n  messages: [{ role: "user", content: "What is the meaning of life?" }],\n});\nconsole.log(completion.choices[0].message.content);` },
+    { label: "Go", code: `package main\n\nimport (\n\t"context"\n\t"fmt"\n\t"os"\n\n\t"github.com/openai/openai-go"\n\t"github.com/openai/openai-go/option"\n)\n\nfunc main() {\n\tclient := openai.NewClient(\n\t\toption.WithBaseURL("${base}/"),\n\t\toption.WithAPIKey(os.Getenv("000_LABS_API_KEY")),\n\t)\n\tresp, err := client.Chat.Completions.New(context.TODO(), openai.ChatCompletionNewParams{\n\t\tModel: "${M}",\n\t\tMessages: []openai.ChatCompletionMessageParamUnion{\n\t\t\topenai.UserMessage("What is the meaning of life?"),\n\t\t},\n\t})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(resp.Choices[0].Message.Content)\n}` },
   ];
 }
 
@@ -220,10 +220,10 @@ function Authentication() {
   return (
     <>
       <P>Authenticate every request with your API key as a bearer token in the <C>Authorization</C> header. Requests without a valid key return <C>401</C>.</P>
-      <CodeBlock label="HTTP header" code={`Authorization: Bearer sk-000-xxxxxxxxxxxxxxxxxxxxxxxx`} />
+      <CodeBlock label="HTTP header" code={`Authorization: Bearer <000_LABS_API_KEY>`} />
       <H2>Environment variables</H2>
-      <P>Most OpenAI-compatible tools read these two variables, so you can switch without code changes:</P>
-      <CodeBlock label="shell" code={`export OPENAI_BASE_URL="${base}"\nexport OPENAI_API_KEY="sk-000-..."`} />
+      <P>Store your 000 Labs key as <C>000_LABS_API_KEY</C>. Since the name begins with digits, use <C>env</C> to pass it to your application:</P>
+      <CodeBlock label="shell" code={`env 000_LABS_API_KEY="<your 000 Labs API key>" python3 app.py`} />
       <H2>Key options</H2>
       <Table head={["Option", "Effect when exceeded / not matched"]} rows={[
         ["Credit limit", <>Requests return <C>402</C> once the key's lifetime spend reaches its limit.</>],
@@ -279,7 +279,7 @@ function Models() {
     <>
       <Endpoint method="GET" path="/models" />
       <P>Returns every model your key can call, in the OpenAI list format.</P>
-      <CodeBlock label="cURL" code={`curl ${base}/models \\\n  -H "Authorization: Bearer $ZERO_LABS_API_KEY"`} />
+      <CodeBlock label="cURL" code={`curl ${base}/models \\\n  -H "Authorization: Bearer $(printenv 000_LABS_API_KEY)"`} />
       <H2>Response fields</H2>
       <Fields fields={[
         { name: "data[].id", type: "string", required: true, desc: <>Model ID to pass as <C>model</C>.</> },
@@ -381,7 +381,7 @@ function Errors() {
       <H3>500 Upstream timeout</H3><CodeBlock code={E500} />
       <H2>Retrying</H2>
       <P>Retry <C>429</C> and <C>5xx</C> with exponential backoff and jitter. The official SDKs retry twice by default; raise it with <C>max_retries</C>:</P>
-      <CodeBlock label="Python" code={`client = OpenAI(base_url=BASE, api_key=KEY, max_retries=5)`} />
+      <CodeBlock label="Python" code={`import os\nfrom openai import OpenAI\n\nclient = OpenAI(base_url="https://api.000labs.xyz/v1", api_key=os.environ.get("000_LABS_API_KEY"), max_retries=5)`} />
     </>
   );
 }
@@ -413,7 +413,7 @@ function Cursor() {
     <>
       <Ol items={[
         <>Open <b className="text-foreground">Cursor Settings → Models</b>.</>,
-        <>Under <b className="text-foreground">OpenAI API Key</b>, paste your <C>sk-000-</C> key and enable it.</>,
+        <>Under <b className="text-foreground">OpenAI API Key</b>, paste the value of your <C>000_LABS_API_KEY</C> and enable it.</>,
         <>Turn on <b className="text-foreground">Override OpenAI Base URL</b> and enter <C>{base}</C>.</>,
         <>Click <b className="text-foreground">+ Add model</b> and enter a model ID such as <C>anthropic/claude-3.5-sonnet</C>.</>,
         <>Click <b className="text-foreground">Verify</b>, then choose the model in Chat or Composer.</>,
@@ -426,8 +426,8 @@ function Continue() {
   const base = useApiBase();
   return (
     <>
-      <P>Add 000 Labs to <C>~/.continue/config.yaml</C>:</P>
-      <CodeBlock label="config.yaml" code={`models:\n  - name: Claude 3.5 Sonnet (000 Labs)\n    provider: openai\n    model: anthropic/claude-3.5-sonnet\n    apiBase: ${base}\n    apiKey: sk-000-...\n    roles: [chat, edit, apply]\n  - name: Codestral (000 Labs)\n    provider: openai\n    model: mistralai/codestral\n    apiBase: ${base}\n    apiKey: sk-000-...\n    roles: [autocomplete]`} />
+      <P>Save your key as the <C>000_LABS_API_KEY</C> secret in Continue, then add 000 Labs to <C>~/.continue/config.yaml</C>:</P>
+      <CodeBlock label="config.yaml" code={`models:\n  - name: Claude 3.5 Sonnet (000 Labs)\n    provider: openai\n    model: anthropic/claude-3.5-sonnet\n    apiBase: ${base}\n    apiKey: "\${{ secrets.000_LABS_API_KEY }}"\n    roles: [chat, edit, apply]\n  - name: Codestral (000 Labs)\n    provider: openai\n    model: mistralai/codestral\n    apiBase: ${base}\n    apiKey: "\${{ secrets.000_LABS_API_KEY }}"\n    roles: [autocomplete]`} />
     </>
   );
 }
@@ -435,8 +435,8 @@ function LibreChat() {
   const base = useApiBase();
   return (
     <>
-      <P>Add a custom endpoint to <C>librechat.yaml</C> and set <C>ZERO_LABS_API_KEY</C> in your <C>.env</C>:</P>
-      <CodeBlock label="librechat.yaml" code={`endpoints:\n  custom:\n    - name: "000 Labs"\n      apiKey: "\${ZERO_LABS_API_KEY}"\n      baseURL: "${base}"\n      models:\n        default: ["anthropic/claude-3.5-sonnet", "${M}"]\n        fetch: true\n      titleConvo: true\n      titleModel: "${M}"`} />
+      <P>Add a custom endpoint to <C>librechat.yaml</C> and set <C>000_LABS_API_KEY</C> in your <C>.env</C>:</P>
+      <CodeBlock label="librechat.yaml" code={`endpoints:\n  custom:\n    - name: "000 Labs"\n      apiKey: "\${000_LABS_API_KEY}"\n      baseURL: "${base}"\n      models:\n        default: ["anthropic/claude-3.5-sonnet", "${M}"]\n        fetch: true\n      titleConvo: true\n      titleModel: "${M}"`} />
     </>
   );
 }
@@ -446,11 +446,11 @@ function OpenWebUI() {
     <>
       <Ol items={[
         <>Open <b className="text-foreground">Admin Panel → Settings → Connections</b>.</>,
-        <>Under <b className="text-foreground">OpenAI API</b>, click <b className="text-foreground">+</b>, set the URL to <C>{base}</C> and paste your key.</>,
+        <>Under <b className="text-foreground">OpenAI API</b>, click <b className="text-foreground">+</b>, set the URL to <C>{base}</C> and paste the value of your <C>000_LABS_API_KEY</C>.</>,
         <>Save — every 000 Labs model appears in the model picker.</>,
       ]} />
       <P>Or with Docker:</P>
-      <CodeBlock label="shell" code={`docker run -d -p 3000:8080 \\\n  -e OPENAI_API_BASE_URL="${base}" \\\n  -e OPENAI_API_KEY="sk-000-..." \\\n  ghcr.io/open-webui/open-webui:main`} />
+      <CodeBlock label="shell" code={`docker run -d -p 3000:8080 \\\n  -e OPENAI_API_BASE_URL="${base}" \\\n  -e OPENAI_API_KEY="$(printenv 000_LABS_API_KEY)" \\\n  ghcr.io/open-webui/open-webui:main`} />
     </>
   );
 }
@@ -458,8 +458,8 @@ function LangChain() {
   const base = useApiBase();
   return (
     <CodeTabs tabs={[
-      { label: "Python", code: `# pip install langchain-openai\nfrom langchain_openai import ChatOpenAI\n\nllm = ChatOpenAI(\n    model="anthropic/claude-3.5-sonnet",\n    base_url="${base}",\n    api_key="sk-000-...",\n)\nprint(llm.invoke("Explain RAG in one sentence.").content)` },
-      { label: "TypeScript", code: `// npm i @langchain/openai\nimport { ChatOpenAI } from "@langchain/openai";\n\nconst llm = new ChatOpenAI({\n  model: "anthropic/claude-3.5-sonnet",\n  apiKey: process.env.ZERO_LABS_API_KEY,\n  configuration: { baseURL: "${base}" },\n});\nconsole.log((await llm.invoke("Explain RAG in one sentence.")).content);` },
+      { label: "Python", code: `# pip install langchain-openai\nimport os\nfrom langchain_openai import ChatOpenAI\n\nllm = ChatOpenAI(\n    model="anthropic/claude-3.5-sonnet",\n    base_url="${base}",\n    api_key=os.environ.get("000_LABS_API_KEY"),\n)\nprint(llm.invoke("Explain RAG in one sentence.").content)` },
+      { label: "TypeScript", code: `// npm i @langchain/openai\nimport { ChatOpenAI } from "@langchain/openai";\n\nconst llm = new ChatOpenAI({\n  model: "anthropic/claude-3.5-sonnet",\n  apiKey: process.env["000_LABS_API_KEY"],\n  configuration: { baseURL: "${base}" },\n});\nconsole.log((await llm.invoke("Explain RAG in one sentence.")).content);` },
     ]} />
   );
 }
@@ -468,7 +468,7 @@ function LlamaIndex() {
   return (
     <>
       <P>Use <C>OpenAILike</C> so LlamaIndex accepts any model ID:</P>
-      <CodeBlock label="Python" code={`# pip install llama-index-llms-openai-like\nfrom llama_index.llms.openai_like import OpenAILike\n\nllm = OpenAILike(\n    model="${M}",\n    api_base="${base}",\n    api_key="sk-000-...",\n    is_chat_model=True,\n    context_window=128000,\n)\nprint(llm.complete("Hello!"))`} />
+      <CodeBlock label="Python" code={`# pip install llama-index-llms-openai-like\nimport os\nfrom llama_index.llms.openai_like import OpenAILike\n\nllm = OpenAILike(\n    model="${M}",\n    api_base="${base}",\n    api_key=os.environ.get("000_LABS_API_KEY"),\n    is_chat_model=True,\n    context_window=128000,\n)\nprint(llm.complete("Hello!"))`} />
     </>
   );
 }
@@ -480,12 +480,12 @@ function OtherClients() {
       <Table head={["Setting", "Value"]} rows={[
         ["Provider", "OpenAI / OpenAI-compatible"],
         ["Base URL", <C>{base}</C>],
-        ["API key", <C>sk-000-…</C>],
+        ["API key", <>Value of <C>000_LABS_API_KEY</C></>],
         ["Model", <>Any ID from <Link to="/models" className="text-brand hover:underline">/models</Link></>],
       ]} />
       <H2>Ollama-style clients</H2>
       <P>000 Labs speaks the OpenAI protocol, not Ollama's native <C>/api/chat</C>. Most Ollama clients also support an "OpenAI-compatible" provider — choose that and use the values above.</P>
-      <CodeBlock label="Aider" code={`export OPENAI_API_BASE="${base}"\nexport OPENAI_API_KEY="sk-000-..."\naider --model openai/anthropic/claude-3.5-sonnet`} />
+      <CodeBlock label="Aider" code={`export OPENAI_API_BASE="${base}"\nexport OPENAI_API_KEY="$(printenv 000_LABS_API_KEY)"\naider --model openai/anthropic/claude-3.5-sonnet`} />
     </>
   );
 }
@@ -500,7 +500,7 @@ function Python() {
       <H2>Streaming</H2>
       <CodeBlock label="Python" code={chatSnippets(base, true)[1]!.code} />
       <H2>Async</H2>
-      <CodeBlock label="Python" code={`from openai import AsyncOpenAI\n\nclient = AsyncOpenAI(base_url="${base}", api_key="<ZERO_LABS_API_KEY>")\nresp = await client.chat.completions.create(model="${M}", messages=[{"role": "user", "content": "Hi"}])`} />
+      <CodeBlock label="Python" code={`import os\nfrom openai import AsyncOpenAI\n\nclient = AsyncOpenAI(base_url="${base}", api_key=os.environ.get("000_LABS_API_KEY"))\nresp = await client.chat.completions.create(model="${M}", messages=[{"role": "user", "content": "Hi"}])`} />
     </>
   );
 }
@@ -530,7 +530,7 @@ function Rust() {
   return (
     <>
       <CodeBlock label="Cargo.toml" code={`[dependencies]\nasync-openai = "0.28"\ntokio = { version = "1", features = ["full"] }`} />
-      <CodeBlock label="main.rs" code={`use async_openai::{config::OpenAIConfig, types::*, Client};\n\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let config = OpenAIConfig::new()\n        .with_api_base("${base}")\n        .with_api_key("<ZERO_LABS_API_KEY>");\n    let client = Client::with_config(config);\n\n    let request = CreateChatCompletionRequestArgs::default()\n        .model("${M}")\n        .messages([ChatCompletionRequestUserMessageArgs::default()\n            .content("What is the meaning of life?")\n            .build()?\n            .into()])\n        .build()?;\n\n    let response = client.chat().create(request).await?;\n    println!("{:?}", response.choices[0].message.content);\n    Ok(())\n}`} />
+      <CodeBlock label="main.rs" code={`use async_openai::{config::OpenAIConfig, types::*, Client};\n\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let config = OpenAIConfig::new()\n        .with_api_base("${base}")\n        .with_api_key(std::env::var("000_LABS_API_KEY")?);\n    let client = Client::with_config(config);\n\n    let request = CreateChatCompletionRequestArgs::default()\n        .model("${M}")\n        .messages([ChatCompletionRequestUserMessageArgs::default()\n            .content("What is the meaning of life?")\n            .build()?\n            .into()])\n        .build()?;\n\n    let response = client.chat().create(request).await?;\n    println!("{:?}", response.choices[0].message.content);\n    Ok(())\n}`} />
     </>
   );
 }
@@ -542,7 +542,7 @@ function Curl() {
       <H2>Streaming</H2>
       <CodeBlock label="Streaming" code={chatSnippets(base, true)[0]!.code} />
       <H2>List models</H2>
-      <CodeBlock label="Models" code={`curl ${base}/models -H "Authorization: Bearer $ZERO_LABS_API_KEY"`} />
+      <CodeBlock label="Models" code={`curl ${base}/models -H "Authorization: Bearer $(printenv 000_LABS_API_KEY)"`} />
     </>
   );
 }
@@ -577,9 +577,9 @@ export function consoleFor(slug: string, base: string): ConsoleSpec | null {
     return {
       title: "GET /v1/models",
       request: [
-        { label: "cURL", code: `curl ${base}/models \\\n  -H "Authorization: Bearer $ZERO_LABS_API_KEY"` },
-        { label: "Python", code: `from openai import OpenAI\n\nclient = OpenAI(base_url="${base}", api_key="<ZERO_LABS_API_KEY>")\nfor m in client.models.list():\n    print(m.id)` },
-        { label: "TypeScript", code: `import OpenAI from "openai";\n\nconst client = new OpenAI({ baseURL: "${base}", apiKey: process.env.ZERO_LABS_API_KEY });\nfor await (const m of client.models.list()) console.log(m.id);` },
+        { label: "cURL", code: `curl ${base}/models \\\n  -H "Authorization: Bearer $(printenv 000_LABS_API_KEY)"` },
+        { label: "Python", code: `import os\nfrom openai import OpenAI\n\nclient = OpenAI(base_url="${base}", api_key=os.environ.get("000_LABS_API_KEY"))\nfor m in client.models.list():\n    print(m.id)` },
+        { label: "TypeScript", code: `import OpenAI from "openai";\n\nconst client = new OpenAI({ baseURL: "${base}", apiKey: process.env["000_LABS_API_KEY"] });\nfor await (const m of client.models.list()) console.log(m.id);` },
         { label: "Go", code: `iter := client.Models.ListAutoPaging(context.TODO())\nfor iter.Next() {\n\tfmt.Println(iter.Current().ID)\n}` },
       ],
       responses: [{ label: "200", tone: "ok", code: MODELS_JSON }, { label: "401", tone: "err", code: E401 }],
