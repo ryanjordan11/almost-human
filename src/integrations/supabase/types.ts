@@ -85,10 +85,13 @@ export type Database = {
       }
       client_keys: {
         Row: {
+          allowed_ips: string[] | null
+          allowed_models: string[] | null
           billing_enabled: boolean
           created_at: string
           credit_balance: number
           credit_limit_usd: number | null
+          expires_at: string | null
           id: string
           is_active: boolean
           key_hash: string
@@ -99,10 +102,13 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          allowed_ips?: string[] | null
+          allowed_models?: string[] | null
           billing_enabled?: boolean
           created_at?: string
           credit_balance?: number
           credit_limit_usd?: number | null
+          expires_at?: string | null
           id?: string
           is_active?: boolean
           key_hash: string
@@ -113,10 +119,13 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          allowed_ips?: string[] | null
+          allowed_models?: string[] | null
           billing_enabled?: boolean
           created_at?: string
           credit_balance?: number
           credit_limit_usd?: number | null
+          expires_at?: string | null
           id?: string
           is_active?: boolean
           key_hash?: string
