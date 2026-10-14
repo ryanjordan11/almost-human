@@ -34,7 +34,7 @@ function Dashboard() {
   for (let i = 6; i >= 0; i--) days[new Date(Date.now() - i * 864e5).toISOString().slice(5, 10)] = 0;
   rows.forEach((r) => {
     const d = r.created_at.slice(5, 10);
-    if (d in days) days[d] += r.total_tokens;
+    if (days[d] !== undefined) days[d] = days[d]! + r.total_tokens;
   });
   const chart = Object.entries(days).map(([day, t]) => ({ day, tokens: t }));
 

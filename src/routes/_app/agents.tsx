@@ -34,7 +34,7 @@ function Agents() {
       system_prompt: f.system_prompt,
       temperature: f.temperature === "" ? null : Number(f.temperature),
     });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setF({ slug: "", model: "", description: "", system_prompt: "", temperature: "" });
     refresh();
   }

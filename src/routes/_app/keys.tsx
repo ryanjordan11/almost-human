@@ -44,7 +44,7 @@ function Keys() {
       rate_limit_rpm: rpm,
       billing_enabled: billing,
     });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setNewKey(key);
     setName("");
     refresh();

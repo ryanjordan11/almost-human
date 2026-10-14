@@ -28,7 +28,7 @@ function Providers() {
   async function add(e: React.FormEvent) {
     e.preventDefault();
     const { error } = await supabase.from("upstream_providers").insert({ ...form, is_default: !data?.length });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setForm({ ...form, api_key: "" });
     toast.success("Upstream added");
     refresh();

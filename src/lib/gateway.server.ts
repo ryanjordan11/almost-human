@@ -98,11 +98,11 @@ export async function handleChat(request: Request) {
   } catch {
     return err(400, "Invalid JSON body");
   }
-  const requested = typeof body.model === "string" ? body.model : "";
+  const requested = typeof body["model"] === "string" ? body["model"] : "";
   if (!requested) return err(400, "model is required");
-  if (!Array.isArray(body.messages)) return err(400, "messages must be an array");
+  if (!Array.isArray(body["messages"])) return err(400, "messages must be an array");
 
-  let messages = body.messages as Array<Record<string, unknown>>;
+  let messages = body["messages"] as Array<Record<string, unknown>>;
   let modelName = requested;
 
   // Agent resolution
@@ -116,7 +116,7 @@ export async function handleChat(request: Request) {
       .maybeSingle();
     if (!agent) return err(404, `Agent ${requested} not found`);
     if (agent.system_prompt) messages = [{ role: "system", content: agent.system_prompt }, ...messages];
-    if (agent.temperature != null && body.temperature == null) body.temperature = Number(agent.temperature);
+    if (agent.temperature != null && body["temperature"] == null) body["temperature"] = Number(agent.temperature);
     modelName = agent.model;
   }
 
@@ -138,9 +138,9 @@ export async function handleChat(request: Request) {
   const provider = providers?.[0];
   if (!provider) return err(503, "No active upstream provider configured", "api_error");
 
-  const stream = body.stream === true;
+  const stream = body["stream"] === true;
   const payload: Record<string, unknown> = { ...body, model: upstreamModel, messages };
-  if (stream) payload.stream_options = { include_usage: true };
+  if (stream) payload["stream_options"] = { include_usage: true };
 
   const log = async (status: number, usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number }, error?: string) => {
     const credits = status === 200 ? computeCredits(usage, route ?? DEFAULT_PRICING) : 0;
@@ -160,7 +160,7 @@ export async function handleChat(request: Request) {
       credits_charged: key.billing_enabled ? credits : 0,
     }).select("id").single();
     if (key.billing_enabled && credits > 0) {
-      await db.rpc("charge_key_credits", { _key_id: key.id, _amount: credits, _log_id: row?.id ?? null });
+      await db.rpc("charge_key_credits", { _key_id: key.id, _amount: credits, _log_id: row?.id as string });
     }
     await db.from("client_keys").update({ last_used_at: new Date().toISOString() }).eq("id", key.id);
   };

@@ -40,11 +40,11 @@ function Models() {
       input_price_per_1k: f.inp,
       output_price_per_1k: f.out,
     });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setF({ ...f, alias: "", upstream_model: "" });
     refresh();
   }
-  async function update(id: string, patch: Record<string, unknown>) {
+  async function update(id: string, patch: { input_price_per_1k?: number; output_price_per_1k?: number; is_active?: boolean }) {
     await supabase.from("model_routes").update(patch).eq("id", id);
     refresh();
   }

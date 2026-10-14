@@ -31,9 +31,9 @@ function Billing() {
 
   async function topup(e: React.FormEvent) {
     e.preventDefault();
-    if (!keyId) return toast.error("Choose a key");
-    const { error } = await supabase.rpc("add_key_credits", { _key_id: keyId, _amount: amount, _note: note || undefined });
-    if (error) return toast.error(error.message);
+    if (!keyId) { toast.error("Choose a key"); return; }
+    const { error } = await supabase.rpc("add_key_credits", { _key_id: keyId, _amount: amount, ...(note ? { _note: note } : {}) });
+    if (error) { toast.error(error.message); return; }
     toast.success("Credits added");
     setNote("");
     qc.invalidateQueries({ queryKey: ["keys"] });
