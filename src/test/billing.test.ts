@@ -1,17 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { canSpend, computeCredits } from "@/lib/billing";
+import { canSpend, customerCharge, pricePerMillion, upstreamCost } from "@/lib/billing";
+
+const p = { cost_input_per_m: 2, cost_output_per_m: 8, margin_pct: 25 };
 
 describe("token billing", () => {
-  it("charges per 1K input and output tokens at the model's prices", () => {
-    expect(computeCredits({ prompt_tokens: 2000, completion_tokens: 500 }, { input_price_per_1k: 1, output_price_per_1k: 4 })).toBe(4);
+  it("adds the margin on top of upstream cost per million tokens", () => {
+    expect(pricePerMillion(2, 25)).toBe(2.5);
+  });
+  it("charges the customer per million input and output tokens with margin", () => {
+    // 1M in @ 2.5 + 0.5M out @ 10 = 7.5
+    expect(customerCharge({ prompt_tokens: 1_000_000, completion_tokens: 500_000 }, p)).toBe(7.5);
+  });
+  it("tracks upstream cost without margin", () => {
+    expect(upstreamCost({ prompt_tokens: 1_000_000, completion_tokens: 500_000 }, p)).toBe(6);
   });
   it("charges nothing when no usage is reported", () => {
-    expect(computeCredits(undefined, { input_price_per_1k: 1, output_price_per_1k: 1 })).toBe(0);
+    expect(customerCharge(undefined, p)).toBe(0);
   });
-  it("blocks billed keys at zero balance", () => {
-    expect(canSpend({ billing_enabled: true, credit_balance: 0 })).toBe(false);
+  it("blocks customers at zero balance", () => {
+    expect(canSpend(0, false)).toBe(false);
   });
-  it("lets keys without billing run regardless of balance", () => {
-    expect(canSpend({ billing_enabled: false, credit_balance: 0 })).toBe(true);
+  it("never blocks the admin", () => {
+    expect(canSpend(0, true)).toBe(true);
   });
 });

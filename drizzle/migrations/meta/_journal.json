@@ -15,6 +15,20 @@
       "when": 1791936165333,
       "tag": "0001_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1791936649511,
+      "tag": "0002_roles_platform_catalog_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1791936694329,
+      "tag": "0003_model_tags_speed",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,6 @@
 // OpenAI-compatible gateway core. Server-only.
-import { canSpend, computeCredits, DEFAULT_PRICING } from "./billing";
+import { canSpend, customerCharge, upstreamCost } from "./billing";
+
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -25,44 +26,49 @@ async function getAdmin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   return supabaseAdmin;
 }
-
 type Admin = Awaited<ReturnType<typeof getAdmin>>;
 
-async function authenticate(request: Request, db: Admin) {
-  const auth = request.headers.get("authorization") ?? "";
-  const token = auth.replace(/^Bearer\s+/i, "").trim();
+export type Caller = { userId: string; keyId: string | null; rpm: number | null };
+
+async function authenticate(request: Request, db: Admin): Promise<{ caller: Caller } | { error: Response }> {
+  const token = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
   if (!token) return { error: err(401, "Missing API key", "authentication_error") };
-  const hash = await sha256Hex(token);
   const { data: key } = await db
     .from("client_keys")
-    .select("id,user_id,rate_limit_rpm,is_active,billing_enabled,credit_balance")
-    .eq("key_hash", hash)
+    .select("id,user_id,rate_limit_rpm,is_active")
+    .eq("key_hash", await sha256Hex(token))
     .maybeSingle();
   if (!key || !key.is_active) return { error: err(401, "Invalid API key", "authentication_error") };
-  return { key };
+  return { caller: { userId: key.user_id, keyId: key.id, rpm: key.rate_limit_rpm } };
 }
 
 export async function handleModels(request: Request) {
   const db = await getAdmin();
   const a = await authenticate(request, db);
-  if (a.error) return a.error;
-  const uid = a.key.user_id;
-  const [{ data: routes }, { data: agents }] = await Promise.all([
-    db.from("model_routes").select("alias,created_at").eq("user_id", uid).eq("is_active", true),
-    db.from("agents").select("slug,created_at").eq("user_id", uid).eq("is_active", true),
+  if ("error" in a) return a.error;
+  const [{ data: models }, { data: agents }] = await Promise.all([
+    db.rpc("list_public_models"),
+    db.from("agents").select("slug,created_at").eq("is_active", true),
   ]);
-  const toObj = (id: string, created: string, owned_by: string) => ({
-    id,
-    object: "model",
-    created: Math.floor(new Date(created).getTime() / 1000),
-    owned_by,
-  });
+  const now = Math.floor(Date.now() / 1000);
   return Response.json(
     {
       object: "list",
       data: [
-        ...(routes ?? []).map((r) => toObj(r.alias, r.created_at, "000labs")),
-        ...(agents ?? []).map((g) => toObj(`agent:${g.slug}`, g.created_at, "000labs-agent")),
+        ...(models ?? []).map((m) => ({
+          id: m.id,
+          object: "model",
+          created: now,
+          owned_by: m.provider_label ?? "000labs",
+          context_length: m.context_window,
+          pricing: { prompt_per_m: m.input_price_per_m, completion_per_m: m.output_price_per_m },
+        })),
+        ...(agents ?? []).map((g) => ({
+          id: `agent:${g.slug}`,
+          object: "model",
+          created: Math.floor(new Date(g.created_at).getTime() / 1000),
+          owned_by: "000labs-agent",
+        })),
       ],
     },
     { headers: CORS },
@@ -70,47 +76,53 @@ export async function handleModels(request: Request) {
 }
 
 export async function handleChat(request: Request) {
-  const started = Date.now();
   const db = await getAdmin();
   const a = await authenticate(request, db);
-  if (a.error) return a.error;
-  const key = a.key;
-  const uid = key.user_id;
-
-  // Rate limit: requests per rolling minute per key
-  const since = new Date(Date.now() - 60_000).toISOString();
-  const { count } = await db
-    .from("request_logs")
-    .select("id", { count: "exact", head: true })
-    .eq("client_key_id", key.id)
-    .gte("created_at", since);
-  if ((count ?? 0) >= key.rate_limit_rpm) {
-    return err(429, `Rate limit exceeded (${key.rate_limit_rpm} requests/min)`, "rate_limit_error");
-  }
-
-  if (!canSpend(key)) {
-    return err(402, "Insufficient credits. Top up this API key to continue.", "insufficient_quota");
-  }
-
+  if ("error" in a) return a.error;
   let body: Record<string, unknown>;
   try {
     body = await request.json();
   } catch {
     return err(400, "Invalid JSON body");
   }
+  return runChat(a.caller, body);
+}
+
+/** Shared by the public API and the in-browser Playground. */
+export async function runChat(caller: Caller, body: Record<string, unknown>): Promise<Response> {
+  const started = Date.now();
+  const db = await getAdmin();
+
+  if (caller.keyId && caller.rpm) {
+    const { count } = await db
+      .from("request_logs")
+      .select("id", { count: "exact", head: true })
+      .eq("client_key_id", caller.keyId)
+      .gte("created_at", new Date(Date.now() - 60_000).toISOString());
+    if ((count ?? 0) >= caller.rpm) {
+      return err(429, `Rate limit exceeded (${caller.rpm} requests/min)`, "rate_limit_error");
+    }
+  }
+
+  const [{ data: account }, { data: adminRole }] = await Promise.all([
+    db.from("customer_accounts").select("balance_usd").eq("user_id", caller.userId).maybeSingle(),
+    db.from("user_roles").select("id").eq("user_id", caller.userId).eq("role", "admin").maybeSingle(),
+  ]);
+  const isAdmin = !!adminRole;
+  if (!canSpend(Number(account?.balance_usd ?? 0), isAdmin)) {
+    return err(402, "Insufficient balance. Add credits in your dashboard to continue.", "insufficient_quota");
+  }
+
   const requested = typeof body["model"] === "string" ? body["model"] : "";
   if (!requested) return err(400, "model is required");
   if (!Array.isArray(body["messages"])) return err(400, "messages must be an array");
-
   let messages = body["messages"] as Array<Record<string, unknown>>;
   let modelName = requested;
 
-  // Agent resolution
   if (requested.startsWith("agent:")) {
     const { data: agent } = await db
       .from("agents")
       .select("*")
-      .eq("user_id", uid)
       .eq("slug", requested.slice(6))
       .eq("is_active", true)
       .maybeSingle();
@@ -120,49 +132,60 @@ export async function handleChat(request: Request) {
     modelName = agent.model;
   }
 
-  // Model routing
   const { data: route } = await db
     .from("model_routes")
-    .select("upstream_model,provider_id,input_price_per_1k,output_price_per_1k")
-    .eq("user_id", uid)
+    .select("upstream_model,provider_id,cost_input_per_m,cost_output_per_m,margin_pct")
     .eq("alias", modelName)
     .eq("is_active", true)
     .maybeSingle();
+  if (!route && !isAdmin) return err(404, `Model ${modelName} is not available`, "invalid_request_error");
   const upstreamModel = route?.upstream_model ?? modelName;
+  const pricing = route ?? { cost_input_per_m: 0, cost_output_per_m: 0, margin_pct: 0 };
 
-  let providerQ = db.from("upstream_providers").select("*").eq("user_id", uid).eq("is_active", true);
+  let providerQ = db.from("upstream_providers").select("*").eq("is_active", true);
   providerQ = route?.provider_id
     ? providerQ.eq("id", route.provider_id)
     : providerQ.order("is_default", { ascending: false }).order("created_at");
   const { data: providers } = await providerQ.limit(1);
   const provider = providers?.[0];
-  if (!provider) return err(503, "No active upstream provider configured", "api_error");
+  if (!provider) return err(503, "No upstream provider available", "api_error");
 
   const stream = body["stream"] === true;
   const payload: Record<string, unknown> = { ...body, model: upstreamModel, messages };
   if (stream) payload["stream_options"] = { include_usage: true };
 
-  const log = async (status: number, usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number }, error?: string) => {
-    const credits = status === 200 ? computeCredits(usage, route ?? DEFAULT_PRICING) : 0;
-    const { data: row } = await db.from("request_logs").insert({
-      user_id: uid,
-      client_key_id: key.id,
-      requested_model: requested,
-      upstream_model: upstreamModel,
-      provider_id: provider.id,
-      status,
-      latency_ms: Date.now() - started,
-      prompt_tokens: usage?.prompt_tokens ?? 0,
-      completion_tokens: usage?.completion_tokens ?? 0,
-      total_tokens: usage?.total_tokens ?? 0,
-      stream,
-      error: error?.slice(0, 2000) ?? null,
-      credits_charged: key.billing_enabled ? credits : 0,
-    }).select("id").single();
-    if (key.billing_enabled && credits > 0) {
-      await db.rpc("charge_key_credits", { _key_id: key.id, _amount: credits, _log_id: row?.id as string });
+  const log = async (
+    status: number,
+    usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number },
+    error?: string,
+  ) => {
+    const charge = status === 200 && !isAdmin ? customerCharge(usage, pricing) : 0;
+    const { data: row } = await db
+      .from("request_logs")
+      .insert({
+        user_id: caller.userId,
+        client_key_id: caller.keyId,
+        requested_model: requested,
+        upstream_model: upstreamModel,
+        provider_id: provider.id,
+        status,
+        latency_ms: Date.now() - started,
+        prompt_tokens: usage?.prompt_tokens ?? 0,
+        completion_tokens: usage?.completion_tokens ?? 0,
+        total_tokens: usage?.total_tokens ?? 0,
+        stream,
+        error: error?.slice(0, 2000) ?? null,
+        cost_usd: charge,
+        upstream_cost_usd: status === 200 ? upstreamCost(usage, pricing) : 0,
+      })
+      .select("id")
+      .single();
+    if (charge > 0) {
+      await db.rpc("charge_account", { _user_id: caller.userId, _amount: charge, _log_id: row?.id as string });
     }
-    await db.from("client_keys").update({ last_used_at: new Date().toISOString() }).eq("id", key.id);
+    if (caller.keyId) {
+      await db.from("client_keys").update({ last_used_at: new Date().toISOString() }).eq("id", caller.keyId);
+    }
   };
 
   let upstream: Response;
@@ -193,7 +216,6 @@ export async function handleChat(request: Request) {
     return Response.json(json, { headers: CORS });
   }
 
-  // Stream pass-through while capturing the final usage chunk
   const decoder = new TextDecoder();
   let buffer = "";
   let usage: Record<string, number> | undefined;
@@ -210,7 +232,7 @@ export async function handleChat(request: Request) {
           const p = JSON.parse(d);
           if (p.usage) usage = p.usage;
         } catch {
-          /* partial */
+          /* partial line */
         }
       }
     },

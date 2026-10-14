@@ -1,18 +1,31 @@
-export type Pricing = { input_price_per_1k: number; output_price_per_1k: number };
+export type ModelPricing = { cost_input_per_m: number; cost_output_per_m: number; margin_pct: number };
+export type Usage = { prompt_tokens?: number; completion_tokens?: number } | undefined;
 
-// Default when a model has no route: 1 credit per 1K tokens each way.
-export const DEFAULT_PRICING: Pricing = { input_price_per_1k: 1, output_price_per_1k: 1 };
+const round = (n: number) => Math.round(n * 1e8) / 1e8;
 
-export function computeCredits(
-  usage: { prompt_tokens?: number; completion_tokens?: number } | undefined,
-  pricing: Pricing,
-): number {
-  const p = usage?.prompt_tokens ?? 0;
-  const c = usage?.completion_tokens ?? 0;
-  const raw = (p / 1000) * Number(pricing.input_price_per_1k) + (c / 1000) * Number(pricing.output_price_per_1k);
-  return Math.round(raw * 1e6) / 1e6;
+/** Customer price per 1M tokens = upstream cost × (1 + margin%). */
+export function pricePerMillion(cost: number, marginPct: number): number {
+  return round(Number(cost) * (1 + Number(marginPct) / 100));
 }
 
-export function canSpend(key: { billing_enabled: boolean; credit_balance: number }): boolean {
-  return !key.billing_enabled || Number(key.credit_balance) > 0;
+/** Upstream cost in USD for a request. */
+export function upstreamCost(usage: Usage, p: ModelPricing): number {
+  const i = usage?.prompt_tokens ?? 0;
+  const o = usage?.completion_tokens ?? 0;
+  return round((i / 1e6) * Number(p.cost_input_per_m) + (o / 1e6) * Number(p.cost_output_per_m));
+}
+
+/** Amount charged to the customer in USD for a request. */
+export function customerCharge(usage: Usage, p: ModelPricing): number {
+  const i = usage?.prompt_tokens ?? 0;
+  const o = usage?.completion_tokens ?? 0;
+  return round(
+    (i / 1e6) * pricePerMillion(p.cost_input_per_m, p.margin_pct) +
+      (o / 1e6) * pricePerMillion(p.cost_output_per_m, p.margin_pct),
+  );
+}
+
+/** Admins are never blocked; customers need a positive balance. */
+export function canSpend(balanceUsd: number, isAdmin: boolean): boolean {
+  return isAdmin || Number(balanceUsd) > 0;
 }

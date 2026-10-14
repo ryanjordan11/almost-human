@@ -9,12 +9,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { Empty, PageHeader, meta } from "@/components/PageHeader";
+import { Empty, PageHeader } from "@/components/PageHeader";
 
-export const Route = createFileRoute("/_app/providers")({
-  head: () => meta("Upstreams", "Manage upstream API keys and endpoints such as AI Hub Mix."),
-  component: Providers,
-});
+export const Route = createFileRoute("/_app/admin/providers")({ component: Providers });
 
 function Providers() {
   const qc = useQueryClient();
@@ -38,36 +35,27 @@ function Providers() {
     await supabase.from("upstream_providers").update(patch).eq("id", id);
     refresh();
   }
-  async function remove(id: string) {
-    if (!confirm("Delete this upstream?")) return;
-    await supabase.from("upstream_providers").delete().eq("id", id);
-    refresh();
-  }
 
   return (
     <div className="max-w-4xl">
-      <PageHeader title="Upstreams" description="OpenAI-compatible endpoints the gateway forwards to. The default is used when a model has no explicit route." />
-      <form onSubmit={add} className="mb-8 grid gap-4 rounded border bg-card p-5 md:grid-cols-[1fr_1.5fr_1.5fr_auto] md:items-end">
+      <PageHeader title="Upstreams" description="OpenAI-compatible endpoints requests are forwarded to. Models without an explicit upstream use the default." />
+      <form onSubmit={add} className="mb-8 grid gap-4 rounded-lg border bg-card p-5 md:grid-cols-[1fr_1.5fr_1.5fr_auto] md:items-end">
         <div className="space-y-2"><Label>Name</Label><Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
         <div className="space-y-2"><Label>Base URL</Label><Input required value={form.base_url} onChange={(e) => setForm({ ...form, base_url: e.target.value })} /></div>
         <div className="space-y-2"><Label>API key</Label><Input required type="password" value={form.api_key} onChange={(e) => setForm({ ...form, api_key: e.target.value })} /></div>
         <Button>Add</Button>
       </form>
-      {!data?.length ? (
-        <Empty>No upstreams yet. Add your AI Hub Mix key above.</Empty>
-      ) : (
-        <div className="divide-y rounded border">
+      {!data?.length ? <Empty>No upstreams yet. Add your AI Hub Mix key above.</Empty> : (
+        <div className="divide-y rounded-lg border">
           {data.map((p) => (
             <div key={p.id} className="flex items-center gap-4 p-4">
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 font-medium">
-                  {p.name} {p.is_default && <Badge>default</Badge>}
-                </div>
+                <div className="flex items-center gap-2 font-medium">{p.name} {p.is_default && <Badge>default</Badge>}</div>
                 <p className="truncate font-mono text-xs text-muted-foreground">{p.base_url} · key ••••{p.api_key.slice(-4)}</p>
               </div>
               {!p.is_default && <Button size="sm" variant="outline" onClick={() => update(p.id, { is_default: true })}>Make default</Button>}
               <Switch checked={p.is_active} onCheckedChange={(v) => update(p.id, { is_active: v })} />
-              <Button size="icon" variant="ghost" onClick={() => remove(p.id)} aria-label="Delete"><Trash2 className="h-4 w-4" /></Button>
+              <Button size="icon" variant="ghost" aria-label="Delete" onClick={async () => { if (confirm("Delete this upstream?")) { await supabase.from("upstream_providers").delete().eq("id", p.id); refresh(); } }}><Trash2 className="h-4 w-4" /></Button>
             </div>
           ))}
         </div>
