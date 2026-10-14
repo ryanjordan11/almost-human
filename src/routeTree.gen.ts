@@ -12,13 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AppAgentsRouteImport } from './routes/_app/agents'
-import { Route as AppBillingRouteImport } from './routes/_app/billing'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppKeysRouteImport } from './routes/_app/keys'
 import { Route as AppLogsRouteImport } from './routes/_app/logs'
-import { Route as AppModelsRouteImport } from './routes/_app/models'
-import { Route as AppProvidersRouteImport } from './routes/_app/providers'
 import { Route as V1ModelsRouteImport } from './routes/v1/models'
 import { Route as V1ChatCompletionsRouteImport } from './routes/v1/chat/completions'
 import { Route as ApiPublicV1ModelsRouteImport } from './routes/api/public/v1/models'
@@ -38,16 +34,6 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppAgentsRoute = AppAgentsRouteImport.update({
-  id: '/agents',
-  path: '/agents',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppBillingRoute = AppBillingRouteImport.update({
-  id: '/billing',
-  path: '/billing',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppDashboardRoute = AppDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -61,16 +47,6 @@ const AppKeysRoute = AppKeysRouteImport.update({
 const AppLogsRoute = AppLogsRouteImport.update({
   id: '/logs',
   path: '/logs',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppModelsRoute = AppModelsRouteImport.update({
-  id: '/models',
-  path: '/models',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppProvidersRoute = AppProvidersRouteImport.update({
-  id: '/providers',
-  path: '/providers',
   getParentRoute: () => AppRoute,
 } as any)
 const V1ModelsRoute = V1ModelsRouteImport.update({
@@ -98,13 +74,9 @@ const ApiPublicV1ChatCompletionsRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/agents': typeof AppAgentsRoute
-  '/billing': typeof AppBillingRoute
   '/dashboard': typeof AppDashboardRoute
   '/keys': typeof AppKeysRoute
   '/logs': typeof AppLogsRoute
-  '/models': typeof AppModelsRoute
-  '/providers': typeof AppProvidersRoute
   '/v1/models': typeof V1ModelsRoute
   '/v1/chat/completions': typeof V1ChatCompletionsRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
@@ -113,13 +85,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/agents': typeof AppAgentsRoute
-  '/billing': typeof AppBillingRoute
   '/dashboard': typeof AppDashboardRoute
   '/keys': typeof AppKeysRoute
   '/logs': typeof AppLogsRoute
-  '/models': typeof AppModelsRoute
-  '/providers': typeof AppProvidersRoute
   '/v1/models': typeof V1ModelsRoute
   '/v1/chat/completions': typeof V1ChatCompletionsRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
@@ -130,13 +98,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/auth': typeof AuthRoute
-  '/_app/agents': typeof AppAgentsRoute
-  '/_app/billing': typeof AppBillingRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/keys': typeof AppKeysRoute
   '/_app/logs': typeof AppLogsRoute
-  '/_app/models': typeof AppModelsRoute
-  '/_app/providers': typeof AppProvidersRoute
   '/v1/models': typeof V1ModelsRoute
   '/v1/chat/completions': typeof V1ChatCompletionsRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
@@ -147,13 +111,9 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
-    | '/agents'
-    | '/billing'
     | '/dashboard'
     | '/keys'
     | '/logs'
-    | '/models'
-    | '/providers'
     | '/v1/models'
     | '/v1/chat/completions'
     | '/api/public/v1/models'
@@ -162,13 +122,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
-    | '/agents'
-    | '/billing'
     | '/dashboard'
     | '/keys'
     | '/logs'
-    | '/models'
-    | '/providers'
     | '/v1/models'
     | '/v1/chat/completions'
     | '/api/public/v1/models'
@@ -178,13 +134,9 @@ export interface FileRouteTypes {
     | '/'
     | '/_app'
     | '/auth'
-    | '/_app/agents'
-    | '/_app/billing'
     | '/_app/dashboard'
     | '/_app/keys'
     | '/_app/logs'
-    | '/_app/models'
-    | '/_app/providers'
     | '/v1/models'
     | '/v1/chat/completions'
     | '/api/public/v1/models'
@@ -224,20 +176,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/agents': {
-      id: '/_app/agents'
-      path: '/agents'
-      fullPath: '/agents'
-      preLoaderRoute: typeof AppAgentsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/billing': {
-      id: '/_app/billing'
-      path: '/billing'
-      fullPath: '/billing'
-      preLoaderRoute: typeof AppBillingRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/dashboard': {
       id: '/_app/dashboard'
       path: '/dashboard'
@@ -257,20 +195,6 @@ declare module '@tanstack/react-router' {
       path: '/logs'
       fullPath: '/logs'
       preLoaderRoute: typeof AppLogsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/models': {
-      id: '/_app/models'
-      path: '/models'
-      fullPath: '/models'
-      preLoaderRoute: typeof AppModelsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/providers': {
-      id: '/_app/providers'
-      path: '/providers'
-      fullPath: '/providers'
-      preLoaderRoute: typeof AppProvidersRouteImport
       parentRoute: typeof AppRoute
     }
     '/v1/models': {
@@ -305,23 +229,15 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
-  AppAgentsRoute: typeof AppAgentsRoute
-  AppBillingRoute: typeof AppBillingRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppKeysRoute: typeof AppKeysRoute
   AppLogsRoute: typeof AppLogsRoute
-  AppModelsRoute: typeof AppModelsRoute
-  AppProvidersRoute: typeof AppProvidersRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppAgentsRoute: AppAgentsRoute,
-  AppBillingRoute: AppBillingRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppKeysRoute: AppKeysRoute,
   AppLogsRoute: AppLogsRoute,
-  AppModelsRoute: AppModelsRoute,
-  AppProvidersRoute: AppProvidersRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

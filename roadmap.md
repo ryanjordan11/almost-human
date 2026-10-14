@@ -5,7 +5,7 @@
 - [x] Customer accounts with USD balance; per-request deduction using per-million pricing with margin
 - [ ] Public landing + /models directory (OpenRouter-style: search, tags coding/reasoning/vision, context, tokens/sec, prompt/completion $/1M)
 - [ ] /playground: chat with any model in browser (signed-in, billed to wallet)
-- [ ] /docs: Python, Node/TypeScript, cURL, Cursor, Open WebUI
+- [ ] /docs: sidebar (Getting Started, API Reference, SDKs, Integrations incl. LangChain), tabbed code w/ copy, param tables, sample JSON, errors & rate limits, breadcrumbs
 - [ ] /dashboard customer console: keys, wallet, usage charts
 - [ ] /admin: providers, model pricing/margin, agents, customers & credits, analytics
 - [ ] High-contrast dark developer design
