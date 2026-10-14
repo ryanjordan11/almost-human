@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Empty, PageHeader, meta } from "@/components/PageHeader";
 
 export const Route = createFileRoute("/_app/logs")({
-  head: () => meta("Activity", "Your recent API requests with tokens, latency and cost."),
+  head: () => meta("Logs", "Every API request with status, model, tokens, latency and cost."),
   component: Logs,
 });
 
@@ -21,7 +21,7 @@ function Logs() {
   return (
     <div>
       <PageHeader
-        title="Activity"
+        title="Logs"
         description="Latest 200 requests."
         action={<Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}><RefreshCw className="mr-2 h-4 w-4" />Refresh</Button>}
       />
