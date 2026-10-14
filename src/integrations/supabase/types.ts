@@ -211,6 +211,7 @@ export type Database = {
           provider_label: string | null
           sort_order: number
           tags: string[]
+          typical_tps: number | null
           upstream_model: string
           user_id: string
         }
@@ -234,6 +235,7 @@ export type Database = {
           provider_label?: string | null
           sort_order?: number
           tags?: string[]
+          typical_tps?: number | null
           upstream_model: string
           user_id?: string
         }
@@ -257,6 +259,7 @@ export type Database = {
           provider_label?: string | null
           sort_order?: number
           tags?: string[]
+          typical_tps?: number | null
           upstream_model?: string
           user_id?: string
         }
