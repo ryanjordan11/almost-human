@@ -11,8 +11,8 @@
 - [x] High-contrast dark developer design
 - [ ] Credit purchases via checkout (blocked: needs user confirmation to enable payments)
 - [x] AI Hub Mix admin integration: account balance (user/self), model sync (user/available_models → catalog), upstream tokens list/create
-- [ ] Dashboard OpenRouter structure: Activity, Logs, Usage by API Key, API Keys (name + optional credit limit, no RPM), Credits, Settings (profile, preferences, notifications), quick links
-- [ ] Models: provider filter; expand roster (Cohere, xAI Grok, more OpenAI/Anthropic/Google/etc.)
-- [ ] Playground: multi-model side-by-side compare
+- [x] Dashboard OpenRouter structure: Activity, Logs, Usage by API Key, API Keys (name + optional credit limit, no RPM), Credits, Settings (profile, preferences, notifications), quick links
+- [x] Models: provider filter; expand roster (Cohere, xAI Grok, more OpenAI/Anthropic/Google/etc.)
+- [x] Playground: multi-model side-by-side compare
 - [ ] Docs v2: 3-column layout, method badges, parameters & schema page, streaming page, errors (401/402/429/500 JSON), integrations (Cursor, Continue, LibreChat, Open WebUI, LangChain, LlamaIndex, Ollama-compatible), SDKs (Python, Node, Go, Rust, cURL), right sticky console (cURL/Python/TS/Go + 200/401/429 responses), syntax highlighting
-- [ ] API keys: quota toggle (unlimited/presets/custom), expiration (never/7/30/90/custom), model allowlist, IP allowlist; table Name/Prefix/Quota/Models/Expiration/Last used/Actions
+- [x] API keys: quota toggle (unlimited/presets/custom), expiration (never/7/30/90/custom), model allowlist, IP allowlist; table Name/Prefix/Quota/Models/Expiration/Last used/Actions
