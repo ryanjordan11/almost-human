@@ -12,9 +12,12 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ModelsRouteImport } from './routes/models'
+import { Route as PlaygroundRouteImport } from './routes/playground'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppKeysRouteImport } from './routes/_app/keys'
 import { Route as AppLogsRouteImport } from './routes/_app/logs'
+import { Route as ApiPlaygroundRouteImport } from './routes/api/playground'
 import { Route as V1ModelsRouteImport } from './routes/v1/models'
 import { Route as V1ChatCompletionsRouteImport } from './routes/v1/chat/completions'
 import { Route as ApiPublicV1ModelsRouteImport } from './routes/api/public/v1/models'
@@ -34,6 +37,16 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ModelsRoute = ModelsRouteImport.update({
+  id: '/models',
+  path: '/models',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlaygroundRoute = PlaygroundRouteImport.update({
+  id: '/playground',
+  path: '/playground',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppDashboardRoute = AppDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -48,6 +61,11 @@ const AppLogsRoute = AppLogsRouteImport.update({
   id: '/logs',
   path: '/logs',
   getParentRoute: () => AppRoute,
+} as any)
+const ApiPlaygroundRoute = ApiPlaygroundRouteImport.update({
+  id: '/api/playground',
+  path: '/api/playground',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const V1ModelsRoute = V1ModelsRouteImport.update({
   id: '/v1/models',
@@ -74,9 +92,12 @@ const ApiPublicV1ChatCompletionsRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/models': typeof ModelsRoute
+  '/playground': typeof PlaygroundRoute
   '/dashboard': typeof AppDashboardRoute
   '/keys': typeof AppKeysRoute
   '/logs': typeof AppLogsRoute
+  '/api/playground': typeof ApiPlaygroundRoute
   '/v1/models': typeof V1ModelsRoute
   '/v1/chat/completions': typeof V1ChatCompletionsRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
@@ -85,9 +106,12 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/models': typeof ModelsRoute
+  '/playground': typeof PlaygroundRoute
   '/dashboard': typeof AppDashboardRoute
   '/keys': typeof AppKeysRoute
   '/logs': typeof AppLogsRoute
+  '/api/playground': typeof ApiPlaygroundRoute
   '/v1/models': typeof V1ModelsRoute
   '/v1/chat/completions': typeof V1ChatCompletionsRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
@@ -98,9 +122,12 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/auth': typeof AuthRoute
+  '/models': typeof ModelsRoute
+  '/playground': typeof PlaygroundRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/keys': typeof AppKeysRoute
   '/_app/logs': typeof AppLogsRoute
+  '/api/playground': typeof ApiPlaygroundRoute
   '/v1/models': typeof V1ModelsRoute
   '/v1/chat/completions': typeof V1ChatCompletionsRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
@@ -111,9 +138,12 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/models'
+    | '/playground'
     | '/dashboard'
     | '/keys'
     | '/logs'
+    | '/api/playground'
     | '/v1/models'
     | '/v1/chat/completions'
     | '/api/public/v1/models'
@@ -122,9 +152,12 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/models'
+    | '/playground'
     | '/dashboard'
     | '/keys'
     | '/logs'
+    | '/api/playground'
     | '/v1/models'
     | '/v1/chat/completions'
     | '/api/public/v1/models'
@@ -134,9 +167,12 @@ export interface FileRouteTypes {
     | '/'
     | '/_app'
     | '/auth'
+    | '/models'
+    | '/playground'
     | '/_app/dashboard'
     | '/_app/keys'
     | '/_app/logs'
+    | '/api/playground'
     | '/v1/models'
     | '/v1/chat/completions'
     | '/api/public/v1/models'
@@ -147,6 +183,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ModelsRoute: typeof ModelsRoute
+  PlaygroundRoute: typeof PlaygroundRoute
+  ApiPlaygroundRoute: typeof ApiPlaygroundRoute
   V1ModelsRoute: typeof V1ModelsRoute
   V1ChatCompletionsRoute: typeof V1ChatCompletionsRoute
   ApiPublicV1ModelsRoute: typeof ApiPublicV1ModelsRoute
@@ -176,6 +215,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/models': {
+      id: '/models'
+      path: '/models'
+      fullPath: '/models'
+      preLoaderRoute: typeof ModelsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/playground': {
+      id: '/playground'
+      path: '/playground'
+      fullPath: '/playground'
+      preLoaderRoute: typeof PlaygroundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/dashboard': {
       id: '/_app/dashboard'
       path: '/dashboard'
@@ -196,6 +249,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/logs'
       preLoaderRoute: typeof AppLogsRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/api/playground': {
+      id: '/api/playground'
+      path: '/api/playground'
+      fullPath: '/api/playground'
+      preLoaderRoute: typeof ApiPlaygroundRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/v1/models': {
       id: '/v1/models'
@@ -246,6 +306,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   AuthRoute: AuthRoute,
+  ModelsRoute: ModelsRoute,
+  PlaygroundRoute: PlaygroundRoute,
+  ApiPlaygroundRoute: ApiPlaygroundRoute,
   V1ModelsRoute: V1ModelsRoute,
   V1ChatCompletionsRoute: V1ChatCompletionsRoute,
   ApiPublicV1ModelsRoute: ApiPublicV1ModelsRoute,
