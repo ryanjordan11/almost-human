@@ -14,12 +14,18 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ModelsRouteImport } from './routes/models'
 import { Route as PlaygroundRouteImport } from './routes/playground'
+import { Route as AppAdminRouteImport } from './routes/_app/admin'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppKeysRouteImport } from './routes/_app/keys'
 import { Route as AppLogsRouteImport } from './routes/_app/logs'
 import { Route as AppWalletRouteImport } from './routes/_app/wallet'
 import { Route as ApiPlaygroundRouteImport } from './routes/api/playground'
 import { Route as V1ModelsRouteImport } from './routes/v1/models'
+import { Route as AppAdminIndexRouteImport } from './routes/_app/admin.index'
+import { Route as AppAdminAgentsRouteImport } from './routes/_app/admin.agents'
+import { Route as AppAdminCustomersRouteImport } from './routes/_app/admin.customers'
+import { Route as AppAdminModelsRouteImport } from './routes/_app/admin.models'
+import { Route as AppAdminProvidersRouteImport } from './routes/_app/admin.providers'
 import { Route as V1ChatCompletionsRouteImport } from './routes/v1/chat/completions'
 import { Route as ApiPublicV1ModelsRouteImport } from './routes/api/public/v1/models'
 import { Route as ApiPublicV1ChatCompletionsRouteImport } from './routes/api/public/v1/chat/completions'
@@ -47,6 +53,11 @@ const PlaygroundRoute = PlaygroundRouteImport.update({
   id: '/playground',
   path: '/playground',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppAdminRoute = AppAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppDashboardRoute = AppDashboardRouteImport.update({
   id: '/dashboard',
@@ -78,6 +89,31 @@ const V1ModelsRoute = V1ModelsRouteImport.update({
   path: '/v1/models',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppAdminIndexRoute = AppAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppAdminRoute,
+} as any)
+const AppAdminAgentsRoute = AppAdminAgentsRouteImport.update({
+  id: '/agents',
+  path: '/agents',
+  getParentRoute: () => AppAdminRoute,
+} as any)
+const AppAdminCustomersRoute = AppAdminCustomersRouteImport.update({
+  id: '/customers',
+  path: '/customers',
+  getParentRoute: () => AppAdminRoute,
+} as any)
+const AppAdminModelsRoute = AppAdminModelsRouteImport.update({
+  id: '/models',
+  path: '/models',
+  getParentRoute: () => AppAdminRoute,
+} as any)
+const AppAdminProvidersRoute = AppAdminProvidersRouteImport.update({
+  id: '/providers',
+  path: '/providers',
+  getParentRoute: () => AppAdminRoute,
+} as any)
 const V1ChatCompletionsRoute = V1ChatCompletionsRouteImport.update({
   id: '/v1/chat/completions',
   path: '/v1/chat/completions',
@@ -100,13 +136,19 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/models': typeof ModelsRoute
   '/playground': typeof PlaygroundRoute
+  '/admin': typeof AppAdminRouteWithChildren
   '/dashboard': typeof AppDashboardRoute
   '/keys': typeof AppKeysRoute
   '/logs': typeof AppLogsRoute
   '/wallet': typeof AppWalletRoute
   '/api/playground': typeof ApiPlaygroundRoute
   '/v1/models': typeof V1ModelsRoute
+  '/admin/agents': typeof AppAdminAgentsRoute
+  '/admin/customers': typeof AppAdminCustomersRoute
+  '/admin/models': typeof AppAdminModelsRoute
+  '/admin/providers': typeof AppAdminProvidersRoute
   '/v1/chat/completions': typeof V1ChatCompletionsRoute
+  '/admin/': typeof AppAdminIndexRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
   '/api/public/v1/chat/completions': typeof ApiPublicV1ChatCompletionsRoute
 }
@@ -121,7 +163,12 @@ export interface FileRoutesByTo {
   '/wallet': typeof AppWalletRoute
   '/api/playground': typeof ApiPlaygroundRoute
   '/v1/models': typeof V1ModelsRoute
+  '/admin/agents': typeof AppAdminAgentsRoute
+  '/admin/customers': typeof AppAdminCustomersRoute
+  '/admin/models': typeof AppAdminModelsRoute
+  '/admin/providers': typeof AppAdminProvidersRoute
   '/v1/chat/completions': typeof V1ChatCompletionsRoute
+  '/admin': typeof AppAdminIndexRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
   '/api/public/v1/chat/completions': typeof ApiPublicV1ChatCompletionsRoute
 }
@@ -132,13 +179,19 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/models': typeof ModelsRoute
   '/playground': typeof PlaygroundRoute
+  '/_app/admin': typeof AppAdminRouteWithChildren
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/keys': typeof AppKeysRoute
   '/_app/logs': typeof AppLogsRoute
   '/_app/wallet': typeof AppWalletRoute
   '/api/playground': typeof ApiPlaygroundRoute
   '/v1/models': typeof V1ModelsRoute
+  '/_app/admin/agents': typeof AppAdminAgentsRoute
+  '/_app/admin/customers': typeof AppAdminCustomersRoute
+  '/_app/admin/models': typeof AppAdminModelsRoute
+  '/_app/admin/providers': typeof AppAdminProvidersRoute
   '/v1/chat/completions': typeof V1ChatCompletionsRoute
+  '/_app/admin/': typeof AppAdminIndexRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
   '/api/public/v1/chat/completions': typeof ApiPublicV1ChatCompletionsRoute
 }
@@ -149,13 +202,19 @@ export interface FileRouteTypes {
     | '/auth'
     | '/models'
     | '/playground'
+    | '/admin'
     | '/dashboard'
     | '/keys'
     | '/logs'
     | '/wallet'
     | '/api/playground'
     | '/v1/models'
+    | '/admin/agents'
+    | '/admin/customers'
+    | '/admin/models'
+    | '/admin/providers'
     | '/v1/chat/completions'
+    | '/admin/'
     | '/api/public/v1/models'
     | '/api/public/v1/chat/completions'
   fileRoutesByTo: FileRoutesByTo
@@ -170,7 +229,12 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/api/playground'
     | '/v1/models'
+    | '/admin/agents'
+    | '/admin/customers'
+    | '/admin/models'
+    | '/admin/providers'
     | '/v1/chat/completions'
+    | '/admin'
     | '/api/public/v1/models'
     | '/api/public/v1/chat/completions'
   id:
@@ -180,13 +244,19 @@ export interface FileRouteTypes {
     | '/auth'
     | '/models'
     | '/playground'
+    | '/_app/admin'
     | '/_app/dashboard'
     | '/_app/keys'
     | '/_app/logs'
     | '/_app/wallet'
     | '/api/playground'
     | '/v1/models'
+    | '/_app/admin/agents'
+    | '/_app/admin/customers'
+    | '/_app/admin/models'
+    | '/_app/admin/providers'
     | '/v1/chat/completions'
+    | '/_app/admin/'
     | '/api/public/v1/models'
     | '/api/public/v1/chat/completions'
   fileRoutesById: FileRoutesById
@@ -241,6 +311,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlaygroundRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/admin': {
+      id: '/_app/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AppAdminRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/dashboard': {
       id: '/_app/dashboard'
       path: '/dashboard'
@@ -283,6 +360,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof V1ModelsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/admin/': {
+      id: '/_app/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AppAdminIndexRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/_app/admin/agents': {
+      id: '/_app/admin/agents'
+      path: '/agents'
+      fullPath: '/admin/agents'
+      preLoaderRoute: typeof AppAdminAgentsRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/_app/admin/customers': {
+      id: '/_app/admin/customers'
+      path: '/customers'
+      fullPath: '/admin/customers'
+      preLoaderRoute: typeof AppAdminCustomersRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/_app/admin/models': {
+      id: '/_app/admin/models'
+      path: '/models'
+      fullPath: '/admin/models'
+      preLoaderRoute: typeof AppAdminModelsRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/_app/admin/providers': {
+      id: '/_app/admin/providers'
+      path: '/providers'
+      fullPath: '/admin/providers'
+      preLoaderRoute: typeof AppAdminProvidersRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
     '/v1/chat/completions': {
       id: '/v1/chat/completions'
       path: '/v1/chat/completions'
@@ -307,7 +419,28 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AppAdminRouteChildren {
+  AppAdminAgentsRoute: typeof AppAdminAgentsRoute
+  AppAdminCustomersRoute: typeof AppAdminCustomersRoute
+  AppAdminModelsRoute: typeof AppAdminModelsRoute
+  AppAdminProvidersRoute: typeof AppAdminProvidersRoute
+  AppAdminIndexRoute: typeof AppAdminIndexRoute
+}
+
+const AppAdminRouteChildren: AppAdminRouteChildren = {
+  AppAdminAgentsRoute: AppAdminAgentsRoute,
+  AppAdminCustomersRoute: AppAdminCustomersRoute,
+  AppAdminModelsRoute: AppAdminModelsRoute,
+  AppAdminProvidersRoute: AppAdminProvidersRoute,
+  AppAdminIndexRoute: AppAdminIndexRoute,
+}
+
+const AppAdminRouteWithChildren = AppAdminRoute._addFileChildren(
+  AppAdminRouteChildren,
+)
+
 interface AppRouteChildren {
+  AppAdminRoute: typeof AppAdminRouteWithChildren
   AppDashboardRoute: typeof AppDashboardRoute
   AppKeysRoute: typeof AppKeysRoute
   AppLogsRoute: typeof AppLogsRoute
@@ -315,6 +448,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAdminRoute: AppAdminRouteWithChildren,
   AppDashboardRoute: AppDashboardRoute,
   AppKeysRoute: AppKeysRoute,
   AppLogsRoute: AppLogsRoute,

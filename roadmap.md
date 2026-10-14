@@ -3,10 +3,11 @@
 - [x] Brand as "000 Labs"
 - [x] Roles: admin-only area; platform-wide providers, models, agents
 - [x] Customer accounts with USD balance; per-request deduction using per-million pricing with margin
-- [ ] Public landing + /models directory (OpenRouter-style: search, tags coding/reasoning/vision, context, tokens/sec, prompt/completion $/1M)
-- [ ] /playground: chat with any model in browser (signed-in, billed to wallet)
+- [x] Public landing + /models directory (OpenRouter-style: search, tags coding/reasoning/vision, context, tokens/sec, prompt/completion $/1M)
+- [x] /playground: chat with any model in browser (signed-in, billed to wallet)
 - [ ] /docs: sidebar (Getting Started, API Reference, SDKs, Integrations incl. LangChain), tabbed code w/ copy, param tables, sample JSON, errors & rate limits, breadcrumbs
-- [ ] /dashboard customer console: keys, wallet, usage charts
-- [ ] /admin: providers, model pricing/margin, agents, customers & credits, analytics
-- [ ] High-contrast dark developer design
+- [x] /dashboard customer console: keys, wallet, usage charts
+- [x] /admin: providers, model pricing/margin, agents, customers & credits, analytics
+- [x] High-contrast dark developer design
 - [ ] Credit purchases via checkout (blocked: needs user confirmation to enable payments)
+- [ ] AI Hub Mix admin integration: access key secret, account balance (user/self), model sync (user/available_models → catalog), upstream tokens list/create
