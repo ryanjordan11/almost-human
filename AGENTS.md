@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+- Public website and API addresses are centralized in `src/lib/origin.ts`; displayed API examples never derive their base from the preview origin.
 - Gateway logic lives in `src/lib/gateway.server.ts`; `/v1/*` and `/api/public/v1/*` routes are thin wrappers so the API stays reachable even if the site is private.
 - Client API keys are stored only as SHA-256 hashes; the gateway authenticates them with the service-role client inside the handler.
 - Billing is per customer account (USD wallet), charged through the service-role-only `charge_account` database function; pricing math (upstream cost × margin per 1M tokens) lives in `src/lib/billing.ts` with tests.

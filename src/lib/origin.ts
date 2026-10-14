@@ -1,8 +1,7 @@
-import { useEffect, useState } from "react";
+export const API_BASE_URL = "https://api.000labs.xyz/v1";
+export const SITE_URL = "https://000labs.xyz";
 
-/** API base URL shown in docs/snippets; resolves to the current site after hydration. */
+/** Canonical API base URL shared by docs, snippets, and the customer console. */
 export function useApiBase() {
-  const [base, setBase] = useState("https://<your-000labs-domain>/v1");
-  useEffect(() => setBase(`${window.location.origin}/v1`), []);
-  return base;
+  return API_BASE_URL;
 }

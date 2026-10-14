@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Use canonical production website/API addresses in all displayed examples and verify homepage/docs/customer console.
 - [x] Gateway proxy /v1/chat/completions, /v1/models (auth, rate limit, logs)
 - [x] Brand as "000 Labs"
 - [x] Roles: admin-only area; platform-wide providers, models, agents
