@@ -4,6 +4,7 @@ import { Columns2, Plus, Send, Trash2, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { getCatalog, type CatalogModel } from "@/lib/catalog.functions";
+import { isChatModel } from "@/lib/aihubmix-catalog";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -67,7 +68,8 @@ async function streamChat(body: Record<string, unknown>, onText: (t: string) => 
 }
 
 function Playground() {
-  const models = Route.useLoaderData();
+  const all = Route.useLoaderData();
+  const models = all.filter((m) => isChatModel(m.tags) && m.status_tag !== "deprecated");
   const { model: initial } = Route.useSearch();
   const { session, loading } = useAuth();
   const nextId = useRef(2);
