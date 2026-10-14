@@ -19,8 +19,8 @@
  */
 
 @theme inline {
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
+  --font-sans: var(--app-font-sans);
+  --font-mono: var(--app-font-mono);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -97,8 +97,8 @@
   --sidebar-accent-foreground: oklch(0.94 0.01 100);
   --sidebar-border: oklch(0.26 0.006 100);
   --sidebar-ring: oklch(0.88 0.2 128);
-  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --app-font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --app-font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 .dark {
@@ -144,5 +144,6 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family: var(--app-font-sans);
   }
 }
