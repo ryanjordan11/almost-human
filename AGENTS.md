@@ -18,3 +18,4 @@
 - AI Hub Mix management calls go through `/api/admin/aihubmix`, which verifies the admin role server-side and reads the `AIHUBMIX_ACCESS_KEY` secret.
 - Rate limits count `request_logs` rows per key in a rolling 60s window.
 - API key restrictions (expiry, model allowlist, IP allowlist, credit limit) are pure rules in `src/lib/key-rules.ts` and `src/lib/billing.ts`, enforced in the gateway; they are tested.
+- AI Hub Mix model sync reads the public directory (`/api/v1/models` + `/call/mdl_info`) through `src/lib/aihubmix-catalog.ts`; it inserts new models and updates only reported fields on existing ones (never margin, featured or curated values). Non-chat models are tagged by output type and kept out of the Playground.
