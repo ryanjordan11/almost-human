@@ -1,5 +1,6 @@
 // OpenAI-compatible gateway core. Server-only.
 import { canSpend, customerCharge, upstreamCost, withinKeyLimit } from "./billing";
+import { ipAllowed, isExpired, modelAllowed } from "./key-rules";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -28,18 +29,21 @@ async function getAdmin() {
 }
 type Admin = Awaited<ReturnType<typeof getAdmin>>;
 
-export type Caller = { userId: string; keyId: string | null; rpm: number | null; limitUsd?: number | null };
+export type Caller = { userId: string; keyId: string | null; rpm: number | null; limitUsd?: number | null; allowedModels?: string[] | null };
 
 async function authenticate(request: Request, db: Admin): Promise<{ caller: Caller } | { error: Response }> {
   const token = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
   if (!token) return { error: err(401, "Missing API key", "authentication_error") };
   const { data: key } = await db
     .from("client_keys")
-    .select("id,user_id,rate_limit_rpm,is_active,credit_limit_usd")
+    .select("id,user_id,rate_limit_rpm,is_active,credit_limit_usd,expires_at,allowed_models,allowed_ips")
     .eq("key_hash", await sha256Hex(token))
     .maybeSingle();
   if (!key || !key.is_active) return { error: err(401, "Invalid API key", "authentication_error") };
-  return { caller: { userId: key.user_id, keyId: key.id, rpm: key.rate_limit_rpm, limitUsd: key.credit_limit_usd } };
+  if (isExpired(key.expires_at)) return { error: err(401, "This API key has expired", "authentication_error") };
+  const ip = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+  if (!ipAllowed(ip, key.allowed_ips)) return { error: err(403, "Requests from this IP address are not allowed for this key", "permission_error") };
+  return { caller: { userId: key.user_id, keyId: key.id, rpm: key.rate_limit_rpm, limitUsd: key.credit_limit_usd, allowedModels: key.allowed_models } };
 }
 
 export async function handleModels(request: Request) {
@@ -124,6 +128,9 @@ export async function runChat(caller: Caller, body: Record<string, unknown>): Pr
   const requested = typeof body["model"] === "string" ? body["model"] : "";
   if (!requested) return err(400, "model is required");
   if (!Array.isArray(body["messages"])) return err(400, "messages must be an array");
+  if (!modelAllowed(requested, caller.allowedModels)) {
+    return err(403, `This API key is not allowed to use ${requested}`, "permission_error");
+  }
   let messages = body["messages"] as Array<Record<string, unknown>>;
   let modelName = requested;
 
