@@ -88,6 +88,7 @@ export type Database = {
           billing_enabled: boolean
           created_at: string
           credit_balance: number
+          credit_limit_usd: number | null
           id: string
           is_active: boolean
           key_hash: string
@@ -101,6 +102,7 @@ export type Database = {
           billing_enabled?: boolean
           created_at?: string
           credit_balance?: number
+          credit_limit_usd?: number | null
           id?: string
           is_active?: boolean
           key_hash: string
@@ -114,6 +116,7 @@ export type Database = {
           billing_enabled?: boolean
           created_at?: string
           credit_balance?: number
+          credit_limit_usd?: number | null
           id?: string
           is_active?: boolean
           key_hash?: string

@@ -36,6 +36,13 @@
       "when": 1791937426896,
       "tag": "0004_model_typical_speed",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1791937532704,
+      "tag": "0005_key_credit_limit",
+      "breakpoints": true
     }
   ]
 }
