@@ -10,4 +10,4 @@
 - [x] /admin: providers, model pricing/margin, agents, customers & credits, analytics
 - [x] High-contrast dark developer design
 - [ ] Credit purchases via checkout (blocked: needs user confirmation to enable payments)
-- [ ] AI Hub Mix admin integration (built; blocked: waiting for access key), account balance (user/self), model sync (user/available_models → catalog), upstream tokens list/create
+- [x] AI Hub Mix admin integration: account balance (user/self), model sync (user/available_models → catalog), upstream tokens list/create
