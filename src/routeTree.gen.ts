@@ -17,6 +17,7 @@ import { Route as PlaygroundRouteImport } from './routes/playground'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppKeysRouteImport } from './routes/_app/keys'
 import { Route as AppLogsRouteImport } from './routes/_app/logs'
+import { Route as AppWalletRouteImport } from './routes/_app/wallet'
 import { Route as ApiPlaygroundRouteImport } from './routes/api/playground'
 import { Route as V1ModelsRouteImport } from './routes/v1/models'
 import { Route as V1ChatCompletionsRouteImport } from './routes/v1/chat/completions'
@@ -62,6 +63,11 @@ const AppLogsRoute = AppLogsRouteImport.update({
   path: '/logs',
   getParentRoute: () => AppRoute,
 } as any)
+const AppWalletRoute = AppWalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => AppRoute,
+} as any)
 const ApiPlaygroundRoute = ApiPlaygroundRouteImport.update({
   id: '/api/playground',
   path: '/api/playground',
@@ -97,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AppDashboardRoute
   '/keys': typeof AppKeysRoute
   '/logs': typeof AppLogsRoute
+  '/wallet': typeof AppWalletRoute
   '/api/playground': typeof ApiPlaygroundRoute
   '/v1/models': typeof V1ModelsRoute
   '/v1/chat/completions': typeof V1ChatCompletionsRoute
@@ -111,6 +118,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AppDashboardRoute
   '/keys': typeof AppKeysRoute
   '/logs': typeof AppLogsRoute
+  '/wallet': typeof AppWalletRoute
   '/api/playground': typeof ApiPlaygroundRoute
   '/v1/models': typeof V1ModelsRoute
   '/v1/chat/completions': typeof V1ChatCompletionsRoute
@@ -127,6 +135,7 @@ export interface FileRoutesById {
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/keys': typeof AppKeysRoute
   '/_app/logs': typeof AppLogsRoute
+  '/_app/wallet': typeof AppWalletRoute
   '/api/playground': typeof ApiPlaygroundRoute
   '/v1/models': typeof V1ModelsRoute
   '/v1/chat/completions': typeof V1ChatCompletionsRoute
@@ -143,6 +152,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/keys'
     | '/logs'
+    | '/wallet'
     | '/api/playground'
     | '/v1/models'
     | '/v1/chat/completions'
@@ -157,6 +167,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/keys'
     | '/logs'
+    | '/wallet'
     | '/api/playground'
     | '/v1/models'
     | '/v1/chat/completions'
@@ -172,6 +183,7 @@ export interface FileRouteTypes {
     | '/_app/dashboard'
     | '/_app/keys'
     | '/_app/logs'
+    | '/_app/wallet'
     | '/api/playground'
     | '/v1/models'
     | '/v1/chat/completions'
@@ -250,6 +262,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLogsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/wallet': {
+      id: '/_app/wallet'
+      path: '/wallet'
+      fullPath: '/wallet'
+      preLoaderRoute: typeof AppWalletRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/api/playground': {
       id: '/api/playground'
       path: '/api/playground'
@@ -292,12 +311,14 @@ interface AppRouteChildren {
   AppDashboardRoute: typeof AppDashboardRoute
   AppKeysRoute: typeof AppKeysRoute
   AppLogsRoute: typeof AppLogsRoute
+  AppWalletRoute: typeof AppWalletRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppDashboardRoute: AppDashboardRoute,
   AppKeysRoute: AppKeysRoute,
   AppLogsRoute: AppLogsRoute,
+  AppWalletRoute: AppWalletRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
