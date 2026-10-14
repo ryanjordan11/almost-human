@@ -29,6 +29,13 @@
       "when": 1791936694329,
       "tag": "0003_model_tags_speed",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1791937426896,
+      "tag": "0004_model_typical_speed",
+      "breakpoints": true
     }
   ]
 }
