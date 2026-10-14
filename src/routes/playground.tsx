@@ -160,7 +160,9 @@ function Playground() {
 
 function ChatColumn({ col, models, canRemove, onModel, onRemove }: { col: Column; models: CatalogModel[]; canRemove: boolean; onModel: (m: string) => void; onRemove: () => void }) {
   const endRef = useRef<HTMLDivElement>(null);
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), [col.msgs]);
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [col.msgs]);
   const info = models.find((m) => m.id === col.model);
   return (
     <div className="flex min-h-0 flex-col rounded-lg border bg-card">
