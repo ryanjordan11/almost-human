@@ -52,7 +52,9 @@ export type Database = {
       }
       client_keys: {
         Row: {
+          billing_enabled: boolean
           created_at: string
+          credit_balance: number
           id: string
           is_active: boolean
           key_hash: string
@@ -63,7 +65,9 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          billing_enabled?: boolean
           created_at?: string
+          credit_balance?: number
           id?: string
           is_active?: boolean
           key_hash: string
@@ -74,7 +78,9 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          billing_enabled?: boolean
           created_at?: string
+          credit_balance?: number
           id?: string
           is_active?: boolean
           key_hash?: string
@@ -86,12 +92,58 @@ export type Database = {
         }
         Relationships: []
       }
+      credit_transactions: {
+        Row: {
+          amount: number
+          balance_after: number
+          client_key_id: string
+          created_at: string
+          id: string
+          kind: string
+          note: string | null
+          request_log_id: string | null
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          balance_after: number
+          client_key_id: string
+          created_at?: string
+          id?: string
+          kind: string
+          note?: string | null
+          request_log_id?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          balance_after?: number
+          client_key_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          note?: string | null
+          request_log_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credit_transactions_client_key_id_fkey"
+            columns: ["client_key_id"]
+            isOneToOne: false
+            referencedRelation: "client_keys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       model_routes: {
         Row: {
           alias: string
           created_at: string
           id: string
+          input_price_per_1k: number
           is_active: boolean
+          output_price_per_1k: number
           provider_id: string | null
           upstream_model: string
           user_id: string
@@ -100,7 +152,9 @@ export type Database = {
           alias: string
           created_at?: string
           id?: string
+          input_price_per_1k?: number
           is_active?: boolean
+          output_price_per_1k?: number
           provider_id?: string | null
           upstream_model: string
           user_id?: string
@@ -109,7 +163,9 @@ export type Database = {
           alias?: string
           created_at?: string
           id?: string
+          input_price_per_1k?: number
           is_active?: boolean
+          output_price_per_1k?: number
           provider_id?: string | null
           upstream_model?: string
           user_id?: string
@@ -129,6 +185,7 @@ export type Database = {
           client_key_id: string | null
           completion_tokens: number
           created_at: string
+          credits_charged: number
           error: string | null
           id: string
           latency_ms: number | null
@@ -145,6 +202,7 @@ export type Database = {
           client_key_id?: string | null
           completion_tokens?: number
           created_at?: string
+          credits_charged?: number
           error?: string | null
           id?: string
           latency_ms?: number | null
@@ -161,6 +219,7 @@ export type Database = {
           client_key_id?: string | null
           completion_tokens?: number
           created_at?: string
+          credits_charged?: number
           error?: string | null
           id?: string
           latency_ms?: number | null
@@ -221,7 +280,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      add_key_credits: {
+        Args: { _amount: number; _key_id: string; _note?: string }
+        Returns: number
+      }
+      charge_key_credits: {
+        Args: { _amount: number; _key_id: string; _log_id: string }
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never
