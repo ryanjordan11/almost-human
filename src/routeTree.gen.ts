@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as V1ModelsRouteImport } from './routes/v1/models'
 import { Route as V1ChatCompletionsRouteImport } from './routes/v1/chat/completions'
 import { Route as ApiPublicV1ModelsRouteImport } from './routes/api/public/v1/models'
@@ -18,6 +19,11 @@ import { Route as ApiPublicV1ChatCompletionsRouteImport } from './routes/api/pub
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const V1ModelsRoute = V1ModelsRouteImport.update({
@@ -44,6 +50,7 @@ const ApiPublicV1ChatCompletionsRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/v1/models': typeof V1ModelsRoute
   '/v1/chat/completions': typeof V1ChatCompletionsRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
@@ -51,6 +58,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/v1/models': typeof V1ModelsRoute
   '/v1/chat/completions': typeof V1ChatCompletionsRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
@@ -59,6 +67,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/v1/models': typeof V1ModelsRoute
   '/v1/chat/completions': typeof V1ChatCompletionsRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
@@ -68,6 +77,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
     | '/v1/models'
     | '/v1/chat/completions'
     | '/api/public/v1/models'
@@ -75,6 +85,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/auth'
     | '/v1/models'
     | '/v1/chat/completions'
     | '/api/public/v1/models'
@@ -82,6 +93,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/auth'
     | '/v1/models'
     | '/v1/chat/completions'
     | '/api/public/v1/models'
@@ -90,6 +102,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthRoute: typeof AuthRoute
   V1ModelsRoute: typeof V1ModelsRoute
   V1ChatCompletionsRoute: typeof V1ChatCompletionsRoute
   ApiPublicV1ModelsRoute: typeof ApiPublicV1ModelsRoute
@@ -103,6 +116,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/v1/models': {
@@ -138,6 +158,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthRoute: AuthRoute,
   V1ModelsRoute: V1ModelsRoute,
   V1ChatCompletionsRoute: V1ChatCompletionsRoute,
   ApiPublicV1ModelsRoute: ApiPublicV1ModelsRoute,
