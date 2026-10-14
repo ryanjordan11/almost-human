@@ -1,4 +1,5 @@
 // OpenAI-compatible gateway core. Server-only.
+import { canSpend, computeCredits, DEFAULT_PRICING } from "./billing";
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -34,7 +35,7 @@ async function authenticate(request: Request, db: Admin) {
   const hash = await sha256Hex(token);
   const { data: key } = await db
     .from("client_keys")
-    .select("id,user_id,rate_limit_rpm,is_active")
+    .select("id,user_id,rate_limit_rpm,is_active,billing_enabled,credit_balance")
     .eq("key_hash", hash)
     .maybeSingle();
   if (!key || !key.is_active) return { error: err(401, "Invalid API key", "authentication_error") };
@@ -87,6 +88,10 @@ export async function handleChat(request: Request) {
     return err(429, `Rate limit exceeded (${key.rate_limit_rpm} requests/min)`, "rate_limit_error");
   }
 
+  if (!canSpend(key)) {
+    return err(402, "Insufficient credits. Top up this API key to continue.", "insufficient_quota");
+  }
+
   let body: Record<string, unknown>;
   try {
     body = await request.json();
@@ -118,7 +123,7 @@ export async function handleChat(request: Request) {
   // Model routing
   const { data: route } = await db
     .from("model_routes")
-    .select("upstream_model,provider_id")
+    .select("upstream_model,provider_id,input_price_per_1k,output_price_per_1k")
     .eq("user_id", uid)
     .eq("alias", modelName)
     .eq("is_active", true)
@@ -138,7 +143,8 @@ export async function handleChat(request: Request) {
   if (stream) payload.stream_options = { include_usage: true };
 
   const log = async (status: number, usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number }, error?: string) => {
-    await db.from("request_logs").insert({
+    const credits = status === 200 ? computeCredits(usage, route ?? DEFAULT_PRICING) : 0;
+    const { data: row } = await db.from("request_logs").insert({
       user_id: uid,
       client_key_id: key.id,
       requested_model: requested,
@@ -151,7 +157,11 @@ export async function handleChat(request: Request) {
       total_tokens: usage?.total_tokens ?? 0,
       stream,
       error: error?.slice(0, 2000) ?? null,
-    });
+      credits_charged: key.billing_enabled ? credits : 0,
+    }).select("id").single();
+    if (key.billing_enabled && credits > 0) {
+      await db.rpc("charge_key_credits", { _key_id: key.id, _amount: credits, _log_id: row?.id ?? null });
+    }
     await db.from("client_keys").update({ last_used_at: new Date().toISOString() }).eq("id", key.id);
   };
 
