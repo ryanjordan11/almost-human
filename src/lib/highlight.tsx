@@ -19,13 +19,13 @@ export function highlight(code: string): ReactNode[] {
     else if (/^["'`]/.test(t)) {
       // JSON keys (string followed by colon) get a distinct colour
       const isKey = code.slice(start + t.length).match(/^\s*:/);
-      cls = isKey ? "text-sky-300" : "text-emerald-300";
-    } else if (/^\d/.test(t)) cls = "text-amber-300";
-    else if (KW.test(t)) cls = "text-fuchsia-300";
-    else if (LIT.test(t)) cls = "text-amber-300";
-    else if (t.startsWith("-")) cls = "text-sky-300";
-    else if (t === "print" || t === "println") cls = "text-sky-300";
-    else cls = "text-sky-300";
+      cls = isKey ? "text-syntax-key" : "text-syntax-string";
+    } else if (/^\d/.test(t)) cls = "text-syntax-number";
+    else if (KW.test(t)) cls = "text-syntax-keyword";
+    else if (LIT.test(t)) cls = "text-syntax-number";
+    else if (t.startsWith("-")) cls = "text-syntax-fn";
+    else if (t === "print" || t === "println") cls = "text-syntax-fn";
+    else cls = "text-syntax-fn";
     out.push(<span key={i++} className={cls}>{t}</span>);
     last = start + t.length;
   }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { highlight } from "@/lib/highlight";
 
 export function CopyButton({ text }: { text: string }) {
   const [done, setDone] = useState(false);
@@ -25,7 +26,7 @@ export function CodeBlock({ code, label }: { code: string; label?: string }) {
         <span className="font-mono text-xs text-muted-foreground">{label ?? ""}</span>
         <CopyButton text={code} />
       </div>
-      <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed"><code>{code}</code></pre>
+      <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed"><code>{highlight(code)}</code></pre>
     </div>
   );
 }
@@ -49,7 +50,7 @@ export function CodeTabs({ tabs }: { tabs: { label: string; code: string }[] }) 
         </div>
         <CopyButton text={cur.code} />
       </div>
-      <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed"><code>{cur.code}</code></pre>
+      <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed"><code>{highlight(cur.code)}</code></pre>
     </div>
   );
 }
