@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_transactions: {
+        Row: {
+          amount_usd: number
+          balance_after: number
+          created_at: string
+          id: string
+          kind: string
+          note: string | null
+          request_log_id: string | null
+          user_id: string
+        }
+        Insert: {
+          amount_usd: number
+          balance_after: number
+          created_at?: string
+          id?: string
+          kind: string
+          note?: string | null
+          request_log_id?: string | null
+          user_id: string
+        }
+        Update: {
+          amount_usd?: number
+          balance_after?: number
+          created_at?: string
+          id?: string
+          kind?: string
+          note?: string | null
+          request_log_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       agents: {
         Row: {
           created_at: string
@@ -136,37 +169,88 @@ export type Database = {
           },
         ]
       }
+      customer_accounts: {
+        Row: {
+          balance_usd: number
+          created_at: string
+          email: string | null
+          user_id: string
+        }
+        Insert: {
+          balance_usd?: number
+          created_at?: string
+          email?: string | null
+          user_id: string
+        }
+        Update: {
+          balance_usd?: number
+          created_at?: string
+          email?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       model_routes: {
         Row: {
           alias: string
+          context_window: number | null
+          cost_input_per_m: number
+          cost_output_per_m: number
           created_at: string
+          description: string | null
+          display_name: string | null
           id: string
           input_price_per_1k: number
           is_active: boolean
+          is_public: boolean
+          margin_pct: number
+          max_output_tokens: number | null
+          modalities: string
           output_price_per_1k: number
           provider_id: string | null
+          sort_order: number
           upstream_model: string
           user_id: string
         }
         Insert: {
           alias: string
+          context_window?: number | null
+          cost_input_per_m?: number
+          cost_output_per_m?: number
           created_at?: string
+          description?: string | null
+          display_name?: string | null
           id?: string
           input_price_per_1k?: number
           is_active?: boolean
+          is_public?: boolean
+          margin_pct?: number
+          max_output_tokens?: number | null
+          modalities?: string
           output_price_per_1k?: number
           provider_id?: string | null
+          sort_order?: number
           upstream_model: string
           user_id?: string
         }
         Update: {
           alias?: string
+          context_window?: number | null
+          cost_input_per_m?: number
+          cost_output_per_m?: number
           created_at?: string
+          description?: string | null
+          display_name?: string | null
           id?: string
           input_price_per_1k?: number
           is_active?: boolean
+          is_public?: boolean
+          margin_pct?: number
+          max_output_tokens?: number | null
+          modalities?: string
           output_price_per_1k?: number
           provider_id?: string | null
+          sort_order?: number
           upstream_model?: string
           user_id?: string
         }
@@ -184,6 +268,7 @@ export type Database = {
         Row: {
           client_key_id: string | null
           completion_tokens: number
+          cost_usd: number
           created_at: string
           credits_charged: number
           error: string | null
@@ -195,12 +280,14 @@ export type Database = {
           status: number
           stream: boolean
           total_tokens: number
+          upstream_cost_usd: number
           upstream_model: string | null
           user_id: string
         }
         Insert: {
           client_key_id?: string | null
           completion_tokens?: number
+          cost_usd?: number
           created_at?: string
           credits_charged?: number
           error?: string | null
@@ -212,12 +299,14 @@ export type Database = {
           status: number
           stream?: boolean
           total_tokens?: number
+          upstream_cost_usd?: number
           upstream_model?: string | null
           user_id: string
         }
         Update: {
           client_key_id?: string | null
           completion_tokens?: number
+          cost_usd?: number
           created_at?: string
           credits_charged?: number
           error?: string | null
@@ -229,6 +318,7 @@ export type Database = {
           status?: number
           stream?: boolean
           total_tokens?: number
+          upstream_cost_usd?: number
           upstream_model?: string | null
           user_id?: string
         }
@@ -275,6 +365,24 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -284,13 +392,42 @@ export type Database = {
         Args: { _amount: number; _key_id: string; _note?: string }
         Returns: number
       }
+      admin_add_credits: {
+        Args: { _amount: number; _note?: string; _user_id: string }
+        Returns: number
+      }
+      charge_account: {
+        Args: { _amount: number; _log_id: string; _user_id: string }
+        Returns: number
+      }
       charge_key_credits: {
         Args: { _amount: number; _key_id: string; _log_id: string }
         Returns: number
       }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      list_public_models: {
+        Args: never
+        Returns: {
+          context_window: number
+          description: string
+          display_name: string
+          id: string
+          input_price_per_m: number
+          kind: string
+          max_output_tokens: number
+          modalities: string
+          output_price_per_m: number
+        }[]
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "customer"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -417,6 +554,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "customer"],
+    },
   },
 } as const
