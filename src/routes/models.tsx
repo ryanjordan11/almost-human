@@ -9,9 +9,10 @@ const FILTERS = ["coding", "reasoning", "vision", "fast", "long-context"] as con
 type Sort = "popular" | "price" | "context" | "speed";
 
 export const Route = createFileRoute("/models")({
-  validateSearch: (s: Record<string, unknown>): { q?: string | undefined; tag?: string | undefined; sort?: Sort | undefined } => ({
+  validateSearch: (s: Record<string, unknown>): { q?: string | undefined; tag?: string | undefined; sort?: Sort | undefined; provider?: string | undefined } => ({
     q: typeof s["q"] === "string" ? s["q"] : undefined,
     tag: typeof s["tag"] === "string" ? s["tag"] : undefined,
+    provider: typeof s["provider"] === "string" ? s["provider"] : undefined,
     sort: (["popular", "price", "context", "speed"].includes(String(s["sort"])) ? s["sort"] : undefined) as Sort | undefined,
   }),
   loader: () => getCatalog(),
@@ -33,9 +34,14 @@ const fmtPrice = (n: number) => (Number(n) === 0 ? "Free" : `$${Number(n)}`);
 
 function ModelsPage() {
   const models = Route.useLoaderData();
-  const { q = "", tag, sort = "popular" } = Route.useSearch();
+  const { q = "", tag, sort = "popular", provider } = Route.useSearch();
+  const providers = useMemo(() => {
+    const c: Record<string, number> = {};
+    models.forEach((m) => { const p = m.provider_label ?? "Other"; c[p] = (c[p] ?? 0) + 1; });
+    return Object.entries(c).sort((a, b) => b[1] - a[1]);
+  }, [models]);
   const navigate = Route.useNavigate();
-  const set = (patch: { q?: string | undefined; tag?: string | undefined; sort?: Sort | undefined }) =>
+  const set = (patch: { q?: string | undefined; tag?: string | undefined; sort?: Sort | undefined; provider?: string | undefined }) =>
     navigate({ search: (p) => ({ ...p, ...patch }), replace: true });
 
   const list = useMemo(() => {
@@ -43,7 +49,8 @@ function ModelsPage() {
     const out = models.filter(
       (m) =>
         (!ql || m.id.toLowerCase().includes(ql) || m.display_name.toLowerCase().includes(ql) || (m.provider_label ?? "").toLowerCase().includes(ql)) &&
-        (!tag || m.tags.includes(tag)),
+        (!tag || m.tags.includes(tag)) &&
+        (!provider || (m.provider_label ?? "Other") === provider),
     );
     const key: Record<Sort, (m: (typeof models)[number]) => number> = {
       popular: (m) => -Number(m.requests_7d),
@@ -52,7 +59,7 @@ function ModelsPage() {
       speed: (m) => -Number(m.tokens_per_sec ?? 0),
     };
     return [...out].sort((a, b) => key[sort](a) - key[sort](b));
-  }, [models, q, tag, sort]);
+  }, [models, q, tag, sort, provider]);
 
   return (
     <div className="min-h-screen">
@@ -65,6 +72,17 @@ function ModelsPage() {
               <FilterBtn active={!tag} onClick={() => set({ tag: undefined })}>All</FilterBtn>
               {FILTERS.map((f) => (
                 <FilterBtn key={f} active={tag === f} onClick={() => set({ tag: f })}>{f}</FilterBtn>
+              ))}
+            </div>
+          </div>
+          <div>
+            <p className="mb-2 font-mono text-xs uppercase text-muted-foreground">Provider</p>
+            <div className="flex flex-wrap gap-2 lg:flex-col">
+              <FilterBtn active={!provider} onClick={() => set({ provider: undefined })}>All providers</FilterBtn>
+              {providers.map(([p, n]) => (
+                <FilterBtn key={p} active={provider === p} onClick={() => set({ provider: p })}>
+                  <span className="flex w-full justify-between gap-3 normal-case"><span>{p}</span><span className="text-muted-foreground">{n}</span></span>
+                </FilterBtn>
               ))}
             </div>
           </div>
