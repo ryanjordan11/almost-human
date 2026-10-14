@@ -67,12 +67,13 @@ export async function handleModels(request: Request) {
           context_length: m.context_window,
           pricing: { prompt_per_m: m.input_price_per_m, completion_per_m: m.output_price_per_m },
         })),
-        ...(agents ?? []).map((g) => ({
-          id: `agent:${g.slug}`,
-          object: "model",
-          created: Math.floor(new Date(g.created_at).getTime() / 1000),
-          owned_by: "000labs-agent",
-        })),
+        ...(agents ?? []).flatMap((g) => {
+          const created = Math.floor(new Date(g.created_at).getTime() / 1000);
+          return [
+            { id: g.slug, object: "model", created, owned_by: "000labs-agent" },
+            { id: `agent:${g.slug}`, object: "model", created, owned_by: "000labs-agent" },
+          ];
+        }),
       ],
     },
     { headers: CORS },
