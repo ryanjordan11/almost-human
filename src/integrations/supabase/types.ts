@@ -85,9 +85,13 @@ export type Database = {
       }
       client_keys: {
         Row: {
+          allowed_ips: string[] | null
+          allowed_models: string[] | null
           billing_enabled: boolean
           created_at: string
           credit_balance: number
+          credit_limit_usd: number | null
+          expires_at: string | null
           id: string
           is_active: boolean
           key_hash: string
@@ -98,9 +102,13 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          allowed_ips?: string[] | null
+          allowed_models?: string[] | null
           billing_enabled?: boolean
           created_at?: string
           credit_balance?: number
+          credit_limit_usd?: number | null
+          expires_at?: string | null
           id?: string
           is_active?: boolean
           key_hash: string
@@ -111,9 +119,13 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          allowed_ips?: string[] | null
+          allowed_models?: string[] | null
           billing_enabled?: boolean
           created_at?: string
           credit_balance?: number
+          credit_limit_usd?: number | null
+          expires_at?: string | null
           id?: string
           is_active?: boolean
           key_hash?: string
@@ -198,10 +210,12 @@ export type Database = {
           cost_output_per_m: number
           created_at: string
           description: string | null
+          discount_pct: number
           display_name: string | null
           id: string
           input_price_per_1k: number
           is_active: boolean
+          is_featured: boolean
           is_public: boolean
           margin_pct: number
           max_output_tokens: number | null
@@ -209,7 +223,9 @@ export type Database = {
           output_price_per_1k: number
           provider_id: string | null
           provider_label: string | null
+          released_at: string | null
           sort_order: number
+          status_tag: string | null
           tags: string[]
           typical_tps: number | null
           upstream_model: string
@@ -222,10 +238,12 @@ export type Database = {
           cost_output_per_m?: number
           created_at?: string
           description?: string | null
+          discount_pct?: number
           display_name?: string | null
           id?: string
           input_price_per_1k?: number
           is_active?: boolean
+          is_featured?: boolean
           is_public?: boolean
           margin_pct?: number
           max_output_tokens?: number | null
@@ -233,7 +251,9 @@ export type Database = {
           output_price_per_1k?: number
           provider_id?: string | null
           provider_label?: string | null
+          released_at?: string | null
           sort_order?: number
+          status_tag?: string | null
           tags?: string[]
           typical_tps?: number | null
           upstream_model: string
@@ -246,10 +266,12 @@ export type Database = {
           cost_output_per_m?: number
           created_at?: string
           description?: string | null
+          discount_pct?: number
           display_name?: string | null
           id?: string
           input_price_per_1k?: number
           is_active?: boolean
+          is_featured?: boolean
           is_public?: boolean
           margin_pct?: number
           max_output_tokens?: number | null
@@ -257,7 +279,9 @@ export type Database = {
           output_price_per_1k?: number
           provider_id?: string | null
           provider_label?: string | null
+          released_at?: string | null
           sort_order?: number
+          status_tag?: string | null
           tags?: string[]
           typical_tps?: number | null
           upstream_model?: string
@@ -392,6 +416,42 @@ export type Database = {
         }
         Relationships: []
       }
+      user_settings: {
+        Row: {
+          company: string | null
+          default_model: string | null
+          display_name: string | null
+          low_balance_alert_usd: number
+          notify_low_balance: boolean
+          notify_product_updates: boolean
+          notify_weekly_report: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          company?: string | null
+          default_model?: string | null
+          display_name?: string | null
+          low_balance_alert_usd?: number
+          notify_low_balance?: boolean
+          notify_product_updates?: boolean
+          notify_weekly_report?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          company?: string | null
+          default_model?: string | null
+          display_name?: string | null
+          low_balance_alert_usd?: number
+          notify_low_balance?: boolean
+          notify_product_updates?: boolean
+          notify_weekly_report?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -419,6 +479,27 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      list_catalog: {
+        Args: never
+        Returns: {
+          context_window: number
+          description: string
+          discount_pct: number
+          display_name: string
+          id: string
+          input_price_per_m: number
+          is_featured: boolean
+          max_output_tokens: number
+          modalities: string
+          output_price_per_m: number
+          provider_label: string
+          released_at: string
+          requests_7d: number
+          status_tag: string
+          tags: string[]
+          tokens_per_sec: number
+        }[]
       }
       list_public_models: {
         Args: never

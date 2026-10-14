@@ -38,6 +38,13 @@
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-success: var(--success);
+  --color-syntax-string: var(--syntax-string);
+  --color-syntax-key: var(--syntax-key);
+  --color-syntax-number: var(--syntax-number);
+  --color-syntax-keyword: var(--syntax-keyword);
+  --color-syntax-fn: var(--syntax-fn);
+  --color-method-post: var(--method-post);
+  --color-method-get: var(--method-get);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -103,6 +110,13 @@
   --brand: oklch(0.78 0.14 210);
   --brand-foreground: oklch(0.12 0.02 210);
   --success: oklch(0.75 0.17 150);
+  --syntax-string: oklch(0.82 0.13 155);
+  --syntax-key: oklch(0.8 0.11 230);
+  --syntax-number: oklch(0.83 0.13 75);
+  --syntax-keyword: oklch(0.76 0.15 320);
+  --syntax-fn: oklch(0.84 0.1 210);
+  --method-post: oklch(0.75 0.15 150);
+  --method-get: oklch(0.75 0.13 235);
   --app-font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --app-font-mono: "JetBrains Mono", ui-monospace, monospace;
 }

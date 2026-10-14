@@ -8,7 +8,7 @@ import { buildDaily, byModel, ChartCard, ModelChart, SpendChart, StatGrid, Token
 import { useApiBase } from "@/lib/origin";
 
 export const Route = createFileRoute("/_app/dashboard")({
-  head: () => meta("Dashboard", "Your balance, token usage and spend."),
+  head: () => meta("Activity", "Daily tokens, requests, spend and top models."),
   component: Dashboard,
 });
 
@@ -34,7 +34,7 @@ function Dashboard() {
 
   return (
     <div className="max-w-6xl space-y-6">
-      <PageHeader title="Overview" description="Last 14 days" action={<Button asChild size="sm"><Link to="/keys">Create API key</Link></Button>} />
+      <PageHeader title="Activity" description="Last 14 days" action={<Button asChild size="sm"><Link to="/keys">Create API key</Link></Button>} />
       <StatGrid items={[
         ["Balance", fmtUsd(Number(account?.balance_usd ?? 0))],
         ["Spend (14d)", fmtUsd(spend)],
@@ -44,8 +44,9 @@ function Dashboard() {
       <div className="grid gap-6 lg:grid-cols-2">
         <ChartCard title="Tokens per day"><TokensChart data={daily} /></ChartCard>
         <ChartCard title="Spend per day (USD)"><SpendChart data={daily} /></ChartCard>
+        <ChartCard title="Requests per day"><SpendChart data={daily} dataKey="requests" /></ChartCard>
+        <ChartCard title="Top models by tokens"><ModelChart data={byModel(rows)} /></ChartCard>
       </div>
-      <ChartCard title="Tokens by model"><ModelChart data={byModel(rows)} /></ChartCard>
       <div className="rounded-lg border bg-card p-5">
         <p className="font-mono text-xs uppercase text-muted-foreground">Base URL</p>
         <code className="mt-2 block font-mono text-brand">{base}</code>

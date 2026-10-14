@@ -2,7 +2,7 @@ import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-rout
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import {
-  Activity, BarChart3, BookOpen, Bot, KeyRound, LayoutDashboard, LogOut, MessageSquare, Plug, Route as RouteIcon, Server, Users, Wallet,
+  Activity, BarChart3, PieChart, ScrollText, Settings, BookOpen, Bot, KeyRound, LogOut, MessageSquare, Plug, Route as RouteIcon, Server, Users, Wallet,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
@@ -12,10 +12,12 @@ import { Logo } from "@/components/Logo";
 export const Route = createFileRoute("/_app")({ component: AppLayout });
 
 const customerNav = [
-  { to: "/dashboard", label: "Overview", icon: LayoutDashboard },
-  { to: "/keys", label: "API keys", icon: KeyRound },
-  { to: "/wallet", label: "Wallet", icon: Wallet },
-  { to: "/logs", label: "Activity", icon: Activity },
+  { to: "/dashboard", label: "Activity", icon: Activity },
+  { to: "/logs", label: "Logs", icon: ScrollText },
+  { to: "/usage", label: "Usage by API Key", icon: PieChart },
+  { to: "/keys", label: "API Keys", icon: KeyRound },
+  { to: "/credits", label: "Credits", icon: Wallet },
+  { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
 const adminNav = [
@@ -59,7 +61,7 @@ function AppLayout() {
               <n.icon className="h-4 w-4" />{n.label}
             </Link>
           ))}
-          <p className="px-3 pb-1 pt-5 font-mono text-[10px] uppercase text-muted-foreground">Explore</p>
+          <p className="px-3 pb-1 pt-5 font-mono text-[10px] uppercase text-muted-foreground">Quick links</p>
           <Link to="/playground" className={linkCls}><MessageSquare className="h-4 w-4" />Playground</Link>
           <Link to="/models" className={linkCls}><RouteIcon className="h-4 w-4" />Models</Link>
           <Link to="/docs" className={linkCls}><BookOpen className="h-4 w-4" />Docs</Link>

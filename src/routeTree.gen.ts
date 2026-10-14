@@ -16,10 +16,12 @@ import { Route as DocsRouteImport } from './routes/docs'
 import { Route as ModelsRouteImport } from './routes/models'
 import { Route as PlaygroundRouteImport } from './routes/playground'
 import { Route as AppAdminRouteImport } from './routes/_app/admin'
+import { Route as AppCreditsRouteImport } from './routes/_app/credits'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppKeysRouteImport } from './routes/_app/keys'
 import { Route as AppLogsRouteImport } from './routes/_app/logs'
-import { Route as AppWalletRouteImport } from './routes/_app/wallet'
+import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as AppUsageRouteImport } from './routes/_app/usage'
 import { Route as ApiPlaygroundRouteImport } from './routes/api/playground'
 import { Route as DocsIndexRouteImport } from './routes/docs.index'
 import { Route as DocsSlugRouteImport } from './routes/docs.$slug'
@@ -69,6 +71,11 @@ const AppAdminRoute = AppAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AppRoute,
 } as any)
+const AppCreditsRoute = AppCreditsRouteImport.update({
+  id: '/credits',
+  path: '/credits',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppDashboardRoute = AppDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -84,9 +91,14 @@ const AppLogsRoute = AppLogsRouteImport.update({
   path: '/logs',
   getParentRoute: () => AppRoute,
 } as any)
-const AppWalletRoute = AppWalletRouteImport.update({
-  id: '/wallet',
-  path: '/wallet',
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppUsageRoute = AppUsageRouteImport.update({
+  id: '/usage',
+  path: '/usage',
   getParentRoute: () => AppRoute,
 } as any)
 const ApiPlaygroundRoute = ApiPlaygroundRouteImport.update({
@@ -168,10 +180,12 @@ export interface FileRoutesByFullPath {
   '/models': typeof ModelsRoute
   '/playground': typeof PlaygroundRoute
   '/admin': typeof AppAdminRouteWithChildren
+  '/credits': typeof AppCreditsRoute
   '/dashboard': typeof AppDashboardRoute
   '/keys': typeof AppKeysRoute
   '/logs': typeof AppLogsRoute
-  '/wallet': typeof AppWalletRoute
+  '/settings': typeof AppSettingsRoute
+  '/usage': typeof AppUsageRoute
   '/api/playground': typeof ApiPlaygroundRoute
   '/docs/$slug': typeof DocsSlugRoute
   '/v1/models': typeof V1ModelsRoute
@@ -192,10 +206,12 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/models': typeof ModelsRoute
   '/playground': typeof PlaygroundRoute
+  '/credits': typeof AppCreditsRoute
   '/dashboard': typeof AppDashboardRoute
   '/keys': typeof AppKeysRoute
   '/logs': typeof AppLogsRoute
-  '/wallet': typeof AppWalletRoute
+  '/settings': typeof AppSettingsRoute
+  '/usage': typeof AppUsageRoute
   '/api/playground': typeof ApiPlaygroundRoute
   '/docs/$slug': typeof DocsSlugRoute
   '/v1/models': typeof V1ModelsRoute
@@ -220,10 +236,12 @@ export interface FileRoutesById {
   '/models': typeof ModelsRoute
   '/playground': typeof PlaygroundRoute
   '/_app/admin': typeof AppAdminRouteWithChildren
+  '/_app/credits': typeof AppCreditsRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/keys': typeof AppKeysRoute
   '/_app/logs': typeof AppLogsRoute
-  '/_app/wallet': typeof AppWalletRoute
+  '/_app/settings': typeof AppSettingsRoute
+  '/_app/usage': typeof AppUsageRoute
   '/api/playground': typeof ApiPlaygroundRoute
   '/docs/$slug': typeof DocsSlugRoute
   '/v1/models': typeof V1ModelsRoute
@@ -248,10 +266,12 @@ export interface FileRouteTypes {
     | '/models'
     | '/playground'
     | '/admin'
+    | '/credits'
     | '/dashboard'
     | '/keys'
     | '/logs'
-    | '/wallet'
+    | '/settings'
+    | '/usage'
     | '/api/playground'
     | '/docs/$slug'
     | '/v1/models'
@@ -272,10 +292,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/models'
     | '/playground'
+    | '/credits'
     | '/dashboard'
     | '/keys'
     | '/logs'
-    | '/wallet'
+    | '/settings'
+    | '/usage'
     | '/api/playground'
     | '/docs/$slug'
     | '/v1/models'
@@ -299,10 +321,12 @@ export interface FileRouteTypes {
     | '/models'
     | '/playground'
     | '/_app/admin'
+    | '/_app/credits'
     | '/_app/dashboard'
     | '/_app/keys'
     | '/_app/logs'
-    | '/_app/wallet'
+    | '/_app/settings'
+    | '/_app/usage'
     | '/api/playground'
     | '/docs/$slug'
     | '/v1/models'
@@ -385,6 +409,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/credits': {
+      id: '/_app/credits'
+      path: '/credits'
+      fullPath: '/credits'
+      preLoaderRoute: typeof AppCreditsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/dashboard': {
       id: '/_app/dashboard'
       path: '/dashboard'
@@ -406,11 +437,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLogsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/wallet': {
-      id: '/_app/wallet'
-      path: '/wallet'
-      fullPath: '/wallet'
-      preLoaderRoute: typeof AppWalletRouteImport
+    '/_app/settings': {
+      id: '/_app/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/usage': {
+      id: '/_app/usage'
+      path: '/usage'
+      fullPath: '/usage'
+      preLoaderRoute: typeof AppUsageRouteImport
       parentRoute: typeof AppRoute
     }
     '/api/playground': {
@@ -538,18 +576,22 @@ const AppAdminRouteWithChildren = AppAdminRoute._addFileChildren(
 
 interface AppRouteChildren {
   AppAdminRoute: typeof AppAdminRouteWithChildren
+  AppCreditsRoute: typeof AppCreditsRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppKeysRoute: typeof AppKeysRoute
   AppLogsRoute: typeof AppLogsRoute
-  AppWalletRoute: typeof AppWalletRoute
+  AppSettingsRoute: typeof AppSettingsRoute
+  AppUsageRoute: typeof AppUsageRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppAdminRoute: AppAdminRouteWithChildren,
+  AppCreditsRoute: AppCreditsRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppKeysRoute: AppKeysRoute,
   AppLogsRoute: AppLogsRoute,
-  AppWalletRoute: AppWalletRoute,
+  AppSettingsRoute: AppSettingsRoute,
+  AppUsageRoute: AppUsageRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

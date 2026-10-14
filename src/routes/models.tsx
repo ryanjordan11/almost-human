@@ -1,26 +1,36 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo } from "react";
-import { Search } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { Check, Copy, MessageSquare, Search } from "lucide-react";
+import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SiteHeader } from "@/components/SiteHeader";
-import { getCatalog } from "@/lib/catalog.functions";
+import { getCatalog, type CatalogModel } from "@/lib/catalog.functions";
 
-const FILTERS = ["coding", "reasoning", "vision", "fast", "long-context"] as const;
-type Sort = "popular" | "price" | "context" | "speed";
+const MODALITIES = ["Text", "Image", "Speech", "Video", "Transcription", "Embeddings", "Rerank", "OCR", "Moderation"] as const;
+const MODALITY_TAG: Record<string, string> = { Image: "image-gen", Speech: "speech", Video: "video", Transcription: "transcription", Embeddings: "embeddings", Rerank: "rerank", OCR: "ocr", Moderation: "moderation" };
+const CATEGORIES = ["Featured", "Coding", "Free", "Discount"] as const;
+const SORTS = { newest: "Newest", price: "Lowest price", context: "Highest context", name: "Name" } as const;
+type Sort = keyof typeof SORTS;
+const PAGE = 24;
+
+const str = (v: unknown) => (typeof v === "string" && v ? v : undefined);
 
 export const Route = createFileRoute("/models")({
-  validateSearch: (s: Record<string, unknown>): { q?: string | undefined; tag?: string | undefined; sort?: Sort | undefined } => ({
-    q: typeof s["q"] === "string" ? s["q"] : undefined,
-    tag: typeof s["tag"] === "string" ? s["tag"] : undefined,
-    sort: (["popular", "price", "context", "speed"].includes(String(s["sort"])) ? s["sort"] : undefined) as Sort | undefined,
+  validateSearch: (s: Record<string, unknown>): { q?: string | undefined; modality?: string | undefined; category?: string | undefined; author?: string | undefined; sort?: Sort | undefined } => ({
+    q: str(s["q"]),
+    modality: str(s["modality"]),
+    category: str(s["category"]),
+    author: str(s["author"]),
+    sort: (String(s["sort"]) in SORTS ? s["sort"] : undefined) as Sort | undefined,
   }),
   loader: () => getCatalog(),
   head: () => ({
     meta: [
       { title: "Models — 000 Labs" },
-      { name: "description", content: "Browse every model on 000 Labs: context windows, speed and prompt/completion pricing per million tokens." },
+      { name: "description", content: "Browse every model on 000 Labs by modality, author and category, with context windows and prompt/completion pricing per million tokens." },
       { property: "og:title", content: "Models — 000 Labs" },
-      { property: "og:description", content: "Context windows, speed and pricing per million tokens for every model." },
+      { property: "og:description", content: "Every model on 000 Labs with context windows and pricing per million tokens." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -28,109 +38,197 @@ export const Route = createFileRoute("/models")({
   component: ModelsPage,
 });
 
-const fmtCtx = (n: number | null) => (n == null ? "—" : n >= 1_000_000 ? `${n / 1_000_000}M` : `${Math.round(n / 1000)}K`);
-const fmtPrice = (n: number) => (Number(n) === 0 ? "Free" : `$${Number(n)}`);
+const fmtCtx = (n: number | null) => (n == null ? "—" : n >= 1_000_000 ? `${+(n / 1_000_000).toFixed(1)}M` : `${Math.round(n / 1000)}K`);
+const fmtPrice = (n: number) => (Number(n) === 0 ? "Free" : `$${+Number(n).toFixed(4)}`);
+const outputModality = (m: CatalogModel) => MODALITIES.find((x) => MODALITY_TAG[x] && m.tags.includes(MODALITY_TAG[x]!)) ?? "Text";
+const isFree = (m: CatalogModel) => Number(m.input_price_per_m) === 0 && Number(m.output_price_per_m) === 0;
+const inCategory = (m: CatalogModel, c: string) =>
+  c === "Featured" ? m.is_featured : c === "Coding" ? m.tags.includes("coding") : c === "Free" ? isFree(m) : c === "Discount" ? Number(m.discount_pct) > 0 : true;
 
 function ModelsPage() {
   const models = Route.useLoaderData();
-  const { q = "", tag, sort = "popular" } = Route.useSearch();
-  const navigate = Route.useNavigate();
-  const set = (patch: { q?: string | undefined; tag?: string | undefined; sort?: Sort | undefined }) =>
-    navigate({ search: (p) => ({ ...p, ...patch }), replace: true });
+  const { q = "", modality, category, author, sort = "newest" } = Route.useSearch();
+  const navigate = useNavigate({ from: "/models" });
+  const [shown, setShown] = useState(PAGE);
+  const set = (patch: Partial<{ q: string | undefined; modality: string | undefined; category: string | undefined; author: string | undefined; sort: Sort | undefined }>) => {
+    setShown(PAGE);
+    navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true });
+  };
+
+  const authors = useMemo(() => {
+    const c: Record<string, number> = {};
+    models.forEach((m) => { const p = m.provider_label ?? "Other"; c[p] = (c[p] ?? 0) + 1; });
+    return Object.entries(c).sort((a, b) => b[1] - a[1]);
+  }, [models]);
+  const modalityCount = useMemo(() => {
+    const c: Record<string, number> = {};
+    models.forEach((m) => { const k = outputModality(m); c[k] = (c[k] ?? 0) + 1; });
+    return c;
+  }, [models]);
 
   const list = useMemo(() => {
-    const ql = q.toLowerCase();
-    const out = models.filter(
-      (m) =>
-        (!ql || m.id.toLowerCase().includes(ql) || m.display_name.toLowerCase().includes(ql) || (m.provider_label ?? "").toLowerCase().includes(ql)) &&
-        (!tag || m.tags.includes(tag)),
+    const needle = q.toLowerCase().trim();
+    const out = models.filter((m) =>
+      (!needle || `${m.display_name} ${m.id} ${m.provider_label ?? ""} ${m.description ?? ""}`.toLowerCase().includes(needle)) &&
+      (!modality || outputModality(m) === modality) &&
+      (!category || inCategory(m, category)) &&
+      (!author || (m.provider_label ?? "Other") === author),
     );
-    const key: Record<Sort, (m: (typeof models)[number]) => number> = {
-      popular: (m) => -Number(m.requests_7d),
-      price: (m) => Number(m.input_price_per_m) + Number(m.output_price_per_m),
-      context: (m) => -(m.context_window ?? 0),
-      speed: (m) => -Number(m.tokens_per_sec ?? 0),
+    const by: Record<Sort, (a: CatalogModel, b: CatalogModel) => number> = {
+      newest: (a, b) => String(b.released_at ?? "").localeCompare(String(a.released_at ?? "")),
+      price: (a, b) => Number(a.input_price_per_m) + Number(a.output_price_per_m) - (Number(b.input_price_per_m) + Number(b.output_price_per_m)),
+      context: (a, b) => (b.context_window ?? 0) - (a.context_window ?? 0),
+      name: (a, b) => a.display_name.localeCompare(b.display_name),
     };
-    return [...out].sort((a, b) => key[sort](a) - key[sort](b));
-  }, [models, q, tag, sort]);
+    return out.sort(by[sort]);
+  }, [models, q, modality, category, author, sort]);
 
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <main className="mx-auto grid max-w-7xl gap-8 px-6 py-10 lg:grid-cols-[220px_1fr]">
-        <aside className="space-y-6">
+      <main className="mx-auto max-w-7xl px-6 py-10">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="mb-2 font-mono text-xs uppercase text-muted-foreground">Category</p>
-            <div className="flex flex-wrap gap-2 lg:flex-col">
-              <FilterBtn active={!tag} onClick={() => set({ tag: undefined })}>All</FilterBtn>
-              {FILTERS.map((f) => (
-                <FilterBtn key={f} active={tag === f} onClick={() => set({ tag: f })}>{f}</FilterBtn>
-              ))}
-            </div>
+            <h1 className="text-3xl font-bold tracking-tight">Models</h1>
+            <p className="mt-1 text-sm text-muted-foreground">{models.length} models from {authors.length} providers through one API.</p>
           </div>
-          <div>
-            <p className="mb-2 font-mono text-xs uppercase text-muted-foreground">Sort</p>
-            <div className="flex flex-wrap gap-2 lg:flex-col">
-              {(["popular", "price", "context", "speed"] as Sort[]).map((s) => (
-                <FilterBtn key={s} active={sort === s} onClick={() => set({ sort: s })}>{s}</FilterBtn>
-              ))}
-            </div>
+          <div className="relative w-full max-w-md">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input className="h-10 pl-9" placeholder={`Search ${models.length} models…`} defaultValue={q} onChange={(e) => set({ q: e.target.value || undefined })} />
           </div>
-        </aside>
-        <section>
-          <div className="mb-6 flex items-center justify-between gap-4">
-            <h1 className="text-2xl font-bold">Models <span className="text-muted-foreground">{list.length}</span></h1>
-            <div className="relative w-full max-w-sm">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input className="pl-9" placeholder="Search models" defaultValue={q} onChange={(e) => set({ q: e.target.value })} />
+        </div>
+
+        <div className="mt-8 space-y-4 rounded-lg border bg-card p-4">
+          <FilterRow label="Output">
+            <Pill active={!modality} onClick={() => set({ modality: undefined })}>All</Pill>
+            {MODALITIES.map((m) => {
+              const n = modalityCount[m] ?? 0;
+              return <Pill key={m} active={modality === m} disabled={n === 0} onClick={() => set({ modality: m })}>{m}<span className="ml-1.5 text-muted-foreground">{n}</span></Pill>;
+            })}
+          </FilterRow>
+          <FilterRow label="Category">
+            <Pill active={!category} onClick={() => set({ category: undefined })}>All</Pill>
+            {CATEGORIES.map((c) => {
+              const n = models.filter((m) => inCategory(m, c)).length;
+              return <Pill key={c} active={category === c} disabled={n === 0} onClick={() => set({ category: c })}>{c}<span className="ml-1.5 text-muted-foreground">{n}</span></Pill>;
+            })}
+          </FilterRow>
+          <FilterRow label="Authors">
+            <Pill active={!author} onClick={() => set({ author: undefined })}>All</Pill>
+            {authors.map(([a, n]) => (
+              <Pill key={a} active={author === a} onClick={() => set({ author: a })}>
+                <ProviderLogo name={a} size="xs" /><span className="ml-1.5">{a}</span><span className="ml-1.5 text-muted-foreground">{n}</span>
+              </Pill>
+            ))}
+          </FilterRow>
+        </div>
+
+        <div className="mb-4 mt-8 flex items-center justify-between">
+          <p className="text-sm text-muted-foreground">{list.length} result{list.length === 1 ? "" : "s"}</p>
+          <Select value={sort} onValueChange={(v) => set({ sort: v as Sort })}>
+            <SelectTrigger className="h-9 w-44"><SelectValue /></SelectTrigger>
+            <SelectContent>{Object.entries(SORTS).map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+
+        {list.length === 0 ? (
+          <div className="rounded-lg border border-dashed p-16 text-center text-sm text-muted-foreground">No models match these filters.</div>
+        ) : (
+          <>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {list.slice(0, shown).map((m) => <ModelCard key={m.id} m={m} />)}
             </div>
-          </div>
-          {list.length === 0 ? (
-            <div className="rounded-lg border border-dashed p-16 text-center text-sm text-muted-foreground">No models match.</div>
-          ) : (
-            <div className="divide-y rounded-lg border">
-              {list.map((m) => (
-                <div key={m.id} className="grid gap-4 p-5 transition-colors hover:bg-card md:grid-cols-[1fr_auto]">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="font-semibold">{m.display_name}</h2>
-                      {m.tags.map((t) => (
-                        <span key={t} className="rounded border px-1.5 py-0.5 font-mono text-[10px] uppercase text-muted-foreground">{t}</span>
-                      ))}
-                    </div>
-                    <p className="mt-0.5 font-mono text-xs text-muted-foreground">{m.provider_label ? `${m.provider_label} · ` : ""}{m.id}</p>
-                    {m.description && <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{m.description}</p>}
-                    <Link to="/playground" search={{ model: m.id }} className="mt-2 inline-block text-xs text-brand hover:underline">Try in Playground →</Link>
-                  </div>
-                  <dl className="grid grid-cols-4 gap-6 text-right font-mono text-xs md:min-w-[440px]">
-                    <Stat k="Context" v={fmtCtx(m.context_window)} />
-                    <Stat k="Speed" v={m.tokens_per_sec ? `${Number(m.tokens_per_sec)} t/s` : "—"} />
-                    <Stat k="Prompt /1M" v={fmtPrice(m.input_price_per_m)} />
-                    <Stat k="Completion /1M" v={fmtPrice(m.output_price_per_m)} />
-                  </dl>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+            {shown < list.length && (
+              <div className="mt-8 text-center">
+                <button onClick={() => setShown((s) => s + PAGE)} className="rounded-md border px-6 py-2 text-sm hover:bg-accent">
+                  Show more ({list.length - shown} left)
+                </button>
+              </div>
+            )}
+          </>
+        )}
       </main>
     </div>
   );
 }
 
-function Stat({ k, v }: { k: string; v: string }) {
+function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div>
-      <dt className="text-[10px] uppercase text-muted-foreground">{k}</dt>
-      <dd className="mt-1 text-sm text-foreground">{v}</dd>
+    <div className="flex flex-col gap-2 md:flex-row md:items-start">
+      <p className="w-20 shrink-0 pt-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{label}</p>
+      <div className="flex flex-wrap gap-1.5">{children}</div>
     </div>
   );
 }
 
-function FilterBtn({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+function Pill({ active, disabled, onClick, children }: { active: boolean; disabled?: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button onClick={onClick} className={`rounded px-3 py-1.5 text-left text-sm capitalize transition-colors ${active ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+    <button onClick={onClick} disabled={disabled}
+      className={`flex items-center rounded-full border px-3 py-1 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${active ? "border-foreground bg-foreground text-background [&_span]:text-background/70" : "hover:border-foreground/40"}`}>
       {children}
     </button>
+  );
+}
+
+function ProviderLogo({ name, size = "md" }: { name: string; size?: "xs" | "md" }) {
+  const initials = name.replace(/[^A-Za-z0-9 ]/g, "").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  return (
+    <span className={`inline-flex shrink-0 items-center justify-center rounded-md border bg-accent font-mono font-bold text-foreground ${size === "xs" ? "h-4 w-4 text-[7px]" : "h-9 w-9 text-xs"}`}>
+      {initials}
+    </span>
+  );
+}
+
+function ModelCard({ m }: { m: CatalogModel }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    navigator.clipboard.writeText(m.id);
+    setCopied(true);
+    toast.success(`Copied ${m.id}`);
+    setTimeout(() => setCopied(false), 1500);
+  };
+  const discount = Number(m.discount_pct);
+  return (
+    <div className="flex flex-col rounded-lg border bg-card p-5 transition-colors hover:border-foreground/30">
+      <div className="flex items-start gap-3">
+        <ProviderLogo name={m.provider_label ?? "Other"} />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <h2 className="truncate font-semibold">{m.display_name}</h2>
+            {m.status_tag === "new" && <span className="rounded bg-success/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-success">New</span>}
+            {m.status_tag === "beta" && <span className="rounded bg-brand/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-brand">Beta</span>}
+            {discount > 0 && <span className="rounded bg-destructive/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-destructive">-{discount}%</span>}
+            {isFree(m) && <span className="rounded bg-success/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-success">Free</span>}
+          </div>
+          <button onClick={copy} className="group mt-0.5 flex max-w-full items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-foreground" aria-label={`Copy model ID ${m.id}`}>
+            <span className="truncate">{m.id}</span>
+            {copied ? <Check className="h-3 w-3 shrink-0 text-success" /> : <Copy className="h-3 w-3 shrink-0 opacity-60 group-hover:opacity-100" />}
+          </button>
+        </div>
+      </div>
+      <p className="mt-3 line-clamp-2 min-h-10 text-sm text-muted-foreground">{m.description}</p>
+      <div className="mt-4 grid grid-cols-3 divide-x rounded-md border bg-background text-center">
+        <Stat label="Input / M" value={fmtPrice(m.input_price_per_m)} />
+        <Stat label="Output / M" value={fmtPrice(m.output_price_per_m)} />
+        <Stat label="Context" value={fmtCtx(m.context_window)} />
+      </div>
+      <div className="mt-4 flex items-center justify-between">
+        <div className="flex flex-wrap gap-1">
+          {m.tags.slice(0, 3).map((t) => <span key={t} className="rounded border px-1.5 py-0.5 font-mono text-[9px] uppercase text-muted-foreground">{t}</span>)}
+        </div>
+        <Link to="/playground" search={{ model: m.id }} className="flex shrink-0 items-center gap-1 text-xs text-brand hover:underline">
+          <MessageSquare className="h-3 w-3" />Playground
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="px-2 py-2">
+      <p className="font-mono text-[9px] uppercase text-muted-foreground">{label}</p>
+      <p className="mt-0.5 font-mono text-sm">{value}</p>
+    </div>
   );
 }

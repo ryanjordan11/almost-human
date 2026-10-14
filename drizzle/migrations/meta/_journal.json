@@ -36,6 +36,34 @@
       "when": 1791937426896,
       "tag": "0004_model_typical_speed",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1791937532704,
+      "tag": "0005_key_credit_limit",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1791937555714,
+      "tag": "0006_user_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1791937671477,
+      "tag": "0007_key_restrictions",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1791938201555,
+      "tag": "0008_catalog_v2",
+      "breakpoints": true
     }
   ]
 }
