@@ -11,7 +11,7 @@ import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/playground")({
-  validateSearch: (s: Record<string, unknown>) => ({ model: typeof s["model"] === "string" ? s["model"] : undefined }),
+  validateSearch: (s: Record<string, unknown>): { model?: string } => ({ model: typeof s["model"] === "string" ? s["model"] : undefined }),
   loader: () => getCatalog(),
   head: () => ({
     meta: [

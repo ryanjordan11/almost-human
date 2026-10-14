@@ -9,7 +9,7 @@ const FILTERS = ["coding", "reasoning", "vision", "fast", "long-context"] as con
 type Sort = "popular" | "price" | "context" | "speed";
 
 export const Route = createFileRoute("/models")({
-  validateSearch: (s: Record<string, unknown>) => ({
+  validateSearch: (s: Record<string, unknown>): { q?: string; tag?: string; sort?: Sort } => ({
     q: typeof s["q"] === "string" ? s["q"] : undefined,
     tag: typeof s["tag"] === "string" ? s["tag"] : undefined,
     sort: (["popular", "price", "context", "speed"].includes(String(s["sort"])) ? s["sort"] : undefined) as Sort | undefined,
@@ -35,7 +35,7 @@ function ModelsPage() {
   const models = Route.useLoaderData();
   const { q = "", tag, sort = "popular" } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const set = (patch: Partial<{ q: string; tag: string; sort: Sort }>) =>
+  const set = (patch: { q?: string; tag?: string; sort?: Sort }) =>
     navigate({ search: (p) => ({ ...p, ...patch }), replace: true });
 
   const list = useMemo(() => {
@@ -62,7 +62,7 @@ function ModelsPage() {
           <div>
             <p className="mb-2 font-mono text-xs uppercase text-muted-foreground">Category</p>
             <div className="flex flex-wrap gap-2 lg:flex-col">
-              <FilterBtn active={!tag} onClick={() => set({ tag: undefined as unknown as string })}>All</FilterBtn>
+              <FilterBtn active={!tag} onClick={() => set({ tag: undefined })}>All</FilterBtn>
               {FILTERS.map((f) => (
                 <FilterBtn key={f} active={tag === f} onClick={() => set({ tag: f })}>{f}</FilterBtn>
               ))}
