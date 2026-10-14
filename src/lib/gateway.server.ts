@@ -134,6 +134,12 @@ export async function runChat(caller: Caller, body: Record<string, unknown>): Pr
   let messages = body["messages"] as Array<Record<string, unknown>>;
   let modelName = requested;
 
+  const applyAgent = (agent: { system_prompt: string | null; temperature: number | null; model: string }) => {
+    if (agent.system_prompt) messages = [{ role: "system", content: agent.system_prompt }, ...messages];
+    if (agent.temperature != null && body["temperature"] == null) body["temperature"] = Number(agent.temperature);
+    modelName = agent.model;
+  };
+
   if (requested.startsWith("agent:")) {
     const { data: agent } = await db
       .from("agents")
@@ -142,17 +148,35 @@ export async function runChat(caller: Caller, body: Record<string, unknown>): Pr
       .eq("is_active", true)
       .maybeSingle();
     if (!agent) return err(404, `Agent ${requested} not found`);
-    if (agent.system_prompt) messages = [{ role: "system", content: agent.system_prompt }, ...messages];
-    if (agent.temperature != null && body["temperature"] == null) body["temperature"] = Number(agent.temperature);
-    modelName = agent.model;
+    applyAgent(agent);
   }
 
-  const { data: route } = await db
+  let { data: route } = await db
     .from("model_routes")
     .select("upstream_model,provider_id,cost_input_per_m,cost_output_per_m,margin_pct")
     .eq("alias", modelName)
     .eq("is_active", true)
     .maybeSingle();
+
+  // Bare agent slug (no "agent:" prefix): fall back to an agent when no model alias matches.
+  if (!route && !requested.startsWith("agent:")) {
+    const { data: agent } = await db
+      .from("agents")
+      .select("*")
+      .eq("slug", requested)
+      .eq("is_active", true)
+      .maybeSingle();
+    if (agent) {
+      applyAgent(agent);
+      const r = await db
+        .from("model_routes")
+        .select("upstream_model,provider_id,cost_input_per_m,cost_output_per_m,margin_pct")
+        .eq("alias", modelName)
+        .eq("is_active", true)
+        .maybeSingle();
+      route = r.data;
+    }
+  }
   if (!route && !isAdmin) return err(404, `Model ${modelName} is not available`, "invalid_request_error");
   const upstreamModel = route?.upstream_model ?? modelName;
   const pricing = route ?? { cost_input_per_m: 0, cost_output_per_m: 0, margin_pct: 0 };
