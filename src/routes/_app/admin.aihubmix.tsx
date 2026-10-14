@@ -17,7 +17,7 @@ async function call(action: string, method: "GET" | "POST" = "GET", body?: unkno
   const res = await fetch(`/api/admin/aihubmix?action=${action}`, {
     method,
     headers: { Authorization: `Bearer ${data.session?.access_token}`, "Content-Type": "application/json" },
-    body: body ? JSON.stringify(body) : undefined,
+    body: body ? JSON.stringify(body) : null,
   });
   const json = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(json?.message ?? json?.error ?? `Request failed (${res.status})`);

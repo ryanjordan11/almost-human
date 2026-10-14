@@ -32,7 +32,7 @@ async function mgmt(path: string, init?: RequestInit) {
 
 const num = (v: unknown) => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" && !isNaN(Number(v)) ? Number(v) : undefined);
 
-type ImportedModel = { id: string; name?: string; description?: string; context?: number; maxOut?: number; inCost?: number; outCost?: number; tags: string[]; maker?: string };
+type ImportedModel = { id: string; name?: string | undefined; description?: string | undefined; context?: number | undefined; maxOut?: number | undefined; inCost?: number | undefined; outCost?: number | undefined; tags: string[]; maker?: string | undefined };
 
 function normalizeModels(body: unknown): ImportedModel[] {
   const b = body as Record<string, unknown>;
