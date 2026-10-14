@@ -208,7 +208,9 @@ export type Database = {
           modalities: string
           output_price_per_1k: number
           provider_id: string | null
+          provider_label: string | null
           sort_order: number
+          tags: string[]
           upstream_model: string
           user_id: string
         }
@@ -229,7 +231,9 @@ export type Database = {
           modalities?: string
           output_price_per_1k?: number
           provider_id?: string | null
+          provider_label?: string | null
           sort_order?: number
+          tags?: string[]
           upstream_model: string
           user_id?: string
         }
@@ -250,7 +254,9 @@ export type Database = {
           modalities?: string
           output_price_per_1k?: number
           provider_id?: string | null
+          provider_label?: string | null
           sort_order?: number
+          tags?: string[]
           upstream_model?: string
           user_id?: string
         }
@@ -419,10 +425,13 @@ export type Database = {
           display_name: string
           id: string
           input_price_per_m: number
-          kind: string
           max_output_tokens: number
           modalities: string
           output_price_per_m: number
+          provider_label: string
+          requests_7d: number
+          tags: string[]
+          tokens_per_sec: number
         }[]
       }
     }
