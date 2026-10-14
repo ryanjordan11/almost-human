@@ -14,3 +14,4 @@
 - [ ] Dashboard OpenRouter structure: Activity, Logs, Usage by API Key, API Keys (name + optional credit limit, no RPM), Credits, Settings (profile, preferences, notifications), quick links
 - [ ] Models: provider filter; expand roster (Cohere, xAI Grok, more OpenAI/Anthropic/Google/etc.)
 - [ ] Playground: multi-model side-by-side compare
+- [ ] Docs v2: 3-column layout, method badges, parameters & schema page, streaming page, errors (401/402/429/500 JSON), integrations (Cursor, Continue, LibreChat, Open WebUI, LangChain, LlamaIndex, Ollama-compatible), SDKs (Python, Node, Go, Rust, cURL), right sticky console (cURL/Python/TS/Go + 200/401/429 responses), syntax highlighting
