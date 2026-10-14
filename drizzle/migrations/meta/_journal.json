@@ -64,6 +64,13 @@
       "when": 1791938201555,
       "tag": "0008_catalog_v2",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1791941168817,
+      "tag": "0009_agents_in_catalog",
+      "breakpoints": true
     }
   ]
 }
