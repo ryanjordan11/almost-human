@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SiteHeader } from "@/components/SiteHeader";
+import { isChatModel } from "@/lib/aihubmix-catalog";
 import { getCatalog, type CatalogModel } from "@/lib/catalog.functions";
 
 const MODALITIES = ["Text", "Image", "Speech", "Video", "Transcription", "Embeddings", "Rerank", "OCR", "Moderation"] as const;
@@ -196,6 +197,7 @@ function ModelCard({ m }: { m: CatalogModel }) {
           <div className="flex flex-wrap items-center gap-1.5">
             <h2 className="truncate font-semibold">{m.display_name}</h2>
             {m.status_tag === "new" && <span className="rounded bg-success/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-success">New</span>}
+            {m.status_tag === "deprecated" && <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-muted-foreground">Deprecated</span>}
             {m.status_tag === "beta" && <span className="rounded bg-brand/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-brand">Beta</span>}
             {discount > 0 && <span className="rounded bg-destructive/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-destructive">-{discount}%</span>}
             {isFree(m) && <span className="rounded bg-success/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-success">Free</span>}
@@ -216,9 +218,9 @@ function ModelCard({ m }: { m: CatalogModel }) {
         <div className="flex flex-wrap gap-1">
           {m.tags.slice(0, 3).map((t) => <span key={t} className="rounded border px-1.5 py-0.5 font-mono text-[9px] uppercase text-muted-foreground">{t}</span>)}
         </div>
-        <Link to="/playground" search={{ model: m.id }} className="flex shrink-0 items-center gap-1 text-xs text-brand hover:underline">
+        {isChatModel(m.tags) ? <Link to="/playground" search={{ model: m.id }} className="flex shrink-0 items-center gap-1 text-xs text-brand hover:underline">
           <MessageSquare className="h-3 w-3" />Playground
-        </Link>
+        </Link> : <span className="shrink-0 text-xs text-muted-foreground">API only</span>}
       </div>
     </div>
   );
