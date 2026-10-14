@@ -45,9 +45,9 @@ function Index() {
           </div>
           <CodeTabs
             tabs={[
-              { label: "Python", code: `from openai import OpenAI\n\nclient = OpenAI(\n    base_url="${base}",\n    api_key="sk-000-...",\n)\n\nr = client.chat.completions.create(\n    model="${models[0]?.id ?? "gpt-4o-mini"}",\n    messages=[{"role": "user", "content": "Hello!"}],\n)\nprint(r.choices[0].message.content)` },
-              { label: "TypeScript", code: `import OpenAI from "openai";\n\nconst client = new OpenAI({\n  baseURL: "${base}",\n  apiKey: process.env.ZERO_LABS_API_KEY,\n});\n\nconst r = await client.chat.completions.create({\n  model: "${models[0]?.id ?? "gpt-4o-mini"}",\n  messages: [{ role: "user", content: "Hello!" }],\n});` },
-              { label: "cURL", code: `curl ${base}/chat/completions \\\n  -H "Authorization: Bearer $ZERO_LABS_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{"model":"${models[0]?.id ?? "gpt-4o-mini"}","messages":[{"role":"user","content":"Hello!"}]}'` },
+              { label: "Python", code: `import os\nfrom openai import OpenAI\n\nclient = OpenAI(\n    base_url="${base}",\n    api_key=os.environ.get("000_LABS_API_KEY"),\n)\n\nr = client.chat.completions.create(\n    model="${models[0]?.id ?? "gpt-4o-mini"}",\n    messages=[{"role": "user", "content": "Hello!"}],\n)\nprint(r.choices[0].message.content)` },
+              { label: "TypeScript", code: `import OpenAI from "openai";\n\nconst client = new OpenAI({\n  baseURL: "${base}",\n  apiKey: process.env["000_LABS_API_KEY"],\n});\n\nconst r = await client.chat.completions.create({\n  model: "${models[0]?.id ?? "gpt-4o-mini"}",\n  messages: [{ role: "user", content: "Hello!" }],\n});` },
+              { label: "cURL", code: `curl ${base}/chat/completions \\\n  -H "Authorization: Bearer $(printenv 000_LABS_API_KEY)" \\\n  -H "Content-Type: application/json" \\\n  -d '{"model":"${models[0]?.id ?? "gpt-4o-mini"}","messages":[{"role":"user","content":"Hello!"}]}'` },
             ]}
           />
         </section>
