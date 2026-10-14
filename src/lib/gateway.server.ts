@@ -1,5 +1,5 @@
 // OpenAI-compatible gateway core. Server-only.
-import { canSpend, customerCharge, upstreamCost } from "./billing";
+import { canSpend, customerCharge, upstreamCost, withinKeyLimit } from "./billing";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -28,18 +28,18 @@ async function getAdmin() {
 }
 type Admin = Awaited<ReturnType<typeof getAdmin>>;
 
-export type Caller = { userId: string; keyId: string | null; rpm: number | null };
+export type Caller = { userId: string; keyId: string | null; rpm: number | null; limitUsd?: number | null };
 
 async function authenticate(request: Request, db: Admin): Promise<{ caller: Caller } | { error: Response }> {
   const token = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
   if (!token) return { error: err(401, "Missing API key", "authentication_error") };
   const { data: key } = await db
     .from("client_keys")
-    .select("id,user_id,rate_limit_rpm,is_active")
+    .select("id,user_id,rate_limit_rpm,is_active,credit_limit_usd")
     .eq("key_hash", await sha256Hex(token))
     .maybeSingle();
   if (!key || !key.is_active) return { error: err(401, "Invalid API key", "authentication_error") };
-  return { caller: { userId: key.user_id, keyId: key.id, rpm: key.rate_limit_rpm } };
+  return { caller: { userId: key.user_id, keyId: key.id, rpm: key.rate_limit_rpm, limitUsd: key.credit_limit_usd } };
 }
 
 export async function handleModels(request: Request) {
@@ -101,6 +101,14 @@ export async function runChat(caller: Caller, body: Record<string, unknown>): Pr
       .gte("created_at", new Date(Date.now() - 60_000).toISOString());
     if ((count ?? 0) >= caller.rpm) {
       return err(429, `Rate limit exceeded (${caller.rpm} requests/min)`, "rate_limit_error");
+    }
+  }
+
+  if (caller.keyId && caller.limitUsd != null) {
+    const { data: spentRows } = await db.from("request_logs").select("cost_usd").eq("client_key_id", caller.keyId).gt("cost_usd", 0).limit(100000);
+    const spent = (spentRows ?? []).reduce((a, r) => a + Number(r.cost_usd), 0);
+    if (!withinKeyLimit(spent, caller.limitUsd)) {
+      return err(402, "This API key has reached its credit limit. Raise the limit in your dashboard.", "insufficient_quota");
     }
   }
 

@@ -29,3 +29,8 @@ export function customerCharge(usage: Usage, p: ModelPricing): number {
 export function canSpend(balanceUsd: number, isAdmin: boolean): boolean {
   return isAdmin || Number(balanceUsd) > 0;
 }
+
+/** A key with a credit limit stops once its lifetime spend reaches the limit. No limit = unlimited. */
+export function withinKeyLimit(spentUsd: number, limitUsd: number | null | undefined): boolean {
+  return limitUsd == null || Number(spentUsd) < Number(limitUsd);
+}

@@ -24,3 +24,16 @@ describe("token billing", () => {
     expect(canSpend(0, true)).toBe(true);
   });
 });
+
+import { withinKeyLimit } from "@/lib/billing";
+describe("per-key credit limit", () => {
+  it("blocks a key once spend reaches its limit", () => {
+    expect(withinKeyLimit(10, 10)).toBe(false);
+  });
+  it("allows a key below its limit", () => {
+    expect(withinKeyLimit(9.99, 10)).toBe(true);
+  });
+  it("never blocks a key without a limit", () => {
+    expect(withinKeyLimit(1000, null)).toBe(true);
+  });
+});
