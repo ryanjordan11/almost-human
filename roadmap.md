@@ -16,4 +16,4 @@
 - [x] Playground: multi-model side-by-side compare
 - [x] Docs v2: 3-column layout, method badges, parameters & schema page, streaming page, errors (401/402/429/500 JSON), integrations (Cursor, Continue, LibreChat, Open WebUI, LangChain, LlamaIndex, Ollama-compatible), SDKs (Python, Node, Go, Rust, cURL), right sticky console (cURL/Python/TS/Go + 200/401/429 responses), syntax highlighting
 - [x] API keys: quota toggle (unlimited/presets/custom), expiration (never/7/30/90/custom), model allowlist, IP allowlist; table Name/Prefix/Quota/Models/Expiration/Last used/Actions
-- [ ] Models v3 (AI Hub Mix style): modality filter, categories (Featured/Coding/Free/Discount), author pills, sort (Newest/Price/Context/Name), cards with logo, New/Beta tags, Copy ID, pricing, Playground link, paginated
+- [x] Models v3 (AI Hub Mix style): modality filter, categories (Featured/Coding/Free/Discount), author pills, sort (Newest/Price/Context/Name), cards with logo, New/Beta tags, Copy ID, pricing, Playground link, paginated
