@@ -97,8 +97,10 @@ export const Route = createFileRoute("/api/admin/aihubmix")({
               imported += fresh.length;
             }
             for (const r of known) {
-              const { alias, status_tag, ...rest } = r;
-              const { error } = await admin.db.from("model_routes").update({ ...rest, ...(status_tag ? { status_tag } : {}) }).eq("alias", alias);
+              const { alias, ...rest } = r;
+              // Only overwrite fields AI Hub Mix actually reports; keep curated values otherwise.
+              const patch = Object.fromEntries(Object.entries(rest).filter(([, v]) => v != null && !(Array.isArray(v) && v.length === 0)));
+              const { error } = await admin.db.from("model_routes").update(patch).eq("alias", alias);
               if (error) return Response.json({ error: error.message }, { status: 500 });
             }
           }
