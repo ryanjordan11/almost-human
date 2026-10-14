@@ -1,7 +1,10 @@
 # Roadmap
-- [x] Database: providers, client keys, model routes, agents, request logs
 - [x] Gateway proxy /v1/chat/completions, /v1/models (auth, rate limit, logs)
-- [x] Dashboard: auth, overview, providers, keys, models, agents, logs
 - [x] Brand as "000 Labs"
-- [x] Token billing: credit balance, per-model token pricing, automatic deduction per request, block at zero
+- [ ] Roles: admin-only area; platform-wide providers, models, agents
+- [ ] Customer accounts with USD balance; per-request deduction using per-million pricing with margin
+- [ ] Public landing + /models catalog (context, specs, price per 1M)
+- [ ] /docs: Python, Node, cURL, Cursor, Open WebUI
+- [ ] /dashboard customer console: keys, usage, balance
+- [ ] /admin: providers, model pricing/margin, agents, customers & credits, analytics
 - [ ] Credit purchases via checkout (blocked: needs user confirmation to enable payments)
