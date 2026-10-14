@@ -26,9 +26,11 @@ import { Route as DocsSlugRouteImport } from './routes/docs.$slug'
 import { Route as V1ModelsRouteImport } from './routes/v1/models'
 import { Route as AppAdminIndexRouteImport } from './routes/_app/admin.index'
 import { Route as AppAdminAgentsRouteImport } from './routes/_app/admin.agents'
+import { Route as AppAdminAihubmixRouteImport } from './routes/_app/admin.aihubmix'
 import { Route as AppAdminCustomersRouteImport } from './routes/_app/admin.customers'
 import { Route as AppAdminModelsRouteImport } from './routes/_app/admin.models'
 import { Route as AppAdminProvidersRouteImport } from './routes/_app/admin.providers'
+import { Route as ApiAdminAihubmixRouteImport } from './routes/api/admin.aihubmix'
 import { Route as V1ChatCompletionsRouteImport } from './routes/v1/chat/completions'
 import { Route as ApiPublicV1ModelsRouteImport } from './routes/api/public/v1/models'
 import { Route as ApiPublicV1ChatCompletionsRouteImport } from './routes/api/public/v1/chat/completions'
@@ -117,6 +119,11 @@ const AppAdminAgentsRoute = AppAdminAgentsRouteImport.update({
   path: '/agents',
   getParentRoute: () => AppAdminRoute,
 } as any)
+const AppAdminAihubmixRoute = AppAdminAihubmixRouteImport.update({
+  id: '/aihubmix',
+  path: '/aihubmix',
+  getParentRoute: () => AppAdminRoute,
+} as any)
 const AppAdminCustomersRoute = AppAdminCustomersRouteImport.update({
   id: '/customers',
   path: '/customers',
@@ -131,6 +138,11 @@ const AppAdminProvidersRoute = AppAdminProvidersRouteImport.update({
   id: '/providers',
   path: '/providers',
   getParentRoute: () => AppAdminRoute,
+} as any)
+const ApiAdminAihubmixRoute = ApiAdminAihubmixRouteImport.update({
+  id: '/api/admin/aihubmix',
+  path: '/api/admin/aihubmix',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const V1ChatCompletionsRoute = V1ChatCompletionsRouteImport.update({
   id: '/v1/chat/completions',
@@ -165,9 +177,11 @@ export interface FileRoutesByFullPath {
   '/v1/models': typeof V1ModelsRoute
   '/docs/': typeof DocsIndexRoute
   '/admin/agents': typeof AppAdminAgentsRoute
+  '/admin/aihubmix': typeof AppAdminAihubmixRoute
   '/admin/customers': typeof AppAdminCustomersRoute
   '/admin/models': typeof AppAdminModelsRoute
   '/admin/providers': typeof AppAdminProvidersRoute
+  '/api/admin/aihubmix': typeof ApiAdminAihubmixRoute
   '/v1/chat/completions': typeof V1ChatCompletionsRoute
   '/admin/': typeof AppAdminIndexRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
@@ -187,9 +201,11 @@ export interface FileRoutesByTo {
   '/v1/models': typeof V1ModelsRoute
   '/docs': typeof DocsIndexRoute
   '/admin/agents': typeof AppAdminAgentsRoute
+  '/admin/aihubmix': typeof AppAdminAihubmixRoute
   '/admin/customers': typeof AppAdminCustomersRoute
   '/admin/models': typeof AppAdminModelsRoute
   '/admin/providers': typeof AppAdminProvidersRoute
+  '/api/admin/aihubmix': typeof ApiAdminAihubmixRoute
   '/v1/chat/completions': typeof V1ChatCompletionsRoute
   '/admin': typeof AppAdminIndexRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
@@ -213,9 +229,11 @@ export interface FileRoutesById {
   '/v1/models': typeof V1ModelsRoute
   '/docs/': typeof DocsIndexRoute
   '/_app/admin/agents': typeof AppAdminAgentsRoute
+  '/_app/admin/aihubmix': typeof AppAdminAihubmixRoute
   '/_app/admin/customers': typeof AppAdminCustomersRoute
   '/_app/admin/models': typeof AppAdminModelsRoute
   '/_app/admin/providers': typeof AppAdminProvidersRoute
+  '/api/admin/aihubmix': typeof ApiAdminAihubmixRoute
   '/v1/chat/completions': typeof V1ChatCompletionsRoute
   '/_app/admin/': typeof AppAdminIndexRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
@@ -239,9 +257,11 @@ export interface FileRouteTypes {
     | '/v1/models'
     | '/docs/'
     | '/admin/agents'
+    | '/admin/aihubmix'
     | '/admin/customers'
     | '/admin/models'
     | '/admin/providers'
+    | '/api/admin/aihubmix'
     | '/v1/chat/completions'
     | '/admin/'
     | '/api/public/v1/models'
@@ -261,9 +281,11 @@ export interface FileRouteTypes {
     | '/v1/models'
     | '/docs'
     | '/admin/agents'
+    | '/admin/aihubmix'
     | '/admin/customers'
     | '/admin/models'
     | '/admin/providers'
+    | '/api/admin/aihubmix'
     | '/v1/chat/completions'
     | '/admin'
     | '/api/public/v1/models'
@@ -286,9 +308,11 @@ export interface FileRouteTypes {
     | '/v1/models'
     | '/docs/'
     | '/_app/admin/agents'
+    | '/_app/admin/aihubmix'
     | '/_app/admin/customers'
     | '/_app/admin/models'
     | '/_app/admin/providers'
+    | '/api/admin/aihubmix'
     | '/v1/chat/completions'
     | '/_app/admin/'
     | '/api/public/v1/models'
@@ -304,6 +328,7 @@ export interface RootRouteChildren {
   PlaygroundRoute: typeof PlaygroundRoute
   ApiPlaygroundRoute: typeof ApiPlaygroundRoute
   V1ModelsRoute: typeof V1ModelsRoute
+  ApiAdminAihubmixRoute: typeof ApiAdminAihubmixRoute
   V1ChatCompletionsRoute: typeof V1ChatCompletionsRoute
   ApiPublicV1ModelsRoute: typeof ApiPublicV1ModelsRoute
   ApiPublicV1ChatCompletionsRoute: typeof ApiPublicV1ChatCompletionsRoute
@@ -430,6 +455,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminAgentsRouteImport
       parentRoute: typeof AppAdminRoute
     }
+    '/_app/admin/aihubmix': {
+      id: '/_app/admin/aihubmix'
+      path: '/aihubmix'
+      fullPath: '/admin/aihubmix'
+      preLoaderRoute: typeof AppAdminAihubmixRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
     '/_app/admin/customers': {
       id: '/_app/admin/customers'
       path: '/customers'
@@ -450,6 +482,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/providers'
       preLoaderRoute: typeof AppAdminProvidersRouteImport
       parentRoute: typeof AppAdminRoute
+    }
+    '/api/admin/aihubmix': {
+      id: '/api/admin/aihubmix'
+      path: '/api/admin/aihubmix'
+      fullPath: '/api/admin/aihubmix'
+      preLoaderRoute: typeof ApiAdminAihubmixRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/v1/chat/completions': {
       id: '/v1/chat/completions'
@@ -477,6 +516,7 @@ declare module '@tanstack/react-router' {
 
 interface AppAdminRouteChildren {
   AppAdminAgentsRoute: typeof AppAdminAgentsRoute
+  AppAdminAihubmixRoute: typeof AppAdminAihubmixRoute
   AppAdminCustomersRoute: typeof AppAdminCustomersRoute
   AppAdminModelsRoute: typeof AppAdminModelsRoute
   AppAdminProvidersRoute: typeof AppAdminProvidersRoute
@@ -485,6 +525,7 @@ interface AppAdminRouteChildren {
 
 const AppAdminRouteChildren: AppAdminRouteChildren = {
   AppAdminAgentsRoute: AppAdminAgentsRoute,
+  AppAdminAihubmixRoute: AppAdminAihubmixRoute,
   AppAdminCustomersRoute: AppAdminCustomersRoute,
   AppAdminModelsRoute: AppAdminModelsRoute,
   AppAdminProvidersRoute: AppAdminProvidersRoute,
@@ -534,6 +575,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlaygroundRoute: PlaygroundRoute,
   ApiPlaygroundRoute: ApiPlaygroundRoute,
   V1ModelsRoute: V1ModelsRoute,
+  ApiAdminAihubmixRoute: ApiAdminAihubmixRoute,
   V1ChatCompletionsRoute: V1ChatCompletionsRoute,
   ApiPublicV1ModelsRoute: ApiPublicV1ModelsRoute,
   ApiPublicV1ChatCompletionsRoute: ApiPublicV1ChatCompletionsRoute,

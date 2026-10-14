@@ -9,7 +9,7 @@ const FILTERS = ["coding", "reasoning", "vision", "fast", "long-context"] as con
 type Sort = "popular" | "price" | "context" | "speed";
 
 export const Route = createFileRoute("/models")({
-  validateSearch: (s: Record<string, unknown>): { q?: string; tag?: string; sort?: Sort } => ({
+  validateSearch: (s: Record<string, unknown>): { q?: string | undefined; tag?: string | undefined; sort?: Sort | undefined } => ({
     q: typeof s["q"] === "string" ? s["q"] : undefined,
     tag: typeof s["tag"] === "string" ? s["tag"] : undefined,
     sort: (["popular", "price", "context", "speed"].includes(String(s["sort"])) ? s["sort"] : undefined) as Sort | undefined,
@@ -35,7 +35,7 @@ function ModelsPage() {
   const models = Route.useLoaderData();
   const { q = "", tag, sort = "popular" } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const set = (patch: { q?: string; tag?: string; sort?: Sort }) =>
+  const set = (patch: { q?: string | undefined; tag?: string | undefined; sort?: Sort | undefined }) =>
     navigate({ search: (p) => ({ ...p, ...patch }), replace: true });
 
   const list = useMemo(() => {
