@@ -395,6 +395,42 @@ export type Database = {
         }
         Relationships: []
       }
+      user_settings: {
+        Row: {
+          company: string | null
+          default_model: string | null
+          display_name: string | null
+          low_balance_alert_usd: number
+          notify_low_balance: boolean
+          notify_product_updates: boolean
+          notify_weekly_report: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          company?: string | null
+          default_model?: string | null
+          display_name?: string | null
+          low_balance_alert_usd?: number
+          notify_low_balance?: boolean
+          notify_product_updates?: boolean
+          notify_weekly_report?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          company?: string | null
+          default_model?: string | null
+          display_name?: string | null
+          low_balance_alert_usd?: number
+          notify_low_balance?: boolean
+          notify_product_updates?: boolean
+          notify_weekly_report?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

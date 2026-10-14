@@ -43,6 +43,13 @@
       "when": 1791937532704,
       "tag": "0005_key_credit_limit",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1791937555714,
+      "tag": "0006_user_settings",
+      "breakpoints": true
     }
   ]
 }
