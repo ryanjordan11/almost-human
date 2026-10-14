@@ -14,7 +14,208 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      agents: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          model: string
+          slug: string
+          system_prompt: string
+          temperature: number | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          model: string
+          slug: string
+          system_prompt?: string
+          temperature?: number | null
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          model?: string
+          slug?: string
+          system_prompt?: string
+          temperature?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      client_keys: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          key_hash: string
+          key_prefix: string
+          last_used_at: string | null
+          name: string
+          rate_limit_rpm: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          key_hash: string
+          key_prefix: string
+          last_used_at?: string | null
+          name: string
+          rate_limit_rpm?: number
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          key_hash?: string
+          key_prefix?: string
+          last_used_at?: string | null
+          name?: string
+          rate_limit_rpm?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      model_routes: {
+        Row: {
+          alias: string
+          created_at: string
+          id: string
+          is_active: boolean
+          provider_id: string | null
+          upstream_model: string
+          user_id: string
+        }
+        Insert: {
+          alias: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          provider_id?: string | null
+          upstream_model: string
+          user_id?: string
+        }
+        Update: {
+          alias?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          provider_id?: string | null
+          upstream_model?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "model_routes_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "upstream_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      request_logs: {
+        Row: {
+          client_key_id: string | null
+          completion_tokens: number
+          created_at: string
+          error: string | null
+          id: string
+          latency_ms: number | null
+          prompt_tokens: number
+          provider_id: string | null
+          requested_model: string | null
+          status: number
+          stream: boolean
+          total_tokens: number
+          upstream_model: string | null
+          user_id: string
+        }
+        Insert: {
+          client_key_id?: string | null
+          completion_tokens?: number
+          created_at?: string
+          error?: string | null
+          id?: string
+          latency_ms?: number | null
+          prompt_tokens?: number
+          provider_id?: string | null
+          requested_model?: string | null
+          status: number
+          stream?: boolean
+          total_tokens?: number
+          upstream_model?: string | null
+          user_id: string
+        }
+        Update: {
+          client_key_id?: string | null
+          completion_tokens?: number
+          created_at?: string
+          error?: string | null
+          id?: string
+          latency_ms?: number | null
+          prompt_tokens?: number
+          provider_id?: string | null
+          requested_model?: string | null
+          status?: number
+          stream?: boolean
+          total_tokens?: number
+          upstream_model?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "request_logs_client_key_id_fkey"
+            columns: ["client_key_id"]
+            isOneToOne: false
+            referencedRelation: "client_keys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      upstream_providers: {
+        Row: {
+          api_key: string
+          base_url: string
+          created_at: string
+          id: string
+          is_active: boolean
+          is_default: boolean
+          name: string
+          user_id: string
+        }
+        Insert: {
+          api_key: string
+          base_url?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          is_default?: boolean
+          name: string
+          user_id?: string
+        }
+        Update: {
+          api_key?: string
+          base_url?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          is_default?: boolean
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
