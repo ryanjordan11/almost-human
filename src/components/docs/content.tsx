@@ -52,7 +52,7 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
 function Type({ t }: { t: string }) {
   return <span className="rounded border border-syntax-key/30 px-1.5 py-0.5 font-mono text-[10px] text-syntax-key">{t}</span>;
 }
-function Req({ required }: { required?: boolean }) {
+function Req({ required }: { required?: boolean | undefined }) {
   return required
     ? <span className="rounded border border-destructive/40 px-1.5 py-0.5 font-mono text-[10px] text-destructive">required</span>
     : <span className="font-mono text-[10px] text-muted-foreground">optional</span>;
@@ -370,7 +370,7 @@ function Errors() {
         [<C>403</C>, "permission_error", "Model or IP not allowed for this key.", "Update the key's model or IP settings."],
         [<C>404</C>, "invalid_request_error", "Unknown model ID.", <>Check <C>/v1/models</C>.</>],
         [<C>429</C>, "rate_limit_error", "Too many requests for this key.", "Back off and retry."],
-        [<C>500</C> / <C>502</C>, "upstream_error", "Model provider failed or timed out.", "Retry with backoff."],
+        [<><C>500</C> / <C>502</C></>, "upstream_error", "Model provider failed or timed out.", "Retry with backoff."],
       ]} />
       <H2>Examples</H2>
       <H3>401 Unauthorized</H3><CodeBlock code={E401} />
