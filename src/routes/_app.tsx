@@ -2,7 +2,7 @@ import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-rout
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import {
-  Activity, BarChart3, BookOpen, Bot, KeyRound, LayoutDashboard, LogOut, MessageSquare, Route as RouteIcon, Server, Users, Wallet,
+  Activity, BarChart3, BookOpen, Bot, KeyRound, LayoutDashboard, LogOut, MessageSquare, Plug, Route as RouteIcon, Server, Users, Wallet,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
@@ -20,6 +20,7 @@ const customerNav = [
 
 const adminNav = [
   { to: "/admin", label: "Analytics", icon: BarChart3 },
+  { to: "/admin/aihubmix", label: "AI Hub Mix", icon: Plug },
   { to: "/admin/providers", label: "Upstreams", icon: Server },
   { to: "/admin/models", label: "Models & pricing", icon: RouteIcon },
   { to: "/admin/agents", label: "Agents", icon: Bot },

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as DocsRouteImport } from './routes/docs'
 import { Route as ModelsRouteImport } from './routes/models'
 import { Route as PlaygroundRouteImport } from './routes/playground'
 import { Route as AppAdminRouteImport } from './routes/_app/admin'
@@ -20,6 +21,8 @@ import { Route as AppKeysRouteImport } from './routes/_app/keys'
 import { Route as AppLogsRouteImport } from './routes/_app/logs'
 import { Route as AppWalletRouteImport } from './routes/_app/wallet'
 import { Route as ApiPlaygroundRouteImport } from './routes/api/playground'
+import { Route as DocsIndexRouteImport } from './routes/docs.index'
+import { Route as DocsSlugRouteImport } from './routes/docs.$slug'
 import { Route as V1ModelsRouteImport } from './routes/v1/models'
 import { Route as AppAdminIndexRouteImport } from './routes/_app/admin.index'
 import { Route as AppAdminAgentsRouteImport } from './routes/_app/admin.agents'
@@ -42,6 +45,11 @@ const AppRoute = AppRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsRoute = DocsRouteImport.update({
+  id: '/docs',
+  path: '/docs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ModelsRoute = ModelsRouteImport.update({
@@ -83,6 +91,16 @@ const ApiPlaygroundRoute = ApiPlaygroundRouteImport.update({
   id: '/api/playground',
   path: '/api/playground',
   getParentRoute: () => rootRouteImport,
+} as any)
+const DocsIndexRoute = DocsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DocsRoute,
+} as any)
+const DocsSlugRoute = DocsSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => DocsRoute,
 } as any)
 const V1ModelsRoute = V1ModelsRouteImport.update({
   id: '/v1/models',
@@ -134,6 +152,7 @@ const ApiPublicV1ChatCompletionsRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/docs': typeof DocsRouteWithChildren
   '/models': typeof ModelsRoute
   '/playground': typeof PlaygroundRoute
   '/admin': typeof AppAdminRouteWithChildren
@@ -142,7 +161,9 @@ export interface FileRoutesByFullPath {
   '/logs': typeof AppLogsRoute
   '/wallet': typeof AppWalletRoute
   '/api/playground': typeof ApiPlaygroundRoute
+  '/docs/$slug': typeof DocsSlugRoute
   '/v1/models': typeof V1ModelsRoute
+  '/docs/': typeof DocsIndexRoute
   '/admin/agents': typeof AppAdminAgentsRoute
   '/admin/customers': typeof AppAdminCustomersRoute
   '/admin/models': typeof AppAdminModelsRoute
@@ -162,7 +183,9 @@ export interface FileRoutesByTo {
   '/logs': typeof AppLogsRoute
   '/wallet': typeof AppWalletRoute
   '/api/playground': typeof ApiPlaygroundRoute
+  '/docs/$slug': typeof DocsSlugRoute
   '/v1/models': typeof V1ModelsRoute
+  '/docs': typeof DocsIndexRoute
   '/admin/agents': typeof AppAdminAgentsRoute
   '/admin/customers': typeof AppAdminCustomersRoute
   '/admin/models': typeof AppAdminModelsRoute
@@ -177,6 +200,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/auth': typeof AuthRoute
+  '/docs': typeof DocsRouteWithChildren
   '/models': typeof ModelsRoute
   '/playground': typeof PlaygroundRoute
   '/_app/admin': typeof AppAdminRouteWithChildren
@@ -185,7 +209,9 @@ export interface FileRoutesById {
   '/_app/logs': typeof AppLogsRoute
   '/_app/wallet': typeof AppWalletRoute
   '/api/playground': typeof ApiPlaygroundRoute
+  '/docs/$slug': typeof DocsSlugRoute
   '/v1/models': typeof V1ModelsRoute
+  '/docs/': typeof DocsIndexRoute
   '/_app/admin/agents': typeof AppAdminAgentsRoute
   '/_app/admin/customers': typeof AppAdminCustomersRoute
   '/_app/admin/models': typeof AppAdminModelsRoute
@@ -200,6 +226,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/docs'
     | '/models'
     | '/playground'
     | '/admin'
@@ -208,7 +235,9 @@ export interface FileRouteTypes {
     | '/logs'
     | '/wallet'
     | '/api/playground'
+    | '/docs/$slug'
     | '/v1/models'
+    | '/docs/'
     | '/admin/agents'
     | '/admin/customers'
     | '/admin/models'
@@ -228,7 +257,9 @@ export interface FileRouteTypes {
     | '/logs'
     | '/wallet'
     | '/api/playground'
+    | '/docs/$slug'
     | '/v1/models'
+    | '/docs'
     | '/admin/agents'
     | '/admin/customers'
     | '/admin/models'
@@ -242,6 +273,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_app'
     | '/auth'
+    | '/docs'
     | '/models'
     | '/playground'
     | '/_app/admin'
@@ -250,7 +282,9 @@ export interface FileRouteTypes {
     | '/_app/logs'
     | '/_app/wallet'
     | '/api/playground'
+    | '/docs/$slug'
     | '/v1/models'
+    | '/docs/'
     | '/_app/admin/agents'
     | '/_app/admin/customers'
     | '/_app/admin/models'
@@ -265,6 +299,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   AuthRoute: typeof AuthRoute
+  DocsRoute: typeof DocsRouteWithChildren
   ModelsRoute: typeof ModelsRoute
   PlaygroundRoute: typeof PlaygroundRoute
   ApiPlaygroundRoute: typeof ApiPlaygroundRoute
@@ -295,6 +330,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs': {
+      id: '/docs'
+      path: '/docs'
+      fullPath: '/docs'
+      preLoaderRoute: typeof DocsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/models': {
@@ -352,6 +394,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/playground'
       preLoaderRoute: typeof ApiPlaygroundRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/docs/': {
+      id: '/docs/'
+      path: '/'
+      fullPath: '/docs/'
+      preLoaderRoute: typeof DocsIndexRouteImport
+      parentRoute: typeof DocsRoute
+    }
+    '/docs/$slug': {
+      id: '/docs/$slug'
+      path: '/$slug'
+      fullPath: '/docs/$slug'
+      preLoaderRoute: typeof DocsSlugRouteImport
+      parentRoute: typeof DocsRoute
     }
     '/v1/models': {
       id: '/v1/models'
@@ -457,10 +513,23 @@ const AppRouteChildren: AppRouteChildren = {
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
+interface DocsRouteChildren {
+  DocsSlugRoute: typeof DocsSlugRoute
+  DocsIndexRoute: typeof DocsIndexRoute
+}
+
+const DocsRouteChildren: DocsRouteChildren = {
+  DocsSlugRoute: DocsSlugRoute,
+  DocsIndexRoute: DocsIndexRoute,
+}
+
+const DocsRouteWithChildren = DocsRoute._addFileChildren(DocsRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   AuthRoute: AuthRoute,
+  DocsRoute: DocsRouteWithChildren,
   ModelsRoute: ModelsRoute,
   PlaygroundRoute: PlaygroundRoute,
   ApiPlaygroundRoute: ApiPlaygroundRoute,
