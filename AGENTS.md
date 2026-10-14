@@ -12,5 +12,8 @@
 ## Architecture rules
 - Gateway logic lives in `src/lib/gateway.server.ts`; `/v1/*` and `/api/public/v1/*` routes are thin wrappers so the API stays reachable even if the site is private.
 - Client API keys are stored only as SHA-256 hashes; the gateway authenticates them with the service-role client inside the handler.
-- Credit deductions go through the `charge_key_credits` database function (service role only) so balance and ledger stay atomic; pricing math lives in `src/lib/billing.ts` with tests.
+- Billing is per customer account (USD wallet), charged through the service-role-only `charge_account` database function; pricing math (upstream cost × margin per 1M tokens) lives in `src/lib/billing.ts` with tests.
+- Providers, models and agents are platform-wide and admin-only (RLS via `has_role`); the public catalog is exposed only through the `list_public_models` function so upstream costs and model names stay private.
+- `runChat` in the gateway is shared by the public API (key auth) and `/api/playground` (session auth).
+- AI Hub Mix management calls go through `/api/admin/aihubmix`, which verifies the admin role server-side and reads the `AIHUBMIX_ACCESS_KEY` secret.
 - Rate limits count `request_logs` rows per key in a rolling 60s window.

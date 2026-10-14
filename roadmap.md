@@ -5,9 +5,9 @@
 - [x] Customer accounts with USD balance; per-request deduction using per-million pricing with margin
 - [x] Public landing + /models directory (OpenRouter-style: search, tags coding/reasoning/vision, context, tokens/sec, prompt/completion $/1M)
 - [x] /playground: chat with any model in browser (signed-in, billed to wallet)
-- [ ] /docs: sidebar (Getting Started, API Reference, SDKs, Integrations incl. LangChain), tabbed code w/ copy, param tables, sample JSON, errors & rate limits, breadcrumbs
+- [x] /docs: sidebar (Getting Started, API Reference, SDKs, Integrations incl. LangChain), tabbed code w/ copy, param tables, sample JSON, errors & rate limits, breadcrumbs
 - [x] /dashboard customer console: keys, wallet, usage charts
 - [x] /admin: providers, model pricing/margin, agents, customers & credits, analytics
 - [x] High-contrast dark developer design
 - [ ] Credit purchases via checkout (blocked: needs user confirmation to enable payments)
-- [ ] AI Hub Mix admin integration: access key secret, account balance (user/self), model sync (user/available_models → catalog), upstream tokens list/create
+- [ ] AI Hub Mix admin integration (built; blocked: waiting for access key), account balance (user/self), model sync (user/available_models → catalog), upstream tokens list/create

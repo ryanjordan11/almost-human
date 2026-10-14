@@ -35,7 +35,7 @@ function Index() {
               One API.<br />Every model.
             </h1>
             <p className="mt-6 max-w-lg text-lg text-muted-foreground">
-              Swap your <code className="font-mono text-foreground">base_url</code> and reach {models.length || "every"} models through a single key and
+              Swap your <code className="font-mono text-foreground">base_url</code> and reach {models.length ? `${models.length} models` : "every model"} through a single key and
               a single wallet. Pay per million tokens, nothing more.
             </p>
             <div className="mt-8 flex gap-3">
