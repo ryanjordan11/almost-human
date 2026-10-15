@@ -56,6 +56,11 @@ function AuthPage() {
     if (r.error) toast.error(String(r.error.message ?? r.error));
   }
 
+  async function apple() {
+    const r = await lovable.auth.signInWithOAuth("apple", { redirect_uri: window.location.origin + "/auth" });
+    if (r.error) toast.error(String(r.error.message ?? r.error));
+  }
+
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm space-y-6 rounded border bg-card p-8">
