@@ -82,6 +82,9 @@ function AuthPage() {
         <Button variant="outline" className="w-full" onClick={google}>
           Continue with Google
         </Button>
+        <Button variant="outline" className="w-full" onClick={apple}>
+          Continue with Apple
+        </Button>
         <button className="w-full text-sm text-muted-foreground hover:text-foreground" onClick={() => setMode(mode === "in" ? "up" : "in")}>
           {mode === "in" ? "No account? Sign up" : "Have an account? Sign in"}
         </button>
