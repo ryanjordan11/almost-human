@@ -88,8 +88,8 @@ export function VideoIntro({ onComplete }: { onComplete: () => void }) {
             <span className="zero-labs-kicker-line" />
             INDEPENDENT INTELLIGENCE INFRASTRUCTURE
           </div>
-          <h1 aria-label="000 labs">
-            {["0", "0", "0", ".", "l", "a", "b", "s"].map((character, index) => (
+          <h1 aria-label="000 labs.xyz">
+            {["0", "0", "0", " ", "l", "a", "b", "s", ".", "x", "y", "z"].map((character, index) => (
               <span
                 className={`zero-labs-letter ${character === "." ? "zero-labs-accent" : ""}`}
                 style={{ "--letter-index": index } as CSSProperties}

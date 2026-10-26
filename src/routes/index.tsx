@@ -16,13 +16,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "OpenAI-compatible API for top AI models. One key, one wallet, transparent per-million-token pricing.",
+          "AI gateway for top AI models. One key, one wallet, transparent per-million-token pricing.",
       },
       { property: "og:title", content: "000 Labs — One API for every model" },
       {
         property: "og:description",
         content:
-          "OpenAI-compatible API for top AI models. One key, one wallet, transparent pricing.",
+          "AI gateway for top AI models. One key, one wallet, transparent pricing.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -42,13 +42,15 @@ function Index() {
   return (
     <>
       {showIntro && <VideoIntro onComplete={() => setShowIntro(false)} />}
-      <div className="min-h-screen">
-        <SiteHeader />
-        <main className="mx-auto max-w-7xl px-6">
-          <section className="grid gap-12 py-24 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+      <div className="flex min-h-screen">
+        <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col border-r bg-sidebar" />
+        <div className="min-w-0 flex-1">
+          <SiteHeader />
+          <main className="mx-auto max-w-7xl px-6">
+          <section className="grid gap-12 py-24 lg:items-center">
             <div>
               <p className="font-mono text-xs uppercase tracking-widest text-brand">
-                OpenAI-compatible
+                One API for every model
               </p>
               <h1 className="mt-4 text-5xl font-bold leading-[1.05] tracking-tight md:text-6xl">
                 One API.
@@ -71,22 +73,6 @@ function Index() {
                 </Button>
               </div>
             </div>
-            <CodeTabs
-              tabs={[
-                {
-                  label: "Python",
-                  code: `import os\nfrom openai import OpenAI\n\nclient = OpenAI(\n    base_url="${base}",\n    api_key=os.environ.get("000_LABS_API_KEY"),\n)\n\nr = client.chat.completions.create(\n    model="${models[0]?.id ?? "gpt-4o-mini"}",\n    messages=[{"role": "user", "content": "Hello!"}],\n)\nprint(r.choices[0].message.content)`,
-                },
-                {
-                  label: "TypeScript",
-                  code: `import OpenAI from "openai";\n\nconst client = new OpenAI({\n  baseURL: "${base}",\n  apiKey: process.env["000_LABS_API_KEY"],\n});\n\nconst r = await client.chat.completions.create({\n  model: "${models[0]?.id ?? "gpt-4o-mini"}",\n  messages: [{ role: "user", content: "Hello!" }],\n});`,
-                },
-                {
-                  label: "cURL",
-                  code: `curl ${base}/chat/completions \\\n  -H "Authorization: Bearer $(printenv 000_LABS_API_KEY)" \\\n  -H "Content-Type: application/json" \\\n  -d '{"model":"${models[0]?.id ?? "gpt-4o-mini"}","messages":[{"role":"user","content":"Hello!"}]}'`,
-                },
-              ]}
-            />
           </section>
           <section className="grid gap-px overflow-hidden rounded-lg border bg-border md:grid-cols-3">
             {[
@@ -140,6 +126,7 @@ function Index() {
           © 000 Labs
         </footer>
       </div>
+    </div>
     </>
   );
 }

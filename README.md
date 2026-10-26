@@ -4,7 +4,9 @@ Build an AI provider gateway platform. I will use AI Hub Mix as the upstream pro
 
 This project was built with [Lovable](https://lovable.dev).
 
-**Live app**: https://triple000.lovable.app
+**Live app on lovable**: https://triple000.lovable.app
+
+the new url is https://000labs.xyz
 
 ## Build with Lovable
 
