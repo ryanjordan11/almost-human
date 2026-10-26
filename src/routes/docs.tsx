@@ -9,7 +9,7 @@ function DocsLayout() {
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <div className="mx-auto grid max-w-[1500px] gap-8 px-6 lg:grid-cols-[230px_minmax(0,1fr)]">
+      <div className="mx-auto grid max-w-[1500px] gap-8 px-6 lg:grid-cols-[240px_minmax(0,1fr)]">
         <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] overflow-y-auto border-r py-8 pr-4 lg:block">
           {DOC_SECTIONS.map((s) => (
             <div key={s.title} className="mb-6">
