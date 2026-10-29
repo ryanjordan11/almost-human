@@ -2,11 +2,18 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { SiteHeader } from "@/components/SiteHeader";
+import { Logo } from "@/components/Logo";
 import { CodeTabs } from "@/components/CodeTabs";
 import { VideoIntro } from "@/components/VideoIntro";
 import { getCatalog } from "@/lib/catalog.functions";
 import { useApiBase } from "@/lib/origin";
+import { useAuth } from "@/hooks/useAuth";
+
+const links = [
+  { to: "/models", label: "Models" },
+  { to: "/playground", label: "Playground" },
+  { to: "/docs", label: "Docs" },
+] as const;
 
 export const Route = createFileRoute("/")({
   loader: () => getCatalog(),
@@ -34,6 +41,7 @@ export const Route = createFileRoute("/")({
 function Index() {
   const models = Route.useLoaderData();
   const base = useApiBase();
+  const { session } = useAuth();
   const [showIntro, setShowIntro] = useState(() => {
     if (typeof window !== "undefined" && localStorage.getItem("000labs.intro.seen") === "true")
       return false;
@@ -43,9 +51,31 @@ function Index() {
     <>
       {showIntro && <VideoIntro onComplete={() => setShowIntro(false)} />}
       <div className="flex min-h-screen">
-        <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col border-r bg-sidebar" />
+        <aside className="flex h-screen w-60 shrink-0 flex-col border-r bg-sidebar sticky top-0">
+          <div className="flex h-14 items-center px-6">
+            <Link to="/"><Logo className="text-base" /></Link>
+          </div>
+          <nav className="flex flex-1 flex-col gap-1 px-3 text-sm">
+            {links.map((l) => (
+              <Link
+                key={l.to}
+                to={l.to}
+                className="rounded-md px-3 py-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                activeProps={{ className: "bg-accent text-foreground" }}
+              >
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="border-t p-3">
+            {session ? (
+              <Button asChild size="sm" className="w-full"><Link to="/dashboard">Dashboard</Link></Button>
+            ) : (
+              <Button asChild size="sm" className="w-full"><Link to="/auth">Sign in</Link></Button>
+            )}
+          </div>
+        </aside>
         <div className="min-w-0 flex-1">
-          <SiteHeader />
           <main className="mx-auto max-w-7xl px-6">
           <section className="grid gap-12 py-24 lg:items-center">
             <div>
