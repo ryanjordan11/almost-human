@@ -14,6 +14,7 @@ function Index() {
     label: "Pro",
     icon: "✨",
   });
+  const [videoLoaded, setVideoLoaded] = useState(false);
 
   const textareaRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -124,6 +125,11 @@ function Index() {
           object-fit: cover;
           z-index: 0;
           background: #03060c;
+          opacity: 0;
+          transition: opacity 1.2s ease-in;
+        }
+        .art.loaded {
+          opacity: 1;
         }
 
         .veil {
@@ -594,15 +600,16 @@ function Index() {
 
       {/* Video Background */}
       <video
-        className="art"
+        className={`art ${videoLoaded ? "loaded" : ""}`}
         autoPlay
         muted
         loop
         playsInline
-        preload="auto"
+        preload="metadata"
         aria-hidden="true"
-        poster="https://d2ol7oe51mr4n.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/130837c4-0244-4f37-9c61-8d801d93fd29.jpg"
-        src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260912_104303_0c6d60b2-9353-408e-9449-585108a22fb5.mp4"
+        poster="/000labs-hero.mp4"
+        src="/000labs-hero.mp4"
+        onLoadedData={() => setVideoLoaded(true)}
       />
       <div className="veil" />
 
