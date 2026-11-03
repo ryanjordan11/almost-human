@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import React, { useState, useEffect, useRef } from "react";
 
 export const Route = createFileRoute("/")({
@@ -608,7 +608,7 @@ function Index() {
 
       {/* Header Bar */}
       <header className="bar">
-        <a className="brand" href="#home">
+        <Link className="brand" to="/">
           <svg viewBox="0 0 23 17" aria-hidden="true">
             <path d="M8.15 0.9 L4.55 0.9 L0.5 9.3 L4.1 9.3 Z" />
             <path d="M17.0 0 L13.4 0 L6.15 16.4 L9.75 16.4 Z" />
@@ -616,22 +616,21 @@ function Index() {
             <path d="M22.6 6.9 L19.0 6.9 L14.05 16.4 L17.65 16.4 Z" />
           </svg>
           <span>000labs.XYZ</span>
-        </a>
+        </Link>
 
         <nav className="nav">
-          <a href="#about">About</a>
-          <a href="#models">Models</a>
-          <a href="#playground">Playground</a>
-          <a href="#docs">Docs</a>
-          <a className="login" href="#login">
+          <Link to="/models">Models</Link>
+          <Link to="/playground">Playground</Link>
+          <Link to="/docs">Docs</Link>
+          <Link className="login" to="/auth">
             Log in / Request access{" "}
             <svg className="navarrow" viewBox="0 0 10 9">
               <path d="M0 4.5 H9.1 M5.4 .9 L9.2 4.5 L5.4 8.1" />
             </svg>
-          </a>
-          <a className="pill" href="#dashboard">
+          </Link>
+          <Link className="pill" to="/dashboard">
             Dashboard
-          </a>
+          </Link>
         </nav>
       </header>
 
