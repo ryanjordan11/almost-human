@@ -14,7 +14,6 @@ function Index() {
     label: "Pro",
     icon: "✨",
   });
-  const [videoLoaded, setVideoLoaded] = useState(false);
 
   const textareaRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -125,11 +124,6 @@ function Index() {
           object-fit: cover;
           z-index: 0;
           background: #03060c;
-          opacity: 0;
-          transition: opacity 1.2s ease-in;
-        }
-        .art.loaded {
-          opacity: 1;
         }
 
         .veil {
@@ -373,6 +367,38 @@ function Index() {
           margin: 0;
         }
 
+        .tool-card-content {
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          height: 100%;
+        }
+
+        .tool-card-badge-bottom {
+          align-self: flex-end;
+          margin-top: 16px;
+        }
+
+        .tool-card-list {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          margin: 0;
+        }
+
+        .tool-card-item {
+          font-size: 16px;
+          color: #e2ebf5;
+          line-height: 1.5;
+        }
+
+        .tool-card-footer {
+          margin-top: 10px;
+          font-size: 13px;
+          color: #a2a9b8;
+          font-style: italic;
+        }
+
         .black-section {
           position: relative;
           z-index: 2;
@@ -600,16 +626,15 @@ function Index() {
 
       {/* Video Background */}
       <video
-        className={`art ${videoLoaded ? "loaded" : ""}`}
+        className="art"
         autoPlay
         muted
         loop
         playsInline
-        preload="metadata"
+        preload="auto"
         aria-hidden="true"
-        poster="/000labs-hero.mp4"
-        src="/000labs-hero.mp4"
-        onLoadedData={() => setVideoLoaded(true)}
+        poster="https://d2ol7oe51mr4n.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/130837c4-0244-4f37-9c61-8d801d93fd29.jpg"
+        src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260912_104303_0c6d60b2-9353-408e-9449-585108a22fb5.mp4"
       />
       <div className="veil" />
 
@@ -692,40 +717,51 @@ function Index() {
       <section className="showcase">
         <div className="tools-grid">
           <div className="tool-card">
-            <div>
-              <span className="tool-card-badge">Infrastructure</span>
-              <h3 className="tool-card-title">1000+ AI Models</h3>
-              <p className="tool-card-desc">
-                Access text, code, vision, audio, and multimodal frontier models from one unified
-                system.
-              </p>
+            <div className="tool-card-content">
+              <h3 className="tool-card-title">Your Own AI Like OpenAI — $59</h3>
+              <div className="tool-card-list">
+                <div className="tool-card-item">• White-labeled AI provider under your brand</div>
+                <div className="tool-card-item">• Your own ChatGPT-like interface</div>
+                <div className="tool-card-item">• $59 setup, $9/month after that</div>
+                <div className="tool-card-footer">Stop paying the big companies. Get your own AI.</div>
+              </div>
+              <span className="tool-card-badge tool-card-badge-bottom">Platform</span>
             </div>
           </div>
           <div className="tool-card">
-            <div>
-              <span className="tool-card-badge">Speed</span>
-              <h3 className="tool-card-title">72-Hour Turnaround</h3>
-              <p className="tool-card-desc">
-                We configure your domain, API, customer platform, and dashboard in 3 days flat.
-              </p>
+            <div className="tool-card-content">
+              <h3 className="tool-card-title">1,000+ Models. 100+ Free.</h3>
+              <div className="tool-card-list">
+                <div className="tool-card-item">• Chat, coding, image, video, audio, music, voice</div>
+                <div className="tool-card-item">• OpenAI, Claude, Gemini, DeepSeek, Qwen, Mistral, Meta, xAI</div>
+                <div className="tool-card-item">• Hook it up to your own apps</div>
+                <div className="tool-card-footer">Stop paying big bills. Get your AI for free.</div>
+              </div>
+              <span className="tool-card-badge tool-card-badge-bottom">Models</span>
             </div>
           </div>
           <div className="tool-card">
-            <div>
-              <span className="tool-card-badge">White Label</span>
-              <h3 className="tool-card-title">Your Own Brand</h3>
-              <p className="tool-card-desc">
-                Operate with your domain, logo, pricing rules, and branded user experience.
-              </p>
+            <div className="tool-card-content">
+              <h3 className="tool-card-title">Sell Tokens, Keep the Margin</h3>
+              <div className="tool-card-list">
+                <div className="tool-card-item">• Your customers buy tokens from you</div>
+                <div className="tool-card-item">• You set the prices, you keep the difference</div>
+                <div className="tool-card-item">• Token checkout, customer portal, usage tracking</div>
+                <div className="tool-card-footer">You're the provider. You profit on every token.</div>
+              </div>
+              <span className="tool-card-badge tool-card-badge-bottom">Revenue</span>
             </div>
           </div>
           <div className="tool-card">
-            <div>
-              <span className="tool-card-badge">Integration</span>
-              <h3 className="tool-card-title">OpenAI API Compatible</h3>
-              <p className="tool-card-desc">
-                Plug directly into Cursor, VS Code, JetBrains, and any application out of the box.
-              </p>
+            <div className="tool-card-content">
+              <h3 className="tool-card-title">Built for You in 72 Hours</h3>
+              <div className="tool-card-list">
+                <div className="tool-card-item">• We set up your domain, Stripe, and APIs</div>
+                <div className="tool-card-item">• Your interface, your branding, your name</div>
+                <div className="tool-card-item">• Ready to launch in three to four days</div>
+                <div className="tool-card-footer">Form to live. That's it.</div>
+              </div>
+              <span className="tool-card-badge tool-card-badge-bottom">Setup</span>
             </div>
           </div>
         </div>

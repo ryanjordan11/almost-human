@@ -23,7 +23,7 @@ const customerNav = [
 const adminNav = [
   { to: "/admin", label: "Analytics", icon: BarChart3 },
   { to: "/admin/aihubmix", label: "AI Hub Mix", icon: Plug },
-  { to: "/admin/providers", label: "Upstreams", icon: Server },
+  { to: "/admin/providers", label: "Providers", icon: Server },
   { to: "/admin/models", label: "Models & pricing", icon: RouteIcon },
   { to: "/admin/agents", label: "Agents", icon: Bot },
   { to: "/admin/customers", label: "Customers", icon: Users },

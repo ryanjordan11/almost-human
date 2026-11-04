@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
@@ -44,7 +44,59 @@ function AdminModels() {
     queryFn: async () => (await supabase.from("upstream_providers").select("*").order("created_at")).data ?? [],
   });
   const [f, setF] = useState<Form | null>(null);
+  const [search, setSearch] = useState("");
+  type SortKey = "model" | "upstream" | "costIn" | "costOut" | "margin" | "priceIn" | "priceOut";
+  const [sortKey, setSortKey] = useState<SortKey | null>(null);
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const refresh = () => qc.invalidateQueries({ queryKey: ["routes"] });
+
+  const rows = useMemo(() => {
+    const q = search.toLowerCase().trim();
+    let list = data;
+    if (q) {
+      list = data.filter((r) => {
+        const providerName = providers.find((p) => p.id === r.provider_id)?.name || "";
+        return (
+          (r.display_name || "").toLowerCase().includes(q) ||
+          (r.alias || "").toLowerCase().includes(q) ||
+          (r.provider_label || "").toLowerCase().includes(q) ||
+          providerName.toLowerCase().includes(q)
+        );
+      });
+    }
+    if (!sortKey) return list;
+    const sorted = [...list];
+    const dir = sortDir === "asc" ? 1 : -1;
+    sorted.sort((a, b) => {
+      switch (sortKey) {
+        case "model": {
+          const an = (a.display_name || a.alias || "").toLowerCase();
+          const bn = (b.display_name || b.alias || "").toLowerCase();
+          if (an !== bn) return an.localeCompare(bn) * dir;
+          return (a.alias || "").toLowerCase().localeCompare((b.alias || "").toLowerCase()) * dir;
+        }
+        case "upstream": {
+          const ap = (a.provider_label || providers.find(p => p.id === a.provider_id)?.name || "").toLowerCase();
+          const bp = (b.provider_label || providers.find(p => p.id === b.provider_id)?.name || "").toLowerCase();
+          if (ap !== bp) return ap.localeCompare(bp) * dir;
+          return (a.upstream_model || "").toLowerCase().localeCompare((b.upstream_model || "").toLowerCase()) * dir;
+        }
+        case "costIn":
+          return (Number(a.cost_input_per_m) - Number(b.cost_input_per_m)) * dir;
+        case "costOut":
+          return (Number(a.cost_output_per_m) - Number(b.cost_output_per_m)) * dir;
+        case "margin":
+          return (Number(a.margin_pct) - Number(b.margin_pct)) * dir;
+        case "priceIn":
+          return (pricePerMillion(a.cost_input_per_m, a.margin_pct) - pricePerMillion(b.cost_input_per_m, b.margin_pct)) * dir;
+        case "priceOut":
+          return (pricePerMillion(a.cost_output_per_m, a.margin_pct) - pricePerMillion(b.cost_output_per_m, b.margin_pct)) * dir;
+        default:
+          return 0;
+      }
+    });
+    return sorted;
+  }, [data, providers, search, sortKey, sortDir]);
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -66,14 +118,70 @@ function AdminModels() {
   return (
     <div className="max-w-6xl">
       <PageHeader title="Models & pricing" description="Your public catalog. Customer price = upstream cost × (1 + margin)." action={<Button size="sm" onClick={() => setF({ ...blank })}><Plus className="mr-1 h-4 w-4" />Add model</Button>} />
-      {data.length === 0 ? <Empty>No models yet.</Empty> : (
+      <div className="mb-4 mt-6 flex items-center gap-2">
+        <div className="relative w-full max-w-sm">
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Search by model or provider..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-8 h-9"
+          />
+        </div>
+        {(search || sortKey) && (
+          <Button variant="ghost" size="sm" onClick={() => { setSearch(""); setSortKey(null); setSortDir("asc"); }}>
+            Clear
+          </Button>
+        )}
+        <div className="ml-auto text-xs text-muted-foreground">
+          {rows.length} {rows.length === 1 ? "model" : "models"}
+        </div>
+      </div>
+      {rows.length === 0 ? <Empty>No models match.</Empty> : (
         <div className="overflow-x-auto rounded-lg border">
           <table className="w-full text-sm">
             <thead className="bg-muted/50 text-left font-mono text-xs uppercase text-muted-foreground">
-              <tr><th className="p-3">Model</th><th className="p-3">Upstream</th><th className="p-3 text-right">Cost in/out per 1M</th><th className="p-3 text-right">Margin</th><th className="p-3 text-right">Price in/out per 1M</th><th className="p-3">Public</th><th className="p-3">Active</th><th /></tr>
+              <tr>
+                <th
+                  className="p-3 cursor-pointer select-none hover:text-foreground"
+                  onClick={() => {
+                    if (sortKey === "model") setSortDir(d => d === "asc" ? "desc" : "asc");
+                    else { setSortKey("model"); setSortDir("asc"); }
+                  }}
+                >
+                  <span className="flex items-center gap-1">
+                    Model
+                    {sortKey === "model" ? (sortDir === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />) : <ArrowUpDown className="h-3 w-3 opacity-40" />}
+                  </span>
+                </th>
+                <th
+                  className="p-3 cursor-pointer select-none hover:text-foreground"
+                  onClick={() => {
+                    if (sortKey === "upstream") setSortDir(d => d === "asc" ? "desc" : "asc");
+                    else { setSortKey("upstream"); setSortDir("asc"); }
+                  }}
+                >
+                  <span className="flex items-center gap-1">
+                    Upstream
+                    {sortKey === "upstream" ? (sortDir === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />) : <ArrowUpDown className="h-3 w-3 opacity-40" />}
+                  </span>
+                </th>
+                <th className="p-3 text-right cursor-pointer select-none hover:text-foreground" onClick={() => { if (sortKey === "costIn") setSortDir(d=>d==="asc"?"desc":"asc"); else { setSortKey("costIn"); setSortDir("asc"); } }}>
+                  <span className="flex items-center justify-end gap-1">Cost in/out per 1M {sortKey==="costIn" ? (sortDir==="asc"?<ArrowUp className="h-3 w-3"/>:<ArrowDown className="h-3 w-3"/>) : <ArrowUpDown className="h-3 w-3 opacity-40"/>}</span>
+                </th>
+                <th className="p-3 text-right cursor-pointer select-none hover:text-foreground" onClick={() => { if (sortKey === "margin") setSortDir(d=>d==="asc"?"desc":"asc"); else { setSortKey("margin"); setSortDir("asc"); } }}>
+                  <span className="flex items-center justify-end gap-1">Margin {sortKey==="margin" ? (sortDir==="asc"?<ArrowUp className="h-3 w-3"/>:<ArrowDown className="h-3 w-3"/>) : <ArrowUpDown className="h-3 w-3 opacity-40"/>}</span>
+                </th>
+                <th className="p-3 text-right cursor-pointer select-none hover:text-foreground" onClick={() => { if (sortKey === "priceIn") setSortDir(d=>d==="asc"?"desc":"asc"); else { setSortKey("priceIn"); setSortDir("asc"); } }}>
+                  <span className="flex items-center justify-end gap-1">Price in/out per 1M {sortKey==="priceIn" ? (sortDir==="asc"?<ArrowUp className="h-3 w-3"/>:<ArrowDown className="h-3 w-3"/>) : <ArrowUpDown className="h-3 w-3 opacity-40"/>}</span>
+                </th>
+                <th className="p-3">Public</th>
+                <th className="p-3">Active</th>
+                <th />
+              </tr>
             </thead>
             <tbody className="divide-y">
-              {data.map((r) => (
+              {rows.map((r) => (
                 <tr key={r.id}>
                   <td className="p-3"><p className="font-medium">{r.display_name ?? r.alias}</p><p className="font-mono text-xs text-muted-foreground">{r.alias}</p></td>
                   <td className="p-3 font-mono text-xs text-muted-foreground">{r.upstream_model}<br />{providers.find((p) => p.id === r.provider_id)?.name ?? "default"}</td>

@@ -38,7 +38,7 @@ function Providers() {
 
   return (
     <div className="max-w-4xl">
-      <PageHeader title="Upstreams" description="OpenAI-compatible endpoints requests are forwarded to. Models without an explicit upstream use the default." />
+      <PageHeader title="Providers" description="OpenAI-compatible endpoints requests are forwarded to. Models without an explicit upstream use the default." />
       <form onSubmit={add} className="mb-8 grid gap-4 rounded-lg border bg-card p-5 md:grid-cols-[1fr_1.5fr_1.5fr_auto] md:items-end">
         <div className="space-y-2"><Label>Name</Label><Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
         <div className="space-y-2"><Label>Base URL</Label><Input required value={form.base_url} onChange={(e) => setForm({ ...form, base_url: e.target.value })} /></div>
