@@ -925,6 +925,44 @@ function Index() {
           </div>
         </div>
       </section>
+
+      {/* Footer */}
+      <footer className="black-section" style={{ paddingTop: 120, paddingBottom: 120, borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+        <div className="tools-grid">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            <Link className="brand" to="/" style={{ position: 'static', transform: 'none' }}>
+              <svg viewBox="0 0 23 17" aria-hidden="true" style={{ width: 'calc(var(--u) * 23)', height: 'calc(var(--u) * 17)' }}>
+                <path d="M8.15 0.9 L4.55 0.9 L0.5 9.3 L4.1 9.3 Z" />
+                <path d="M17.0 0 L13.4 0 L6.15 16.4 L9.75 16.4 Z" />
+                <path d="M22.9 0 L19.3 0 L15.0 7.6 L18.6 7.6 Z" />
+                <path d="M22.6 6.9 L19.0 6.9 L14.05 16.4 L17.65 16.4 Z" />
+              </svg>
+              <span>000labs.XYZ</span>
+            </Link>
+            <p style={{ color: 'var(--sub)' }}>
+              The white-label AI provider platform.
+            </p>
+          </div>
+          <nav style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <h4 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>Product</h4>
+            <Link to="/models" style={{ color: 'var(--sub)' }}>Models</Link>
+            <Link to="/playground" style={{ color: 'var(--sub)' }}>Playground</Link>
+            <Link to="/docs" style={{ color: 'var(--sub)' }}>Docs</Link>
+          </nav>
+          <nav style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <h4 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>Company</h4>
+            <Link to="/about" style={{ color: 'var(--sub)' }}>About</Link>
+            <Link to="/contact" style={{ color: 'var(--sub)' }}>Contact</Link>
+            <Link to="/terms" style={{ color: 'var(--sub)' }}>Terms</Link>
+          </nav>
+          <nav style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <h4 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>Account</h4>
+            <Link to="/auth" style={{ color: 'var(--sub)' }}>Log in</Link>
+            <Link to="/auth" style={{ color: 'var(--sub)' }}>Sign up</Link>
+            <Link to="/dashboard" style={{ color: 'var(--sub)' }}>Dashboard</Link>
+          </nav>
+        </div>
+      </footer>
     </div>
   );
 }
