@@ -33,6 +33,8 @@ import { Route as AppAdminCustomersRouteImport } from './routes/_app/admin.custo
 import { Route as AppAdminModelsRouteImport } from './routes/_app/admin.models'
 import { Route as AppAdminProvidersRouteImport } from './routes/_app/admin.providers'
 import { Route as ApiAdminAihubmixRouteImport } from './routes/api/admin.aihubmix'
+import { Route as ApiBillingCheckoutRouteImport } from './routes/api/billing.checkout'
+import { Route as ApiBillingWebhookRouteImport } from './routes/api/billing.webhook'
 import { Route as V1ChatCompletionsRouteImport } from './routes/v1/chat/completions'
 import { Route as ApiPublicV1ModelsRouteImport } from './routes/api/public/v1/models'
 import { Route as ApiPublicV1ChatCompletionsRouteImport } from './routes/api/public/v1/chat/completions'
@@ -156,6 +158,16 @@ const ApiAdminAihubmixRoute = ApiAdminAihubmixRouteImport.update({
   path: '/api/admin/aihubmix',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBillingCheckoutRoute = ApiBillingCheckoutRouteImport.update({
+  id: '/api/billing/checkout',
+  path: '/api/billing/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBillingWebhookRoute = ApiBillingWebhookRouteImport.update({
+  id: '/api/billing/webhook',
+  path: '/api/billing/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const V1ChatCompletionsRoute = V1ChatCompletionsRouteImport.update({
   id: '/v1/chat/completions',
   path: '/v1/chat/completions',
@@ -196,6 +208,8 @@ export interface FileRoutesByFullPath {
   '/admin/models': typeof AppAdminModelsRoute
   '/admin/providers': typeof AppAdminProvidersRoute
   '/api/admin/aihubmix': typeof ApiAdminAihubmixRoute
+  '/api/billing/checkout': typeof ApiBillingCheckoutRoute
+  '/api/billing/webhook': typeof ApiBillingWebhookRoute
   '/v1/chat/completions': typeof V1ChatCompletionsRoute
   '/admin/': typeof AppAdminIndexRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
@@ -222,6 +236,8 @@ export interface FileRoutesByTo {
   '/admin/models': typeof AppAdminModelsRoute
   '/admin/providers': typeof AppAdminProvidersRoute
   '/api/admin/aihubmix': typeof ApiAdminAihubmixRoute
+  '/api/billing/checkout': typeof ApiBillingCheckoutRoute
+  '/api/billing/webhook': typeof ApiBillingWebhookRoute
   '/v1/chat/completions': typeof V1ChatCompletionsRoute
   '/admin': typeof AppAdminIndexRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
@@ -252,6 +268,8 @@ export interface FileRoutesById {
   '/_app/admin/models': typeof AppAdminModelsRoute
   '/_app/admin/providers': typeof AppAdminProvidersRoute
   '/api/admin/aihubmix': typeof ApiAdminAihubmixRoute
+  '/api/billing/checkout': typeof ApiBillingCheckoutRoute
+  '/api/billing/webhook': typeof ApiBillingWebhookRoute
   '/v1/chat/completions': typeof V1ChatCompletionsRoute
   '/_app/admin/': typeof AppAdminIndexRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
@@ -282,6 +300,8 @@ export interface FileRouteTypes {
     | '/admin/models'
     | '/admin/providers'
     | '/api/admin/aihubmix'
+    | '/api/billing/checkout'
+    | '/api/billing/webhook'
     | '/v1/chat/completions'
     | '/admin/'
     | '/api/public/v1/models'
@@ -308,6 +328,8 @@ export interface FileRouteTypes {
     | '/admin/models'
     | '/admin/providers'
     | '/api/admin/aihubmix'
+    | '/api/billing/checkout'
+    | '/api/billing/webhook'
     | '/v1/chat/completions'
     | '/admin'
     | '/api/public/v1/models'
@@ -337,6 +359,8 @@ export interface FileRouteTypes {
     | '/_app/admin/models'
     | '/_app/admin/providers'
     | '/api/admin/aihubmix'
+    | '/api/billing/checkout'
+    | '/api/billing/webhook'
     | '/v1/chat/completions'
     | '/_app/admin/'
     | '/api/public/v1/models'
@@ -353,6 +377,8 @@ export interface RootRouteChildren {
   ApiPlaygroundRoute: typeof ApiPlaygroundRoute
   V1ModelsRoute: typeof V1ModelsRoute
   ApiAdminAihubmixRoute: typeof ApiAdminAihubmixRoute
+  ApiBillingCheckoutRoute: typeof ApiBillingCheckoutRoute
+  ApiBillingWebhookRoute: typeof ApiBillingWebhookRoute
   V1ChatCompletionsRoute: typeof V1ChatCompletionsRoute
   ApiPublicV1ModelsRoute: typeof ApiPublicV1ModelsRoute
   ApiPublicV1ChatCompletionsRoute: typeof ApiPublicV1ChatCompletionsRoute
@@ -528,6 +554,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminAihubmixRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/billing/checkout': {
+      id: '/api/billing/checkout'
+      path: '/api/billing/checkout'
+      fullPath: '/api/billing/checkout'
+      preLoaderRoute: typeof ApiBillingCheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/billing/webhook': {
+      id: '/api/billing/webhook'
+      path: '/api/billing/webhook'
+      fullPath: '/api/billing/webhook'
+      preLoaderRoute: typeof ApiBillingWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/v1/chat/completions': {
       id: '/v1/chat/completions'
       path: '/v1/chat/completions'
@@ -618,6 +658,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPlaygroundRoute: ApiPlaygroundRoute,
   V1ModelsRoute: V1ModelsRoute,
   ApiAdminAihubmixRoute: ApiAdminAihubmixRoute,
+  ApiBillingCheckoutRoute: ApiBillingCheckoutRoute,
+  ApiBillingWebhookRoute: ApiBillingWebhookRoute,
   V1ChatCompletionsRoute: V1ChatCompletionsRoute,
   ApiPublicV1ModelsRoute: ApiPublicV1ModelsRoute,
   ApiPublicV1ChatCompletionsRoute: ApiPublicV1ChatCompletionsRoute,

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getStripe, stripeWebhookSecret } from "@/lib/stripe.server";
 
-export const Route = createFileRoute("/api/billing/webhook" as never)({
+export const Route = createFileRoute("/api/billing/webhook")({
   server: {
     handlers: {
       POST: async ({ request }) => {

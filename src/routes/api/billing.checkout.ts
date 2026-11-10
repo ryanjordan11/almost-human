@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { dollarsToCents, getStripe } from "@/lib/stripe.server";
 import { SITE_URL } from "@/lib/origin";
 
-export const Route = createFileRoute("/api/billing/checkout" as never)({
+export const Route = createFileRoute("/api/billing/checkout")({
   server: {
     handlers: {
       POST: async ({ request }) => {
