@@ -26,6 +26,7 @@ describe("token billing", () => {
 });
 
 import { withinKeyLimit } from "@/lib/billing";
+import { dollarsToCents } from "@/lib/stripe.server";
 describe("per-key credit limit", () => {
   it("blocks a key once spend reaches its limit", () => {
     expect(withinKeyLimit(10, 10)).toBe(false);
@@ -35,5 +36,17 @@ describe("per-key credit limit", () => {
   });
   it("never blocks a key without a limit", () => {
     expect(withinKeyLimit(1000, null)).toBe(true);
+  });
+});
+
+describe("Stripe top-up amounts", () => {
+  it("accepts one dollar and cents", () => {
+    expect(dollarsToCents("1")).toBe(100);
+    expect(dollarsToCents("1.23")).toBe(123);
+  });
+  it("rejects amounts below one dollar and malformed values", () => {
+    expect(dollarsToCents("0.99")).toBeNull();
+    expect(dollarsToCents("1.234")).toBeNull();
+    expect(dollarsToCents("$10")).toBeNull();
   });
 });

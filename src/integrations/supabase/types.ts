@@ -23,6 +23,7 @@ export type Database = {
           kind: string
           note: string | null
           request_log_id: string | null
+          stripe_payment_ref: string | null
           user_id: string
         }
         Insert: {
@@ -33,6 +34,7 @@ export type Database = {
           kind: string
           note?: string | null
           request_log_id?: string | null
+          stripe_payment_ref?: string | null
           user_id: string
         }
         Update: {
@@ -43,6 +45,7 @@ export type Database = {
           kind?: string
           note?: string | null
           request_log_id?: string | null
+          stripe_payment_ref?: string | null
           user_id?: string
         }
         Relationships: []
@@ -467,6 +470,10 @@ export type Database = {
       }
       charge_account: {
         Args: { _amount: number; _log_id: string; _user_id: string }
+        Returns: number
+      }
+      credit_account_topup: {
+        Args: { _amount_usd: number; _note?: string; _stripe_ref: string; _user_id: string }
         Returns: number
       }
       charge_key_credits: {

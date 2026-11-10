@@ -10,7 +10,7 @@ the new url is https://000labs.xyz
 
 ## Build with Lovable
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/761ea029-b814-476f-b8f9-c3c8a334d4bb).
+do not Continue developing this project in the [Lovable editor](https://lovable.dev/projects/761ea029-b814-476f-b8f9-c3c8a334d4bb).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
 - **Stay in sync**: every change made in Lovable is committed straight to this repository.

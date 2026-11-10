@@ -11,7 +11,7 @@
 - [x] /dashboard customer console: keys, wallet, usage charts
 - [x] /admin: providers, model pricing/margin, agents, customers & credits, analytics
 - [x] High-contrast dark developer design
-- [ ] Credit purchases via checkout (blocked: needs user confirmation to enable payments)
+- [x] Credit purchases via Stripe Checkout (presets plus custom amounts, $1 minimum)
 - [x] AI Hub Mix admin integration: account balance (user/self), model sync (user/available_models → catalog), upstream tokens list/create
 - [x] Dashboard OpenRouter structure: Activity, Logs, Usage by API Key, API Keys (name + optional credit limit, no RPM), Credits, Settings (profile, preferences, notifications), quick links
 - [x] Models: provider filter; expand roster (Cohere, xAI Grok, more OpenAI/Anthropic/Google/etc.)
