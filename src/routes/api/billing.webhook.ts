@@ -23,8 +23,10 @@ export const Route = createFileRoute("/api/billing/webhook")({
         } else if (event.type === "payment_intent.succeeded") {
           const paymentIntent = event.data.object;
           paymentIntentId = paymentIntent.id;
-          const sessions = await getStripe().checkout.sessions.list({ payment_intent: paymentIntent.id, limit: 1 });
-          session = sessions.data[0];
+          const orderReference = paymentIntent.payment_details?.order_reference;
+          if (typeof orderReference === "string" && orderReference.startsWith("cs_")) {
+            session = await getStripe().checkout.sessions.retrieve(orderReference);
+          }
           if (!session) return Response.json({ received: true });
         } else {
           return Response.json({ received: true });
