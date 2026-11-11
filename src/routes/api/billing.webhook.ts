@@ -27,6 +27,10 @@ export const Route = createFileRoute("/api/billing/webhook")({
           if (typeof orderReference === "string" && orderReference.startsWith("cs_")) {
             session = await getStripe().checkout.sessions.retrieve(orderReference);
           }
+          if (!session) {
+            const sessions = await getStripe().checkout.sessions.list({ payment_intent: paymentIntent.id, limit: 1 });
+            session = sessions.data[0];
+          }
           if (!session) return Response.json({ received: true });
         } else {
           return Response.json({ received: true });
