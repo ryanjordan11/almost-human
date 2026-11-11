@@ -15,9 +15,22 @@ export const Route = createFileRoute("/api/billing/webhook")({
           return Response.json({ error: "Invalid webhook signature" }, { status: 400 });
         }
 
-        if (event.type !== "checkout.session.completed") return Response.json({ received: true });
-        const session = event.data.object;
+        let session;
+        let paymentIntentId: string | null = null;
+        if (event.type === "checkout.session.completed") {
+          session = event.data.object;
+          paymentIntentId = typeof session.payment_intent === "string" ? session.payment_intent : null;
+        } else if (event.type === "payment_intent.succeeded") {
+          const paymentIntent = event.data.object;
+          paymentIntentId = paymentIntent.id;
+          const sessions = await getStripe().checkout.sessions.list({ payment_intent: paymentIntent.id, limit: 1 });
+          session = sessions.data[0];
+          if (!session) return Response.json({ received: true });
+        } else {
+          return Response.json({ received: true });
+        }
         if (session.payment_status !== "paid" || session.currency !== "usd" || !session.amount_total) return Response.json({ received: true });
+        if (session.mode !== "payment" || session.metadata?.["purpose"] !== "wallet_topup") return Response.json({ received: true });
         const userId = session.metadata?.["user_id"] ?? session.client_reference_id;
         if (!userId) return Response.json({ error: "Missing customer reference" }, { status: 400 });
 
@@ -25,7 +38,7 @@ export const Route = createFileRoute("/api/billing/webhook")({
         const { error } = await supabaseAdmin.rpc("credit_account_topup", {
           _user_id: userId,
           _amount_usd: session.amount_total / 100,
-          _stripe_ref: session.payment_intent ? String(session.payment_intent) : session.id,
+          _stripe_ref: paymentIntentId ?? session.id,
           _note: `Stripe payment ${session.id}`,
         });
         if (error) {
