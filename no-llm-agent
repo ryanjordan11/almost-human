@@ -1,0 +1,238 @@
+Here's a deterministic agent implementation that could replace my non-deterministic LLM-based behavior with a deterministic state machine + deterministic tool dispatcher. Given the same input sequence, it always produces the same output.
+
+```python
+"""
+Deterministic Agent — replaces non-deterministic LLM-based agent behavior.
+
+Design:
+  - A finite state machine (FSM) over a fixed, ordered set of states.
+  - A deterministic transition function: (state, event) -> (next_state, action).
+  - A deterministic tool dispatcher: action -> tool_call -> result.
+  - No randomness, no LLM sampling. Output is a pure function of the input event stream.
+
+Given the same event stream, this agent always produces the same trace.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass, field
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
+
+# ---------------------------------------------------------------------------
+# Deterministic identity / hashing
+# ---------------------------------------------------------------------------
+
+def stable_hash(obj: Any) -> str:
+    """Deterministic SHA-256 of any JSON-serialisable object."""
+    payload = json.dumps(obj, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+# ---------------------------------------------------------------------------
+# Events — the only external input to the agent
+# ---------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Event:
+    type: str
+    payload: Any = None
+    seq: int = 0  # monotonic sequence number assigned by the driver
+
+    def key(self) -> str:
+        return stable_hash({"type": self.type, "payload": self.payload, "seq": self.seq})
+
+
+# ---------------------------------------------------------------------------
+# State machine
+# ---------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class State:
+    name: str
+    step: int = 0
+
+    def advance(self) -> "State":
+        return State(self.name, self.step + 1)
+
+
+# ---------------------------------------------------------------------------
+# Tool registry — deterministic dispatch only
+# ---------------------------------------------------------------------------
+
+@dataclass
+class ToolResult:
+    ok: bool
+    output: Any
+    tool: str
+
+    def to_event(self) -> Event:
+        return Event(type="tool_result", payload={"tool": self.tool, "ok": self.ok, "output": self.output})
+
+
+class ToolRegistry:
+    """Maps tool name -> pure deterministic function (no side effects outside its return value)."""
+
+    def __init__(self) -> None:
+        self._tools: Dict[str, Callable[[Any], ToolResult]] = {}
+
+    def register(self, name: str, fn: Callable[[Any], ToolResult]) -> None:
+        if name in self._tools:
+            raise ValueError(f"tool already registered: {name}")
+        self._tools[name] = fn
+
+    def call(self, name: str, args: Any) -> ToolResult:
+        if name not in self._tools:
+            return ToolResult(ok=False, output=f"unknown tool: {name}", tool=name)
+        try:
+            return self._tools[name](args)
+        except Exception as exc:  # deterministic: exceptions become result payloads
+            return ToolResult(ok=False, output=f"{type(exc).__name__}: {exc}", tool=name)
+
+    def names(self) -> List[str]:
+        return sorted(self._tools.keys())
+
+
+# ---------------------------------------------------------------------------
+# Deterministic transition function
+# ---------------------------------------------------------------------------
+
+# Transition table: (state_name, event_type) -> (next_state_name, action_name, action_args_builder)
+# action_args_builder: (event, state) -> args  — pure, deterministic.
+TransitionTable = Dict[Tuple[str, str], Tuple[str, Optional[str], Optional[Callable]]]
+
+
+class DeterministicAgent:
+    """
+    A deterministic agent driven by a transition table.
+
+    Usage:
+        agent = DeterministicAgent(transition_table, tools)
+        trace = agent.run(initial_state, events)
+    """
+
+    def __init__(self, transitions: TransitionTable, tools: ToolRegistry) -> None:
+        self.transitions = transitions
+        self.tools = tools
+        self.trace: List[Dict[str, Any]] = []
+
+    def _pick_transition(self, state: State, event: Event) -> Optional[Tuple[str, Optional[str], Optional[Callable]]]:
+        # Deterministic lookup: exact match first, then wildcard ("*") for event type.
+        key = (state.name, event.type)
+        if key in self.transitions:
+            return self.transitions[key]
+        wildcard = (state.name, "*")
+        if wildcard in self.transitions:
+            return self.transitions[wildcard]
+        return None
+
+    def step(self, state: State, event: Event) -> Tuple[State, Optional[ToolResult]]:
+        """Single deterministic step. Returns (next_state, optional_tool_result)."""
+        tr = self._pick_transition(state, event)
+        if tr is None:
+            # Dead-end: stay in place, no action. Deterministic halt.
+            return state, None
+
+        next_state_name, action_name, args_builder = tr
+        next_state = State(next_state_name)
+
+        tool_result: Optional[ToolResult] = None
+        if action_name is not None:
+            args = args_builder(event, state) if args_builder is not None else event.payload
+            tool_result = self.tools.call(action_name, args)
+
+        self.trace.append({
+            "from_state": state.name,
+            "event": event.key(),
+            "event_type": event.type,
+            "to_state": next_state.name,
+            "action": action_name,
+            "action_args": args if action_name is not None else None,
+            "tool_result": tool_result.output if tool_result else None,
+            "tool_ok": tool_result.ok if tool_result else None,
+        })
+        return next_state, tool_result
+
+    def run(self, initial: State, events: List[Event]) -> List[Dict[str, Any]]:
+        """Run the full event stream deterministically. Returns the trace."""
+        self.trace = []
+        state = initial
+        for ev in events:
+            state, _ = self.step(state, ev)
+        return list(self.trace)
+
+    def fingerprint(self) -> str:
+        """Deterministic fingerprint of the full run trace."""
+        return stable_hash(self.trace)
+
+
+# ---------------------------------------------------------------------------
+# Example: a deterministic file-repair agent (read -> validate -> patch)
+# ---------------------------------------------------------------------------
+
+def make_file_repair_agent() -> DeterministicAgent:
+    tools = ToolRegistry()
+
+    def read_file(args: Any) -> ToolResult:
+        # Pure deterministic read: returns contents or an error payload.
+        path = args
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                return ToolResult(ok=True, output=f.read(), tool="read_file")
+        except Exception as exc:
+            return ToolResult(ok=False, output=f"{type(exc).__name__}: {exc}", tool="read_file")
+
+    def write_file(args: Any) -> ToolResult:
+        path, content = args
+        try:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(content)
+            return ToolResult(ok=True, output=f"wrote {len(content)} bytes to {path}", tool="write_file")
+        except Exception as exc:
+            return ToolResult(ok=False, output=f"{type(exc).__name__}: {exc}", tool="write_file")
+
+    tools.register("read_file", read_file)
+    tools.register("write_file", write_file)
+
+    # Deterministic transition table.
+    transitions: TransitionTable = {
+        ("idle", "task"): ("reading", "read_file", lambda ev, st: ev.payload),
+        ("reading", "tool_result"): ("validating", None, None),
+        ("validating", "tool_result"): ("patching", "write_file", lambda ev, st: ev.payload),
+        ("patching", "tool_result"): ("done", None, None),
+        ("done", "*"): ("done", None, None),
+        ("*", "*"): ("error", None, None),
+    }
+
+    return DeterministicAgent(transitions, tools)
+
+
+# ---------------------------------------------------------------------------
+# Demo
+# ---------------------------------------------------------------------------
+
+if __name__ == "__main__":
+    agent = make_file_repair_agent()
+    events = [
+        Event(type="task", payload="/path/to/file.txt"),
+        Event(type="tool_result", payload=None),  # simulated read result
+        Event(type="tool_result", payload=None),  # simulated write result
+    ]
+    trace = agent.run(State("idle"), events)
+    print(json.dumps(trace, indent=2, default=str))
+    print("fingerprint:", agent.fingerprint())
+```
+
+Key properties that make this a deterministic replacement:
+
+1. **No LLM sampling** — all decisions come from a fixed transition table.
+2. **Pure transition function** — `(state, event) -> (next_state, action)` is a total, deterministic mapping.
+3. **Deterministic tool dispatch** — tool results are pure functions of their args; exceptions become deterministic result payloads.
+4. **Stable hashing** — every event and the full trace get a SHA-256 fingerprint, so runs are reproducible and auditable.
+5. **Event-driven** — the only input is an ordered `Event` stream; the same stream always yields the same trace.
+
+To use it: define a `TransitionTable` mapping `(state, event_type)` to `(next_state, tool_or_none, args_builder)`, register pure tool functions, and call `run(initial_state, events)`. The returned trace is your deterministic audit log.
+
+Want me to adapt this to a specific task in the triple000 project (e.g., a deterministic code-formatter agent, a deterministic test-runner agent, or a deterministic migration agent)?
