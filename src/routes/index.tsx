@@ -1,14 +1,75 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import React, { useState, useEffect, useRef } from "react";
+import {
+  siAnthropic,
+  siGoogle,
+  siX,
+  siMeta,
+  siMistralai,
+  siQwen,
+  siDeepseek,
+  siNvidia,
+  siPerplexity,
+  siHuggingface,
+} from "simple-icons";
 
 export const Route = createFileRoute("/")({
   component: Index,
 });
 
+// Brand icons from simple-icons (monochrome, rendered white).
+// Providers without an icon in simple-icons fall back to a text chip.
+const PROVIDERS: { name: string; icon?: { path: string } }[] = [
+  { name: "OpenAI" },
+  { name: "Anthropic", icon: siAnthropic },
+  { name: "Google", icon: siGoogle },
+  { name: "xAI", icon: siX },
+  { name: "Meta", icon: siMeta },
+  { name: "Mistral", icon: siMistralai },
+  { name: "Qwen", icon: siQwen },
+  { name: "DeepSeek", icon: siDeepseek },
+  { name: "NVIDIA", icon: siNvidia },
+  { name: "Perplexity", icon: siPerplexity },
+  { name: "Hugging Face", icon: siHuggingface },
+];
+
+function ProviderGroup({ hidden }: { hidden?: boolean }) {
+  return (
+    <div className="logo-group" aria-hidden={hidden || undefined}>
+      {PROVIDERS.map((p) => (
+        <span className="logo-item" key={p.name}>
+          {p.icon ? (
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d={p.icon.path} />
+            </svg>
+          ) : (
+            <span className="logo-mono" aria-hidden="true">
+              {p.name.charAt(0)}
+            </span>
+          )}
+          <span>{p.name}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function ProviderMarquee() {
+  return (
+    <div className="logo-marquee" aria-label="Supported AI providers">
+      <div className="logo-track">
+        <ProviderGroup />
+        <ProviderGroup hidden />
+      </div>
+    </div>
+  );
+}
+
 function Index() {
   const [chatInput, setChatInput] = useState("");
   const [selectedFiles, setSelectedFiles] = useState([]);
   const [isModelMenuOpen, setIsModelMenuOpen] = useState(false);
+  const [isNavOpen, setIsNavOpen] = useState(false);
   const [selectedModel, setSelectedModel] = useState({
     id: "pro",
     label: "Pro",
@@ -93,7 +154,6 @@ function Index() {
           --ink: #fff;
           --sub: #a2a9b8;
           --hair: rgba(196, 214, 232, 0.72);
-          --chev: rgba(214, 232, 250, 0.9);
           --veil: 6, 10, 18;
           --u: min(max(calc(100vw / 1536), calc(100vh / 1024)), calc(100vh / 910));
           --blur: calc(var(--u) * 26);
@@ -185,14 +245,6 @@ function Index() {
 
         .nav a:hover { opacity: 0.65; }
 
-        .login {
-          margin-left: calc(var(--u) * 22);
-          display: flex;
-          gap: calc(var(--u) * 10);
-          align-items: center;
-          color: #ffffff !important;
-        }
-
         .navarrow, .arrow {
           fill: none;
           stroke: #fff;
@@ -202,10 +254,56 @@ function Index() {
 
         .navarrow { width: calc(var(--u) * 10); }
 
+        .hamburger {
+          display: none;
+          width: 40px;
+          height: 40px;
+          border-radius: 10px;
+          border: 1px solid rgba(255, 255, 255, 0.15);
+          background: rgba(255, 255, 255, 0.06);
+          color: #fff;
+          cursor: pointer;
+          align-items: center;
+          justify-content: center;
+          flex-direction: column;
+          gap: 5px;
+          padding: 0 8px;
+        }
+        .hamburger span {
+          display: block;
+          width: 18px;
+          height: 2px;
+          background: #fff;
+          border-radius: 2px;
+          transition: transform 0.2s, opacity 0.2s;
+        }
+        .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+        .hamburger.open span:nth-child(2) { opacity: 0; }
+        .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+        .nav.open {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 16px;
+          position: absolute;
+          top: calc(100% + 12px);
+          left: 0;
+          right: 0;
+          margin-left: 0;
+          padding: 20px 24px;
+          background: rgba(2, 6, 15, 0.97);
+          backdrop-filter: blur(16px);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 14px;
+          box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.7);
+        }
+        .nav.open .pill { width: 100%; justify-content: center; }
+
         .pill {
           border: var(--hairline) solid var(--hair);
-          border-radius: 999px;
-          padding: calc(var(--u) * 13) calc(var(--u) * 20);
+          border-radius: 6px;
+          padding: calc(var(--u) * 7) calc(var(--u) * 16);
           font-weight: 581;
           color: #ffffff !important;
           white-space: nowrap;
@@ -220,6 +318,17 @@ function Index() {
           align-items: center;
           justify-content: center;
           text-align: center;
+        }
+        .hero:before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 32vh;
+          background: linear-gradient(180deg, rgba(2, 6, 15, 0.95) 0%, rgba(2, 6, 15, 0.72) 22%, rgba(2, 6, 15, 0) 100%);
+          z-index: -1;
+          pointer-events: none;
         }
 
         .title {
@@ -243,9 +352,17 @@ function Index() {
 
         .sub span { display: block; }
 
+        .cta-row {
+          margin-top: calc(var(--u) * 55);
+          display: flex;
+          gap: calc(var(--u) * 16);
+          align-items: center;
+          justify-content: center;
+          flex-wrap: wrap;
+        }
+
         .cta {
           position: relative;
-          margin-top: calc(var(--u) * 55);
           display: inline-flex;
           align-items: center;
           gap: calc(var(--u) * 28);
@@ -276,40 +393,17 @@ function Index() {
           pointer-events: none;
         }
 
+        .cta-ghost {
+          background: rgba(255, 255, 255, 0.06);
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          box-shadow: none;
+          backdrop-filter: none;
+          color: #ffffff;
+        }
+        .cta-ghost:before { display: none; }
+        .cta-ghost:hover { background: rgba(255, 255, 255, 0.12); }
+
         .arrow { width: calc(var(--u) * 16); stroke-width: 1.6; }
-
-        .feats {
-          display: flex;
-          gap: calc(var(--u) * 55);
-          padding: 0;
-          margin: calc(var(--u) * 125) 0 0;
-          list-style: none;
-        }
-
-        .feats li {
-          display: flex;
-          align-items: center;
-          gap: calc(var(--u) * 12);
-          color: #e2ebf5;
-          font-size: calc(var(--u) * 14.6);
-          font-weight: 534;
-        }
-
-        .chev {
-          width: calc(var(--u) * 9);
-          height: calc(var(--u) * 17);
-          fill: none;
-          stroke: var(--chev);
-          stroke-width: 1.75;
-        }
-
-        .rule {
-          position: absolute;
-          bottom: calc(var(--u) * 175);
-          width: 1px;
-          height: calc(var(--u) * 57);
-          background: #cad8e4;
-        }
 
         .showcase {
           position: relative;
@@ -427,13 +521,13 @@ function Index() {
           position: absolute;
           inset: -2px;
           border-radius: 30px;
-          background: conic-gradient(from 0deg, #3b82f6, #a855f7, #eab308, #3b82f6);
-          filter: blur(12px);
+          background: conic-gradient(from 0deg, #7c3aed, #ec4899, #3b82f6, #7c3aed);
+          filter: blur(14px);
           opacity: 0;
           transition: opacity 0.3s ease;
         }
 
-        .chat-container:hover .chat-glow { opacity: 0.75; }
+        .chat-container:hover .chat-glow { opacity: 0.85; }
 
         .chat-inner {
           position: relative;
@@ -599,27 +693,104 @@ function Index() {
           cursor: not-allowed;
         }
 
+        .hero:after {
+          content: '';
+          position: absolute;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          height: 38vh;
+          background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000 72%);
+          z-index: -1;
+          pointer-events: none;
+        }
+
+        .logo-marquee {
+          position: absolute;
+          left: 0;
+          right: 0;
+          bottom: calc(var(--u) * 44);
+          overflow: hidden;
+          -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+        }
+
+        .logo-track {
+          display: flex;
+          width: max-content;
+          animation: logo-scroll 40s linear infinite;
+        }
+
+        .logo-track:hover { animation-play-state: paused; }
+
+        .logo-group {
+          display: flex;
+          align-items: center;
+          gap: calc(var(--u) * 64);
+          padding-right: calc(var(--u) * 64);
+        }
+
+        .logo-item {
+          display: inline-flex;
+          align-items: center;
+          gap: calc(var(--u) * 10);
+          color: #ffffff;
+          font-size: calc(var(--u) * 17);
+          font-weight: 500;
+          white-space: nowrap;
+        }
+
+        .logo-item svg {
+          width: calc(var(--u) * 22);
+          height: calc(var(--u) * 22);
+          fill: #ffffff;
+          flex-shrink: 0;
+        }
+
+        .logo-mono {
+          width: calc(var(--u) * 22);
+          height: calc(var(--u) * 22);
+          border: 1px solid rgba(255, 255, 255, 0.7);
+          border-radius: 6px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          font-size: calc(var(--u) * 12);
+          font-weight: 700;
+          flex-shrink: 0;
+        }
+
+        @keyframes logo-scroll {
+          from { transform: translateX(0); }
+          to { transform: translateX(-50%); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .logo-track { animation: none; }
+        }
+
         @media (max-width: 1199px) {
           :root { --u: min(calc(100vw / 430), calc(100vh / 860)); }
-          .bar { width: calc(100% - 44px); top: 24px; }
+          .bar { width: calc(100% - 44px); top: 12px; height: calc(var(--u) * 72); }
           .brand { position: static; transform: none; font-size: calc(var(--u) * 19); }
           .nav { display: none; }
+          .hamburger { display: flex; margin-left: auto; }
           .tools-grid { grid-template-columns: repeat(2, 1fr); }
-          .hero { padding: 0 22px; }
-          .title { font-size: calc(var(--u) * 33); line-height: 1.12; }
+          .hero { padding: 0 22px; padding-top: 16vh; }
+          .title { font-size: calc(var(--u) * 33); line-height: 1.12; margin-top: 0; }
           .sub { font-size: calc(var(--u) * 17); margin-top: 20px; }
-          .cta { margin-top: 30px; font-size: calc(var(--u) * 17); padding: 15px 22px; }
-          .feats { display: grid; grid-template-columns: repeat(2, max-content); gap: 16px 22px; margin-top: 65px; }
-          .feats li { font-size: calc(var(--u) * 13); }
+          .cta-row { margin-top: 30px; }
+          .cta { font-size: calc(var(--u) * 17); padding: 15px 22px; }
         }
 
         @media (max-width: 599px) {
           :root { --u: min(calc(100vw / 360), calc(100vh / 770), 1px); }
-          .bar { top: 28px; width: calc(100% - 52px); }
+          .bar { top: 10px; width: calc(100% - 52px); height: calc(var(--u) * 64); }
           .tools-grid { grid-template-columns: 1fr; }
-          .hero { padding: 0 26px; }
-          .title { font-size: calc(var(--u) * 32); }
+          .hero { padding: 0 26px; padding-top: 18vh; }
+          .title { font-size: calc(var(--u) * 32); margin-top: 0; }
           .sub { font-size: calc(var(--u) * 16); }
+          .cta-row { margin-top: 26px; }
           .cta { font-size: calc(var(--u) * 16.5); padding: 15px 22px; }
         }
       `}</style>
@@ -650,67 +821,47 @@ function Index() {
           <span>000labs.XYZ</span>
         </Link>
 
-        <nav className="nav">
-          <Link to="/models">Models</Link>
-          <Link to="/playground">Playground</Link>
-          <Link to="/docs">Docs</Link>
-          <Link className="login" to="/auth">
-            Log in / Request access{" "}
-            <svg className="navarrow" viewBox="0 0 10 9">
-              <path d="M0 4.5 H9.1 M5.4 .9 L9.2 4.5 L5.4 8.1" />
-            </svg>
-          </Link>
-          <Link className="pill" to="/dashboard">
+        <nav className={`nav ${isNavOpen ? "open" : ""}`}>
+          <Link to="/models" onClick={() => setIsNavOpen(false)}>Models</Link>
+          <Link to="/playground" onClick={() => setIsNavOpen(false)}>Playground</Link>
+          <Link to="/docs" onClick={() => setIsNavOpen(false)}>Docs</Link>
+          <Link className="pill" to="/dashboard" onClick={() => setIsNavOpen(false)}>
             Dashboard
           </Link>
         </nav>
+
+        <button
+          className={`hamburger ${isNavOpen ? "open" : ""}`}
+          aria-label="Toggle menu"
+          aria-expanded={isNavOpen}
+          onClick={() => setIsNavOpen(!isNavOpen)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
       </header>
 
       {/* Hero Section */}
       <main className="hero" id="home">
         <h1 className="title">
-          <span>Launch Your Own AI Empire!</span>
-          <span>1000+ Models. 100+ Free AI Models.</span>
-          <span>We Build The System in 72 Hours!</span>
+          <span>One AI Gateway. 1,000+ AI Models.</span>
         </h1>
         <p className="sub">
-          <span>Connect your apps, Sell Tokens & Start Profiting!</span>
-          <span>AI Chat, Complete Dashboard, Every Top Provider!</span>
-          <span>Discounted Tokens on Many Frontier Models</span>
+          <span>Buy Credits Once And Access Chat, Coding, Image, Video, Audio, And More Through One Platform And One API.</span>
         </p>
-        <a className="cta" href="#pricing">
-          Get Your AI Provider for $59{" "}
-          <svg className="arrow" viewBox="0 0 16 11">
-            <path d="M0 5.5 H14.6 M10.3 1.2 L14.9 5.5 L10.3 9.8" />
-          </svg>
-        </a>
-        <ul className="feats">
-          <li>
-            <svg className="chev" viewBox="0 0 11 20">
-              <path d="M1.15 1.15 L9.6 10 L1.15 18.85" />
+        <div className="cta-row">
+          <a className="cta" href="#pricing">
+            Get Started
+            <svg className="arrow" viewBox="0 0 16 11">
+              <path d="M0 5.5 H14.6 M10.3 1.2 L14.9 5.5 L10.3 9.8" />
             </svg>
-            Complete setup
-          </li>
-          <li>
-            <svg className="chev" viewBox="0 0 11 20">
-              <path d="M1.15 1.15 L9.6 10 L1.15 18.85" />
-            </svg>
-            Hundreds of models
-          </li>
-          <li>
-            <svg className="chev" viewBox="0 0 11 20">
-              <path d="M1.15 1.15 L9.6 10 L1.15 18.85" />
-            </svg>
-            Your own brand
-          </li>
-          <li>
-            <svg className="chev" viewBox="0 0 11 20">
-              <path d="M1.15 1.15 L9.6 10 L1.15 18.85" />
-            </svg>
-            API + dashboard
-          </li>
-        </ul>
-        <span className="rule" />
+          </a>
+          <a className="cta cta-ghost" href="/models">
+            Explore Models
+          </a>
+        </div>
+        <ProviderMarquee />
       </main>
 
       {/* Showcase / Tools Section */}
