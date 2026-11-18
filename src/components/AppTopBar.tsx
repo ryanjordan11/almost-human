@@ -18,6 +18,9 @@ export function AppTopBar() {
           <Link to="/models" onClick={() => setIsNavOpen(false)}>
             Models
           </Link>
+          <Link to="/authors" onClick={() => setIsNavOpen(false)}>
+            Authors
+          </Link>
           <Link to="/playground" onClick={() => setIsNavOpen(false)}>
             Playground
           </Link>

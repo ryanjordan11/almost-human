@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { AppTopBar } from "@/components/AppTopBar";
+import { ProviderLogo } from "@/components/ProviderLogo";
 import { isChatModel } from "@/lib/aihubmix-catalog";
 import { getCatalog, type CatalogModel } from "@/lib/catalog.functions";
 
@@ -315,23 +316,6 @@ function Pill({
     >
       {children}
     </button>
-  );
-}
-
-function ProviderLogo({ name, size = "md" }: { name: string; size?: "xs" | "md" }) {
-  const initials = name
-    .replace(/[^A-Za-z0-9 ]/g, "")
-    .split(" ")
-    .map((w) => w[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-  return (
-    <span
-      className={`inline-flex shrink-0 items-center justify-center rounded-md border bg-accent font-mono font-bold text-foreground ${size === "xs" ? "h-4 w-4 text-[7px]" : "h-9 w-9 text-xs"}`}
-    >
-      {initials}
-    </span>
   );
 }
 

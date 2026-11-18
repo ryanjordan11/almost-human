@@ -1,4 +1,5 @@
 import { AppTopBar } from "@/components/AppTopBar";
+import { ProviderLogo } from "@/components/ProviderLogo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import React, { useState, useEffect, useRef } from "react";
 import {
@@ -215,6 +216,79 @@ function ProviderMarquee() {
   );
 }
 
+const SWITCHBOARD_LANES = [
+  { id: "chat", label: "Text", icon: "T", description: "Text and chat models for everyday products." },
+  { id: "image", label: "Image", icon: "▧", description: "Image generation models from one API." },
+  { id: "video", label: "Video", icon: "▣", description: "Generate motion without changing providers." },
+  { id: "speech", label: "Speech", icon: "◖", description: "Voice and audio models for your products." },
+  { id: "free", label: "Free", icon: "∞", description: "Explore capable models at zero cost." },
+] as const;
+
+function laneModels(models: CatalogModel[], lane: (typeof SWITCHBOARD_LANES)[number]["id"]) {
+  if (lane === "chat") return models.filter((m) => isChatModel(m.tags));
+  if (lane === "free") return models.filter((m) => Number(m.input_price_per_m) === 0 && Number(m.output_price_per_m) === 0);
+  return models.filter((m) => m.tags.includes(lane === "image" ? "image-gen" : lane));
+}
+
+function availableCount(models: CatalogModel[], lane: (typeof SWITCHBOARD_LANES)[number]["id"]) {
+  return laneModels(models, lane).length;
+}
+
+function ModelSwitchboard({ models }: { models: CatalogModel[] }) {
+  const [lane, setLane] = useState<(typeof SWITCHBOARD_LANES)[number]["id"]>("chat");
+  const available = laneModels(models, lane);
+  const picks = available.slice(0, 6);
+  const money = (n: number) => (Number(n) === 0 ? "Free" : `$${Number(n).toFixed(4)}`);
+
+  return (
+    <section className="switchboard" aria-labelledby="switchboard-title">
+      <div className="switchboard-head">
+        <div>
+          <h2 id="switchboard-title" className="gate-title">One API for every model</h2>
+          <p className="gate-lead">{models.length}+ models for text, images, video, audio, and more from {new Set(models.map((m) => m.provider_label)).size}+ providers.</p>
+        </div>
+        <Link className="switchboard-discover" to="/models">Discover models <span>→</span></Link>
+      </div>
+      <div className="switchboard-lanes" role="tablist" aria-label="Model capabilities">
+        {SWITCHBOARD_LANES.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            aria-selected={lane === item.id}
+            className={`switch-lane ${lane === item.id ? "active" : ""}`}
+            onClick={() => setLane(item.id)}
+          >
+            <span className="switch-lane-icon">{item.icon}</span>
+            <span>{item.label} <small>{availableCount(models, item.id)}</small></span>
+          </button>
+        ))}
+      </div>
+      <div className="switchboard-picks">
+        {picks.length > 0 ? picks.map((model) => (
+          <Link
+            key={model.id}
+            className="switch-pick"
+            to="/models"
+            search={{ q: model.id }}
+          >
+            <ProviderLogo name={model.provider_label ?? "Other"} />
+            <div className="switch-pick-main">
+              <strong>{model.display_name}</strong>
+              <span className="switch-pick-id">{model.id}</span>
+            </div>
+            <div className="switch-pick-metric">
+              <span>{money(model.input_price_per_m)}</span>
+              <small>/ 1M</small>
+            </div>
+          </Link>
+        )) : <div className="switch-empty">No models in this lane yet. Browse the full catalog.</div>}
+      </div>
+      <Link className="switchboard-link" to="/models">View the full model catalog <span>→</span></Link>
+    </section>
+  );
+}
+
 function Index() {
   const models = Route.useLoaderData();
   const featured = spotlight(models);
@@ -416,6 +490,52 @@ function Index() {
           background: #000;
           padding: 180px 24px 100px;
         }
+
+        .switchboard {
+          position: relative;
+          z-index: 2;
+          width: 100%;
+          max-width: none;
+          margin: 0;
+          padding: 330px max(24px, calc((100vw - 1100px) / 2)) 120px;
+          color: #fff;
+          background: #000;
+        }
+
+        .switchboard:before {
+          content: '';
+          position: absolute;
+          left: max(24px, calc((100vw - 1100px) / 2));
+          right: max(24px, calc((100vw - 1100px) / 2));
+          top: 0;
+          height: 1px;
+          background: linear-gradient(90deg, transparent, rgba(199,255,36,.55), transparent);
+        }
+
+        .switchboard-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+        .switchboard-head .gate-title { margin-bottom: 8px; font-size: 36px; font-weight: 600; letter-spacing: -.035em; }
+        .switchboard-head .gate-lead { margin-bottom: 0; font-size: 14px; }
+        .switchboard-discover { color: rgba(255,255,255,.55); font-size: 12px; white-space: nowrap; }
+        .switchboard-discover:hover { color: #fff; }
+        .switchboard-discover span { margin-left: 8px; color: rgba(255,255,255,.7); }
+        .switchboard-lanes { display: flex; align-items: stretch; gap: 0; margin-top: 26px; border-bottom: 1px solid rgba(255,255,255,.08); }
+        .switch-lane { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 0 18px; border: 0; background: transparent; color: #8c929b; cursor: pointer; transition: .2s ease; }
+        .switch-lane:hover, .switch-lane.active { border-bottom-color: #fff; color: #fff; background: rgba(255,255,255,.035); }
+        .switch-lane-icon { color: currentColor; font: 15px ui-monospace, SFMono-Regular, Menlo, monospace; }
+        .switch-lane small { color: rgba(255,255,255,.45); font-size: 11px; }
+        .switchboard-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 22px; min-height: 178px; }
+        .switch-pick { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 12px 14px; border: 1px solid rgba(255,255,255,.1); border-radius: 6px; background: rgba(255,255,255,.018); transition: transform .2s ease, border-color .2s ease, background .2s ease; }
+        .switch-pick:hover { transform: translateY(-2px); border-color: rgba(255,255,255,.28); background: rgba(255,255,255,.045); }
+        .switch-pick-main { min-width: 0; flex: 1; }
+        .provider-mark { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,.12); border-radius: 5px; background: rgba(255,255,255,.035); }
+        .provider-mark img { width: 20px; height: 20px; object-fit: contain; }
+        .switch-pick strong { display: block; overflow: hidden; color: #fff; font-size: 13px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+        .switch-pick-id { display: block; min-height: 24px; margin-top: 8px; color: var(--sub); font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+        .switch-pick-metric { text-align: right; color: #d9dde2; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; }
+        .switch-pick-metric small { display: block; margin-top: 3px; color: #777e88; font-size: 9px; }
+        .switch-empty { grid-column: 1 / -1; padding: 48px 20px; border: 1px dashed rgba(255,255,255,.18); color: var(--sub); text-align: center; }
+        .switchboard-link { display: inline-flex; gap: 10px; margin-top: 26px; color: #fff; font-size: 13px; text-decoration: underline; text-underline-offset: 4px; }
+        .switchboard-link span { color: #c7ff24; text-decoration: none; }
 
         .tools-grid {
           max-width: 1400px;
@@ -959,6 +1079,10 @@ function Index() {
         }
 
         @media (max-width: 1023px) {
+          .switchboard-head { align-items: flex-start; flex-direction: column; }
+          .switchboard-lanes { overflow-x: auto; }
+          .switch-lane { flex: 0 0 auto; }
+          .switchboard-picks { grid-template-columns: 1fr 1fr; }
           .tools-grid { grid-template-columns: repeat(2, 1fr); }
           .console-grid { grid-template-columns: repeat(2, 1fr); }
           .spot-grid, .steps, .price-grid { grid-template-columns: 1fr 1fr; }
@@ -971,6 +1095,13 @@ function Index() {
         }
 
         @media (max-width: 599px) {
+          .switchboard { padding: 220px 20px 88px; }
+          .switchboard:before { left: 20px; right: 20px; }
+          .switchboard-lanes { overflow-x: auto; margin-top: 28px; }
+          .switch-lane { min-height: 50px; }
+          .switchboard-picks { grid-template-columns: 1fr; }
+          .switchboard-copy { align-items: flex-start; flex-direction: column; gap: 8px; }
+          .switchboard-line { width: 100%; flex: none; }
           .tools-grid, .console-grid, .spot-grid, .steps, .price-grid { grid-template-columns: 1fr; }
           .offer { flex-direction: column; align-items: flex-start; padding: 22px; }
           .gate { padding: 20px 20px 64px; }
@@ -1021,6 +1152,8 @@ function Index() {
         </div>
         <ProviderMarquee />
       </main>
+
+      <ModelSwitchboard models={models} />
 
       {/* Showcase / Tools Section */}
       <section className="showcase">

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthorsRouteImport } from './routes/authors'
 import { Route as DocsRouteImport } from './routes/docs'
 import { Route as FreeModelsRouteImport } from './routes/free-models'
 import { Route as ModelsRouteImport } from './routes/models'
@@ -53,6 +54,11 @@ const AppRoute = AppRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthorsRoute = AuthorsRouteImport.update({
+  id: '/authors',
+  path: '/authors',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DocsRoute = DocsRouteImport.update({
@@ -200,6 +206,7 @@ const ApiPublicV1ChatCompletionsRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/authors': typeof AuthorsRoute
   '/docs': typeof DocsRouteWithChildren
   '/free-models': typeof FreeModelsRoute
   '/models': typeof ModelsRoute
@@ -232,6 +239,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/authors': typeof AuthorsRoute
   '/free-models': typeof FreeModelsRoute
   '/models': typeof ModelsRoute
   '/playground': typeof PlaygroundRoute
@@ -264,6 +272,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/auth': typeof AuthRoute
+  '/authors': typeof AuthorsRoute
   '/docs': typeof DocsRouteWithChildren
   '/free-models': typeof FreeModelsRoute
   '/models': typeof ModelsRoute
@@ -298,6 +307,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/authors'
     | '/docs'
     | '/free-models'
     | '/models'
@@ -330,6 +340,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/authors'
     | '/free-models'
     | '/models'
     | '/playground'
@@ -361,6 +372,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_app'
     | '/auth'
+    | '/authors'
     | '/docs'
     | '/free-models'
     | '/models'
@@ -395,6 +407,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   AuthRoute: typeof AuthRoute
+  AuthorsRoute: typeof AuthorsRoute
   DocsRoute: typeof DocsRouteWithChildren
   FreeModelsRoute: typeof FreeModelsRoute
   ModelsRoute: typeof ModelsRoute
@@ -431,6 +444,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/authors': {
+      id: '/authors'
+      path: '/authors'
+      fullPath: '/authors'
+      preLoaderRoute: typeof AuthorsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/docs': {
@@ -692,6 +712,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   AuthRoute: AuthRoute,
+  AuthorsRoute: AuthorsRoute,
   DocsRoute: DocsRouteWithChildren,
   FreeModelsRoute: FreeModelsRoute,
   ModelsRoute: ModelsRoute,

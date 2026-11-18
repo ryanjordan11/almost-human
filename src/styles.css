@@ -201,6 +201,20 @@
     font-family: var(--app-font-sans);
   }
 
+  .provider-logo {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 0.375rem;
+    background: rgba(255, 255, 255, 0.035);
+  }
+
+  .provider-logo-md { width: 2.25rem; height: 2.25rem; }
+  .provider-logo-xs { width: 1rem; height: 1rem; border-radius: 0.2rem; }
+  .provider-logo img { width: 68%; height: 68%; object-fit: contain; }
+
   /* Top Bar Styles - Global to prevent layout shift */
   @font-face {
     font-family: 'Sora';
