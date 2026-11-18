@@ -13,8 +13,10 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DocsRouteImport } from './routes/docs'
+import { Route as FreeModelsRouteImport } from './routes/free-models'
 import { Route as ModelsRouteImport } from './routes/models'
 import { Route as PlaygroundRouteImport } from './routes/playground'
+import { Route as WhiteLabelRouteImport } from './routes/white-label'
 import { Route as AppAdminRouteImport } from './routes/_app/admin'
 import { Route as AppCreditsRouteImport } from './routes/_app/credits'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
@@ -58,6 +60,11 @@ const DocsRoute = DocsRouteImport.update({
   path: '/docs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FreeModelsRoute = FreeModelsRouteImport.update({
+  id: '/free-models',
+  path: '/free-models',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ModelsRoute = ModelsRouteImport.update({
   id: '/models',
   path: '/models',
@@ -66,6 +73,11 @@ const ModelsRoute = ModelsRouteImport.update({
 const PlaygroundRoute = PlaygroundRouteImport.update({
   id: '/playground',
   path: '/playground',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WhiteLabelRoute = WhiteLabelRouteImport.update({
+  id: '/white-label',
+  path: '/white-label',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppAdminRoute = AppAdminRouteImport.update({
@@ -189,8 +201,10 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/docs': typeof DocsRouteWithChildren
+  '/free-models': typeof FreeModelsRoute
   '/models': typeof ModelsRoute
   '/playground': typeof PlaygroundRoute
+  '/white-label': typeof WhiteLabelRoute
   '/admin': typeof AppAdminRouteWithChildren
   '/credits': typeof AppCreditsRoute
   '/dashboard': typeof AppDashboardRoute
@@ -218,8 +232,10 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/free-models': typeof FreeModelsRoute
   '/models': typeof ModelsRoute
   '/playground': typeof PlaygroundRoute
+  '/white-label': typeof WhiteLabelRoute
   '/credits': typeof AppCreditsRoute
   '/dashboard': typeof AppDashboardRoute
   '/keys': typeof AppKeysRoute
@@ -249,8 +265,10 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/auth': typeof AuthRoute
   '/docs': typeof DocsRouteWithChildren
+  '/free-models': typeof FreeModelsRoute
   '/models': typeof ModelsRoute
   '/playground': typeof PlaygroundRoute
+  '/white-label': typeof WhiteLabelRoute
   '/_app/admin': typeof AppAdminRouteWithChildren
   '/_app/credits': typeof AppCreditsRoute
   '/_app/dashboard': typeof AppDashboardRoute
@@ -281,8 +299,10 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/docs'
+    | '/free-models'
     | '/models'
     | '/playground'
+    | '/white-label'
     | '/admin'
     | '/credits'
     | '/dashboard'
@@ -310,8 +330,10 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/free-models'
     | '/models'
     | '/playground'
+    | '/white-label'
     | '/credits'
     | '/dashboard'
     | '/keys'
@@ -340,8 +362,10 @@ export interface FileRouteTypes {
     | '/_app'
     | '/auth'
     | '/docs'
+    | '/free-models'
     | '/models'
     | '/playground'
+    | '/white-label'
     | '/_app/admin'
     | '/_app/credits'
     | '/_app/dashboard'
@@ -372,8 +396,10 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   AuthRoute: typeof AuthRoute
   DocsRoute: typeof DocsRouteWithChildren
+  FreeModelsRoute: typeof FreeModelsRoute
   ModelsRoute: typeof ModelsRoute
   PlaygroundRoute: typeof PlaygroundRoute
+  WhiteLabelRoute: typeof WhiteLabelRoute
   ApiPlaygroundRoute: typeof ApiPlaygroundRoute
   V1ModelsRoute: typeof V1ModelsRoute
   ApiAdminAihubmixRoute: typeof ApiAdminAihubmixRoute
@@ -414,6 +440,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/free-models': {
+      id: '/free-models'
+      path: '/free-models'
+      fullPath: '/free-models'
+      preLoaderRoute: typeof FreeModelsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/models': {
       id: '/models'
       path: '/models'
@@ -426,6 +459,13 @@ declare module '@tanstack/react-router' {
       path: '/playground'
       fullPath: '/playground'
       preLoaderRoute: typeof PlaygroundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/white-label': {
+      id: '/white-label'
+      path: '/white-label'
+      fullPath: '/white-label'
+      preLoaderRoute: typeof WhiteLabelRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/admin': {
@@ -653,8 +693,10 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   AuthRoute: AuthRoute,
   DocsRoute: DocsRouteWithChildren,
+  FreeModelsRoute: FreeModelsRoute,
   ModelsRoute: ModelsRoute,
   PlaygroundRoute: PlaygroundRoute,
+  WhiteLabelRoute: WhiteLabelRoute,
   ApiPlaygroundRoute: ApiPlaygroundRoute,
   V1ModelsRoute: V1ModelsRoute,
   ApiAdminAihubmixRoute: ApiAdminAihubmixRoute,

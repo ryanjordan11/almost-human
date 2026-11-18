@@ -167,13 +167,19 @@ function AdminModels() {
                   </span>
                 </th>
                 <th className="p-3 text-right cursor-pointer select-none hover:text-foreground" onClick={() => { if (sortKey === "costIn") setSortDir(d=>d==="asc"?"desc":"asc"); else { setSortKey("costIn"); setSortDir("asc"); } }}>
-                  <span className="flex items-center justify-end gap-1">Cost in/out per 1M {sortKey==="costIn" ? (sortDir==="asc"?<ArrowUp className="h-3 w-3"/>:<ArrowDown className="h-3 w-3"/>) : <ArrowUpDown className="h-3 w-3 opacity-40"/>}</span>
+                  <span className="flex items-center justify-end gap-1">Cost input per 1M {sortKey==="costIn" ? (sortDir==="asc"?<ArrowUp className="h-3 w-3"/>:<ArrowDown className="h-3 w-3"/>) : <ArrowUpDown className="h-3 w-3 opacity-40"/>}</span>
+                </th>
+                <th className="p-3 text-right cursor-pointer select-none hover:text-foreground" onClick={() => { if (sortKey === "costOut") setSortDir(d=>d==="asc"?"desc":"asc"); else { setSortKey("costOut"); setSortDir("asc"); } }}>
+                  <span className="flex items-center justify-end gap-1">Cost output per 1M {sortKey==="costOut" ? (sortDir==="asc"?<ArrowUp className="h-3 w-3"/>:<ArrowDown className="h-3 w-3"/>) : <ArrowUpDown className="h-3 w-3 opacity-40"/>}</span>
                 </th>
                 <th className="p-3 text-right cursor-pointer select-none hover:text-foreground" onClick={() => { if (sortKey === "margin") setSortDir(d=>d==="asc"?"desc":"asc"); else { setSortKey("margin"); setSortDir("asc"); } }}>
                   <span className="flex items-center justify-end gap-1">Margin {sortKey==="margin" ? (sortDir==="asc"?<ArrowUp className="h-3 w-3"/>:<ArrowDown className="h-3 w-3"/>) : <ArrowUpDown className="h-3 w-3 opacity-40"/>}</span>
                 </th>
                 <th className="p-3 text-right cursor-pointer select-none hover:text-foreground" onClick={() => { if (sortKey === "priceIn") setSortDir(d=>d==="asc"?"desc":"asc"); else { setSortKey("priceIn"); setSortDir("asc"); } }}>
-                  <span className="flex items-center justify-end gap-1">Price in/out per 1M {sortKey==="priceIn" ? (sortDir==="asc"?<ArrowUp className="h-3 w-3"/>:<ArrowDown className="h-3 w-3"/>) : <ArrowUpDown className="h-3 w-3 opacity-40"/>}</span>
+                  <span className="flex items-center justify-end gap-1">Price input per 1M {sortKey==="priceIn" ? (sortDir==="asc"?<ArrowUp className="h-3 w-3"/>:<ArrowDown className="h-3 w-3"/>) : <ArrowUpDown className="h-3 w-3 opacity-40"/>}</span>
+                </th>
+                <th className="p-3 text-right cursor-pointer select-none hover:text-foreground" onClick={() => { if (sortKey === "priceOut") setSortDir(d=>d==="asc"?"desc":"asc"); else { setSortKey("priceOut"); setSortDir("asc"); } }}>
+                  <span className="flex items-center justify-end gap-1">Price output per 1M {sortKey==="priceOut" ? (sortDir==="asc"?<ArrowUp className="h-3 w-3"/>:<ArrowDown className="h-3 w-3"/>) : <ArrowUpDown className="h-3 w-3 opacity-40"/>}</span>
                 </th>
                 <th className="p-3">Public</th>
                 <th className="p-3">Active</th>
@@ -185,9 +191,11 @@ function AdminModels() {
                 <tr key={r.id}>
                   <td className="p-3"><p className="font-medium">{r.display_name ?? r.alias}</p><p className="font-mono text-xs text-muted-foreground">{r.alias}</p></td>
                   <td className="p-3 font-mono text-xs text-muted-foreground">{r.upstream_model}<br />{providers.find((p) => p.id === r.provider_id)?.name ?? "default"}</td>
-                  <td className="p-3 text-right font-mono text-xs">${Number(r.cost_input_per_m)} / ${Number(r.cost_output_per_m)}</td>
+                  <td className="p-3 text-right font-mono text-xs">${Number(r.cost_input_per_m)}</td>
+                  <td className="p-3 text-right font-mono text-xs">${Number(r.cost_output_per_m)}</td>
                   <td className="p-3 text-right font-mono text-xs">{Number(r.margin_pct)}%</td>
-                  <td className="p-3 text-right font-mono text-xs text-brand">${pricePerMillion(r.cost_input_per_m, r.margin_pct)} / ${pricePerMillion(r.cost_output_per_m, r.margin_pct)}</td>
+                  <td className="p-3 text-right font-mono text-xs text-brand">${pricePerMillion(r.cost_input_per_m, r.margin_pct)}</td>
+                  <td className="p-3 text-right font-mono text-xs text-brand">${pricePerMillion(r.cost_output_per_m, r.margin_pct)}</td>
                   <td className="p-3"><Switch checked={r.is_public} onCheckedChange={async (v) => { await supabase.from("model_routes").update({ is_public: v }).eq("id", r.id); refresh(); }} /></td>
                   <td className="p-3"><Switch checked={r.is_active} onCheckedChange={async (v) => { await supabase.from("model_routes").update({ is_active: v }).eq("id", r.id); refresh(); }} /></td>
                   <td className="whitespace-nowrap p-3">

@@ -54,7 +54,7 @@ function AuthPage() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm space-y-6 rounded border bg-card p-8">
-        <Logo className="text-xl" />
+        <Logo size="lg" />
         <h1 className="text-2xl font-bold">{mode === "in" ? "Sign in" : "Create account"}</h1>
         <form onSubmit={submit} className="space-y-4">
           <div className="space-y-2">

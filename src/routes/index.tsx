@@ -1,3 +1,4 @@
+import { AppTopBar } from "@/components/AppTopBar";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import React, { useState, useEffect, useRef } from "react";
 import {
@@ -12,8 +13,157 @@ import {
   siPerplexity,
   siHuggingface,
 } from "simple-icons";
+import { isChatModel } from "@/lib/aihubmix-catalog";
+import { getCatalog, type CatalogModel } from "@/lib/catalog.functions";
+import { API_BASE_URL } from "@/lib/origin";
+
+const SAMPLE_MODEL = "openai/gpt-4o-mini";
+
+const SNIPPETS = [
+  {
+    label: "TypeScript",
+    code: `import OpenAI from "openai";
+
+const client = new OpenAI({
+  baseURL: "${API_BASE_URL}",
+  apiKey: process.env["000_LABS_API_KEY"],
+});
+
+const completion = await client.chat.completions.create({
+  model: "${SAMPLE_MODEL}",
+  messages: [{ role: "user", content: "Hello" }],
+});
+
+console.log(completion.choices[0].message.content);`,
+  },
+  {
+    label: "cURL",
+    code: `curl ${API_BASE_URL}/chat/completions \\
+  -H "Authorization: Bearer $(printenv 000_LABS_API_KEY)" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "model": "${SAMPLE_MODEL}",
+    "messages": [{"role": "user", "content": "Hello"}]
+  }'`,
+  },
+];
+
+const CATEGORIES: { label: string; search: { category?: string; modality?: string } }[] = [
+  { label: "Coding", search: { category: "Coding" } },
+  { label: "Free", search: { category: "Free" } },
+  { label: "Text", search: { modality: "Text" } },
+  { label: "Image", search: { modality: "Image" } },
+  { label: "Video", search: { modality: "Video" } },
+  { label: "Speech", search: { modality: "Speech" } },
+];
+
+const money = (n: number) => (Number(n) === 0 ? "Free" : `$${+Number(n).toFixed(4)}`);
+
+function spotlight(models: CatalogModel[]): CatalogModel[] {
+  const seen = new Set<string>();
+  const out: CatalogModel[] = [];
+  const add = (m: CatalogModel | undefined) => {
+    if (!m || seen.has(m.id) || out.length >= 3) return;
+    seen.add(m.id);
+    out.push(m);
+  };
+  const chat = models.filter((m) => isChatModel(m.tags));
+  const free = (m: CatalogModel) =>
+    Number(m.input_price_per_m) === 0 && Number(m.output_price_per_m) === 0;
+  add(chat.find((m) => m.is_featured));
+  add(chat.find((m) => m.tags.includes("coding")));
+  add(models.find(free));
+  for (const m of chat) add(m);
+  return out;
+}
+
+function SpotCard({ model }: { model: CatalogModel }) {
+  const body = (
+    <>
+      <p className="spot-name">{model.display_name}</p>
+      <p className="spot-id">{model.id}</p>
+      <p className="spot-price">
+        {money(model.input_price_per_m)} / 1M in
+        <span> · </span>
+        {money(model.output_price_per_m)} / 1M out
+      </p>
+    </>
+  );
+  if (isChatModel(model.tags)) {
+    return (
+      <Link className="spot-card" to="/playground" search={{ model: model.id }}>
+        {body}
+      </Link>
+    );
+  }
+  return (
+    <Link className="spot-card" to="/models" search={{ q: model.id }}>
+      {body}
+    </Link>
+  );
+}
+
+function Snippet() {
+  const [i, setI] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const cur = SNIPPETS[i] ?? SNIPPETS[0]!;
+  return (
+    <div className="code-shell">
+      <div className="code-bar">
+        <div className="code-tabs" role="tablist">
+          {SNIPPETS.map((t, idx) => (
+            <button
+              key={t.label}
+              type="button"
+              role="tab"
+              aria-selected={idx === i}
+              className={idx === i ? "code-tab active" : "code-tab"}
+              onClick={() => {
+                setI(idx);
+                setCopied(false);
+              }}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          className="code-copy"
+          onClick={() => {
+            void navigator.clipboard.writeText(cur.code);
+            setCopied(true);
+            window.setTimeout(() => setCopied(false), 1500);
+          }}
+        >
+          {copied ? "Copied" : "Copy"}
+        </button>
+      </div>
+      <pre className="code-pre">
+        <code>{cur.code}</code>
+      </pre>
+    </div>
+  );
+}
 
 export const Route = createFileRoute("/")({
+  loader: () => getCatalog(),
+  head: () => ({
+    meta: [
+      { title: "000 Labs — One AI Gateway" },
+      {
+        name: "description",
+        content:
+          "One OpenAI-compatible API for 1,000+ models. Buy credits once and use chat, coding, image, video, and audio from a single balance.",
+      },
+      { property: "og:title", content: "000 Labs — One AI Gateway" },
+      {
+        property: "og:description",
+        content:
+          "One OpenAI-compatible API for 1,000+ models. One credit balance for chat, coding, image, video, and audio.",
+      },
+    ],
+  }),
   component: Index,
 });
 
@@ -66,10 +216,11 @@ function ProviderMarquee() {
 }
 
 function Index() {
+  const models = Route.useLoaderData();
+  const featured = spotlight(models);
   const [chatInput, setChatInput] = useState("");
   const [selectedFiles, setSelectedFiles] = useState([]);
   const [isModelMenuOpen, setIsModelMenuOpen] = useState(false);
-  const [isNavOpen, setIsNavOpen] = useState(false);
   const [selectedModel, setSelectedModel] = useState({
     id: "pro",
     label: "Pro",
@@ -141,41 +292,9 @@ function Index() {
         color: "#ffffff",
       }}
     >
+      <AppTopBar />
+
       <style>{`
-        @font-face {
-          font-family: 'Sora';
-          src: url('https://fonts.gstatic.com/s/sora/v12/x0bV2EZ-Hu5j4vh52g.ttf') format('truetype');
-          font-weight: 100 900;
-          font-style: normal;
-          font-display: block;
-        }
-
-        :root {
-          --ink: #fff;
-          --sub: #a2a9b8;
-          --hair: rgba(196, 214, 232, 0.72);
-          --veil: 6, 10, 18;
-          --u: min(max(calc(100vw / 1536), calc(100vh / 1024)), calc(100vh / 910));
-          --blur: calc(var(--u) * 26);
-          --glow: calc(var(--u) * 34);
-          --hairline: max(1px, calc(var(--u) * 1.6));
-        }
-
-        * { box-sizing: border-box; }
-
-        html, body {
-          height: 100%;
-          margin: 0;
-          background: #02060f;
-          color: var(--ink);
-          overflow-x: hidden;
-          font-family: 'Sora', system-ui, -apple-system, sans-serif;
-          -webkit-font-smoothing: antialiased;
-        }
-
-        a { color: #ffffff; text-decoration: none; }
-        button { font: inherit; color: inherit; }
-
         .art {
           position: fixed;
           inset: 0;
@@ -193,120 +312,6 @@ function Index() {
           background: radial-gradient(140% 60% at 50% 40%, rgba(var(--veil), 0.16), rgba(var(--veil), 0.057) 50%, rgba(var(--veil), 0)),
                       linear-gradient(180deg, rgba(var(--veil), 0) 45%, rgba(var(--veil), 0.1));
           pointer-events: none;
-        }
-
-        .bar {
-          position: fixed;
-          z-index: 10;
-          top: 0;
-          left: 50%;
-          width: min(100% - 44px, calc(var(--u) * 1536));
-          height: calc(var(--u) * 120);
-          transform: translateX(-50%);
-          display: flex;
-          align-items: center;
-        }
-
-        .brand {
-          position: absolute;
-          left: 0;
-          top: 50%;
-          transform: translateY(-50%);
-          display: flex;
-          align-items: center;
-          gap: calc(var(--u) * 7);
-          font-size: calc(var(--u) * 22);
-          font-weight: 500;
-          letter-spacing: 0.12em;
-          white-space: nowrap;
-          color: #ffffff;
-        }
-
-        .brand svg {
-          width: calc(var(--u) * 23);
-          height: calc(var(--u) * 17);
-          fill: #fff;
-        }
-
-        .nav {
-          margin-left: auto;
-          display: flex;
-          align-items: center;
-          gap: calc(var(--u) * 28);
-          font-size: calc(var(--u) * 13.5);
-          font-weight: 506;
-        }
-
-        .nav a {
-          color: #ffffff !important;
-          opacity: 0.94;
-          cursor: pointer;
-        }
-
-        .nav a:hover { opacity: 0.65; }
-
-        .navarrow, .arrow {
-          fill: none;
-          stroke: #fff;
-          stroke-linecap: round;
-          stroke-linejoin: round;
-        }
-
-        .navarrow { width: calc(var(--u) * 10); }
-
-        .hamburger {
-          display: none;
-          width: 40px;
-          height: 40px;
-          border-radius: 10px;
-          border: 1px solid rgba(255, 255, 255, 0.15);
-          background: rgba(255, 255, 255, 0.06);
-          color: #fff;
-          cursor: pointer;
-          align-items: center;
-          justify-content: center;
-          flex-direction: column;
-          gap: 5px;
-          padding: 0 8px;
-        }
-        .hamburger span {
-          display: block;
-          width: 18px;
-          height: 2px;
-          background: #fff;
-          border-radius: 2px;
-          transition: transform 0.2s, opacity 0.2s;
-        }
-        .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-        .hamburger.open span:nth-child(2) { opacity: 0; }
-        .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-
-        .nav.open {
-          display: flex;
-          flex-direction: column;
-          align-items: flex-start;
-          gap: 16px;
-          position: absolute;
-          top: calc(100% + 12px);
-          left: 0;
-          right: 0;
-          margin-left: 0;
-          padding: 20px 24px;
-          background: rgba(2, 6, 15, 0.97);
-          backdrop-filter: blur(16px);
-          border: 1px solid rgba(255, 255, 255, 0.1);
-          border-radius: 14px;
-          box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.7);
-        }
-        .nav.open .pill { width: 100%; justify-content: center; }
-
-        .pill {
-          border: var(--hairline) solid var(--hair);
-          border-radius: 6px;
-          padding: calc(var(--u) * 7) calc(var(--u) * 16);
-          font-weight: 581;
-          color: #ffffff !important;
-          white-space: nowrap;
         }
 
         .hero {
@@ -492,6 +497,190 @@ function Index() {
           color: #a2a9b8;
           font-style: italic;
         }
+
+        .tool-card-plain {
+          min-height: 0;
+          justify-content: flex-start;
+          gap: 0;
+        }
+
+        .gate {
+          position: relative;
+          z-index: 2;
+          background: #000;
+          padding: 28px 24px 88px;
+        }
+
+        .gate-wrap {
+          max-width: 1100px;
+          margin: 0 auto;
+        }
+
+        .gate-kicker {
+          margin: 0 0 12px;
+          font-size: 11px;
+          text-transform: uppercase;
+          letter-spacing: 0.12em;
+          color: #ffe2b2;
+          font-weight: 600;
+        }
+
+        .gate-title {
+          margin: 0 0 12px;
+          font-size: 32px;
+          font-weight: 500;
+          line-height: 1.2;
+          color: #fff;
+        }
+
+        .gate-lead {
+          margin: 0 0 28px;
+          max-width: 62ch;
+          color: var(--sub);
+          font-size: 16px;
+          line-height: 1.55;
+        }
+
+        .gate-cta { margin-top: 8px; justify-content: flex-start; }
+
+        .code-shell {
+          border-radius: 6px;
+          overflow: hidden;
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015) 70%);
+        }
+
+        .code-bar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+          padding-right: 8px;
+        }
+
+        .code-tabs { display: flex; }
+
+        .code-tab, .code-copy {
+          background: transparent;
+          border: 0;
+          color: #a2a9b8;
+          cursor: pointer;
+          font-size: 13px;
+        }
+
+        .code-tab {
+          padding: 12px 16px;
+          border-bottom: 2px solid transparent;
+        }
+
+        .code-tab.active {
+          color: #fff;
+          border-bottom-color: #ffe2b2;
+        }
+
+        .code-copy { padding: 8px 12px; }
+        .code-copy:hover, .code-tab:hover { color: #fff; }
+
+        .code-pre {
+          margin: 0;
+          padding: 20px 22px 24px;
+          overflow-x: auto;
+          font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+          font-size: 13px;
+          line-height: 1.6;
+          color: #e8eef6;
+        }
+
+        .cat-row {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 10px;
+          margin-bottom: 22px;
+        }
+
+        .cat-link {
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          border-radius: 999px;
+          padding: 8px 16px;
+          font-size: 14px;
+          color: #fff;
+          background: rgba(255, 255, 255, 0.04);
+        }
+
+        .cat-link:hover { background: rgba(255, 255, 255, 0.1); }
+
+        .spot-grid, .steps, .price-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 16px;
+        }
+
+        .console-grid {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 16px;
+        }
+
+        .spot-card, .console-card, .price-card, .step {
+          border-radius: 6px;
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          background: rgba(255, 255, 255, 0.03);
+          padding: 22px;
+        }
+
+        .spot-card:hover, .console-card:hover {
+          background: rgba(255, 255, 255, 0.06);
+        }
+
+        .spot-name, .console-card h3, .price-card h3, .step h3 {
+          margin: 0;
+          font-size: 18px;
+          font-weight: 500;
+          color: #fff;
+        }
+
+        .spot-id {
+          margin: 8px 0 0;
+          font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+          font-size: 12px;
+          color: var(--sub);
+          word-break: break-all;
+        }
+
+        .spot-price, .console-card p, .price-card p, .step p {
+          margin: 14px 0 0;
+          font-size: 14px;
+          line-height: 1.55;
+          color: #e2ebf5;
+        }
+
+        .console-card p, .price-card p, .step p { color: var(--sub); }
+
+        .step-num {
+          margin: 0;
+          font-size: 11px;
+          letter-spacing: 0.12em;
+          color: #ffe2b2;
+          font-weight: 600;
+        }
+
+        .step h3 { margin-top: 8px; }
+
+        .step a { text-decoration: underline; text-underline-offset: 3px; }
+
+        .offer {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 24px;
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          border-radius: 6px;
+          padding: 28px 32px;
+        }
+
+        .offer .gate-title { margin-bottom: 8px; }
+        .offer .gate-lead { margin-bottom: 0; }
 
         .black-section {
           position: relative;
@@ -769,13 +958,11 @@ function Index() {
           .logo-track { animation: none; }
         }
 
-        @media (max-width: 1199px) {
-          :root { --u: min(calc(100vw / 430), calc(100vh / 860)); }
-          .bar { width: calc(100% - 44px); top: 12px; height: calc(var(--u) * 72); }
-          .brand { position: static; transform: none; font-size: calc(var(--u) * 19); }
-          .nav { display: none; }
-          .hamburger { display: flex; margin-left: auto; }
+        @media (max-width: 1023px) {
           .tools-grid { grid-template-columns: repeat(2, 1fr); }
+          .console-grid { grid-template-columns: repeat(2, 1fr); }
+          .spot-grid, .steps, .price-grid { grid-template-columns: 1fr 1fr; }
+          .gate-title { font-size: 28px; }
           .hero { padding: 0 22px; padding-top: 16vh; }
           .title { font-size: calc(var(--u) * 33); line-height: 1.12; margin-top: 0; }
           .sub { font-size: calc(var(--u) * 17); margin-top: 20px; }
@@ -784,9 +971,10 @@ function Index() {
         }
 
         @media (max-width: 599px) {
-          :root { --u: min(calc(100vw / 360), calc(100vh / 770), 1px); }
-          .bar { top: 10px; width: calc(100% - 52px); height: calc(var(--u) * 64); }
-          .tools-grid { grid-template-columns: 1fr; }
+          .tools-grid, .console-grid, .spot-grid, .steps, .price-grid { grid-template-columns: 1fr; }
+          .offer { flex-direction: column; align-items: flex-start; padding: 22px; }
+          .gate { padding: 20px 20px 64px; }
+          .gate-title { font-size: 26px; }
           .hero { padding: 0 26px; padding-top: 18vh; }
           .title { font-size: calc(var(--u) * 32); margin-top: 0; }
           .sub { font-size: calc(var(--u) * 16); }
@@ -809,46 +997,16 @@ function Index() {
       />
       <div className="veil" />
 
-      {/* Header Bar */}
-      <header className="bar">
-        <Link className="brand" to="/">
-          <svg viewBox="0 0 23 17" aria-hidden="true">
-            <path d="M8.15 0.9 L4.55 0.9 L0.5 9.3 L4.1 9.3 Z" />
-            <path d="M17.0 0 L13.4 0 L6.15 16.4 L9.75 16.4 Z" />
-            <path d="M22.9 0 L19.3 0 L15.0 7.6 L18.6 7.6 Z" />
-            <path d="M22.6 6.9 L19.0 6.9 L14.05 16.4 L17.65 16.4 Z" />
-          </svg>
-          <span>000labs.XYZ</span>
-        </Link>
-
-        <nav className={`nav ${isNavOpen ? "open" : ""}`}>
-          <Link to="/models" onClick={() => setIsNavOpen(false)}>Models</Link>
-          <Link to="/playground" onClick={() => setIsNavOpen(false)}>Playground</Link>
-          <Link to="/docs" onClick={() => setIsNavOpen(false)}>Docs</Link>
-          <Link className="pill" to="/dashboard" onClick={() => setIsNavOpen(false)}>
-            Dashboard
-          </Link>
-        </nav>
-
-        <button
-          className={`hamburger ${isNavOpen ? "open" : ""}`}
-          aria-label="Toggle menu"
-          aria-expanded={isNavOpen}
-          onClick={() => setIsNavOpen(!isNavOpen)}
-        >
-          <span />
-          <span />
-          <span />
-        </button>
-      </header>
-
       {/* Hero Section */}
       <main className="hero" id="home">
         <h1 className="title">
           <span>One AI Gateway. 1,000+ AI Models.</span>
         </h1>
         <p className="sub">
-          <span>Buy Credits Once And Access Chat, Coding, Image, Video, Audio, And More Through One Platform And One API.</span>
+          <span>
+            Buy Credits Once And Access Chat, Coding, Image, Video, Audio, And More Through One
+            Platform And One API.
+          </span>
         </p>
         <div className="cta-row">
           <a className="cta" href="#pricing">
@@ -867,53 +1025,171 @@ function Index() {
       {/* Showcase / Tools Section */}
       <section className="showcase">
         <div className="tools-grid">
-          <div className="tool-card">
-            <div className="tool-card-content">
-              <h3 className="tool-card-title">Your Own AI Like OpenAI — $59</h3>
-              <div className="tool-card-list">
-                <div className="tool-card-item">• White-labeled AI provider under your brand</div>
-                <div className="tool-card-item">• Your own ChatGPT-like interface</div>
-                <div className="tool-card-item">• $59 setup, $9/month after that</div>
-                <div className="tool-card-footer">Stop paying the big companies. Get your own AI.</div>
-              </div>
-              <span className="tool-card-badge tool-card-badge-bottom">Platform</span>
+          <div className="tool-card tool-card-plain">
+            <span className="tool-card-badge">API</span>
+            <h3 className="tool-card-title">One API</h3>
+            <p className="tool-card-desc">
+              OpenAI-compatible. Point an existing SDK at 000 Labs and keep the same code.
+            </p>
+          </div>
+          <div className="tool-card tool-card-plain">
+            <span className="tool-card-badge">Credits</span>
+            <h3 className="tool-card-title">One balance</h3>
+            <p className="tool-card-desc">
+              Buy credits once. Chat, coding, image, video, and audio all draw from that wallet.
+            </p>
+          </div>
+          <div className="tool-card tool-card-plain">
+            <span className="tool-card-badge">Pricing</span>
+            <h3 className="tool-card-title">Price on every model</h3>
+            <p className="tool-card-desc">
+              Prompt and completion price per million, plus the free models, before anyone calls.
+            </p>
+          </div>
+          <div className="tool-card tool-card-plain">
+            <span className="tool-card-badge">Console</span>
+            <h3 className="tool-card-title">Keys, limits, and logs</h3>
+            <p className="tool-card-desc">
+              Name a key, cap its spend, allow specific models, and see each request.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="gate">
+        <div className="gate-wrap">
+          <p className="gate-kicker">API</p>
+          <h2 className="gate-title">Works with the OpenAI SDK</h2>
+          <p className="gate-lead">
+            Change the base URL and the key. The rest of your app stays the same.
+          </p>
+          <Snippet />
+        </div>
+      </section>
+
+      <section className="gate">
+        <div className="gate-wrap">
+          <p className="gate-kicker">Models</p>
+          <h2 className="gate-title">Chat, code, image, video, and audio</h2>
+          <p className="gate-lead">
+            Every model lists its prompt price and completion price per million tokens.
+          </p>
+          <div className="cat-row">
+            {CATEGORIES.map((c) => (
+              <Link key={c.label} className="cat-link" to="/models" search={c.search}>
+                {c.label}
+              </Link>
+            ))}
+          </div>
+          {featured.length > 0 && (
+            <div className="spot-grid">
+              {featured.map((m) => (
+                <SpotCard key={m.id} model={m} />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="gate">
+        <div className="gate-wrap">
+          <p className="gate-kicker">Start</p>
+          <h2 className="gate-title">Three steps</h2>
+          <div className="steps">
+            <div className="step">
+              <p className="step-num">01</p>
+              <h3>Create a key</h3>
+              <p>
+                <Link to="/auth">Sign up</Link> and name a key in the dashboard.
+              </p>
+            </div>
+            <div className="step">
+              <p className="step-num">02</p>
+              <h3>Add credits</h3>
+              <p>
+                <Link to="/credits">Buy credits once.</Link> Every model draws from that balance.
+              </p>
+            </div>
+            <div className="step">
+              <p className="step-num">03</p>
+              <h3>Point your app at the endpoint</h3>
+              <p>
+                Set the base URL to {API_BASE_URL}. The <Link to="/docs">docs</Link> have the SDK
+                snippets.
+              </p>
             </div>
           </div>
-          <div className="tool-card">
-            <div className="tool-card-content">
-              <h3 className="tool-card-title">1,000+ Models. 100+ Free.</h3>
-              <div className="tool-card-list">
-                <div className="tool-card-item">• Chat, coding, image, video, audio, music, voice</div>
-                <div className="tool-card-item">• OpenAI, Claude, Gemini, DeepSeek, Qwen, Mistral, Meta, xAI</div>
-                <div className="tool-card-item">• Hook it up to your own apps</div>
-                <div className="tool-card-footer">Stop paying big bills. Get your AI for free.</div>
-              </div>
-              <span className="tool-card-badge tool-card-badge-bottom">Models</span>
+        </div>
+      </section>
+
+      <section className="gate">
+        <div className="gate-wrap">
+          <p className="gate-kicker">Console</p>
+          <h2 className="gate-title">Everything in one account</h2>
+          <div className="console-grid">
+            <Link className="console-card" to="/models">
+              <h3>Models</h3>
+              <p>Browse the catalog, copy an ID, and open a model in the playground.</p>
+            </Link>
+            <Link className="console-card" to="/playground">
+              <h3>Playground</h3>
+              <p>Chat with a model, or compare two side by side.</p>
+            </Link>
+            <Link className="console-card" to="/keys">
+              <h3>API keys</h3>
+              <p>Set a spend cap, an expiration, and which models a key can call.</p>
+            </Link>
+            <Link className="console-card" to="/usage">
+              <h3>Usage</h3>
+              <p>See requests, tokens, and spend for each key.</p>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="gate" id="pricing">
+        <div className="gate-wrap">
+          <p className="gate-kicker">Pricing</p>
+          <h2 className="gate-title">Pay for the tokens you use</h2>
+          <div className="price-grid">
+            <div className="price-card">
+              <h3>Pay as you go</h3>
+              <p>Credits, not a subscription. Buy any amount from $1.</p>
+            </div>
+            <div className="price-card">
+              <h3>One wallet</h3>
+              <p>Chat, coding, image, video, and audio share the same balance.</p>
+            </div>
+            <div className="price-card">
+              <h3>No seat fee</h3>
+              <p>The prompt and completion price on the model is what you pay.</p>
             </div>
           </div>
-          <div className="tool-card">
-            <div className="tool-card-content">
-              <h3 className="tool-card-title">Sell Tokens, Keep the Margin</h3>
-              <div className="tool-card-list">
-                <div className="tool-card-item">• Your customers buy tokens from you</div>
-                <div className="tool-card-item">• You set the prices, you keep the difference</div>
-                <div className="tool-card-item">• Token checkout, customer portal, usage tracking</div>
-                <div className="tool-card-footer">You're the provider. You profit on every token.</div>
-              </div>
-              <span className="tool-card-badge tool-card-badge-bottom">Revenue</span>
-            </div>
+          <div className="cta-row gate-cta">
+            <Link className="cta" to="/credits">
+              Add credits
+              <svg className="arrow" viewBox="0 0 16 11">
+                <path d="M0 5.5 H14.6 M10.3 1.2 L14.9 5.5 L10.3 9.8" />
+              </svg>
+            </Link>
+            <Link className="cta cta-ghost" to="/docs">
+              Read the docs
+            </Link>
           </div>
-          <div className="tool-card">
-            <div className="tool-card-content">
-              <h3 className="tool-card-title">Built for You in 72 Hours</h3>
-              <div className="tool-card-list">
-                <div className="tool-card-item">• We set up your domain, Stripe, and APIs</div>
-                <div className="tool-card-item">• Your interface, your branding, your name</div>
-                <div className="tool-card-item">• Ready to launch in three to four days</div>
-                <div className="tool-card-footer">Form to live. That's it.</div>
-              </div>
-              <span className="tool-card-badge tool-card-badge-bottom">Setup</span>
+        </div>
+      </section>
+
+      <section className="gate">
+        <div className="gate-wrap">
+          <div className="offer">
+            <div>
+              <p className="gate-kicker">White label</p>
+              <h2 className="gate-title">Want this under your own brand?</h2>
+              <p className="gate-lead">Your domain, your name, your prices.</p>
             </div>
+            <Link className="cta cta-ghost" to="/white-label">
+              See white label
+            </Link>
           </div>
         </div>
       </section>
@@ -1078,11 +1354,22 @@ function Index() {
       </section>
 
       {/* Footer */}
-      <footer className="black-section" style={{ paddingTop: 120, paddingBottom: 120, borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+      <footer
+        className="black-section"
+        style={{
+          paddingTop: 120,
+          paddingBottom: 120,
+          borderTop: "1px solid rgba(255,255,255,0.1)",
+        }}
+      >
         <div className="tools-grid">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-            <Link className="brand" to="/" style={{ position: 'static', transform: 'none' }}>
-              <svg viewBox="0 0 23 17" aria-hidden="true" style={{ width: 'calc(var(--u) * 23)', height: 'calc(var(--u) * 17)' }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+            <Link className="brand" to="/" style={{ position: "static", transform: "none" }}>
+              <svg
+                viewBox="0 0 23 17"
+                aria-hidden="true"
+                style={{ width: "calc(var(--u) * 23)", height: "calc(var(--u) * 17)" }}
+              >
                 <path d="M8.15 0.9 L4.55 0.9 L0.5 9.3 L4.1 9.3 Z" />
                 <path d="M17.0 0 L13.4 0 L6.15 16.4 L9.75 16.4 Z" />
                 <path d="M22.9 0 L19.3 0 L15.0 7.6 L18.6 7.6 Z" />
@@ -1090,27 +1377,49 @@ function Index() {
               </svg>
               <span>000labs.XYZ</span>
             </Link>
-            <p style={{ color: 'var(--sub)' }}>
-              The white-label AI provider platform.
-            </p>
+            <p style={{ color: "var(--sub)" }}>One API, one balance, 1,000+ models.</p>
           </div>
-          <nav style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <nav style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <h4 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>Product</h4>
-            <Link to="/models" style={{ color: 'var(--sub)' }}>Models</Link>
-            <Link to="/playground" style={{ color: 'var(--sub)' }}>Playground</Link>
-            <Link to="/docs" style={{ color: 'var(--sub)' }}>Docs</Link>
+            <Link to="/models" style={{ color: "var(--sub)" }}>
+              Models
+            </Link>
+            <Link to="/playground" style={{ color: "var(--sub)" }}>
+              Playground
+            </Link>
+            <Link to="/docs" style={{ color: "var(--sub)" }}>
+              Docs
+            </Link>
+            <Link to="/free-models" style={{ color: "var(--sub)" }}>
+              Free
+            </Link>
+            <Link to="/white-label" style={{ color: "var(--sub)" }}>
+              White Label
+            </Link>
           </nav>
-          <nav style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <nav style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <h4 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>Company</h4>
-            <Link to="/about" style={{ color: 'var(--sub)' }}>About</Link>
-            <Link to="/contact" style={{ color: 'var(--sub)' }}>Contact</Link>
-            <Link to="/terms" style={{ color: 'var(--sub)' }}>Terms</Link>
+            <Link to="/about" style={{ color: "var(--sub)" }}>
+              About
+            </Link>
+            <Link to="/contact" style={{ color: "var(--sub)" }}>
+              Contact
+            </Link>
+            <Link to="/terms" style={{ color: "var(--sub)" }}>
+              Terms
+            </Link>
           </nav>
-          <nav style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <nav style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <h4 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>Account</h4>
-            <Link to="/auth" style={{ color: 'var(--sub)' }}>Log in</Link>
-            <Link to="/auth" style={{ color: 'var(--sub)' }}>Sign up</Link>
-            <Link to="/dashboard" style={{ color: 'var(--sub)' }}>Dashboard</Link>
+            <Link to="/auth" style={{ color: "var(--sub)" }}>
+              Log in
+            </Link>
+            <Link to="/auth" style={{ color: "var(--sub)" }}>
+              Sign up
+            </Link>
+            <Link to="/dashboard" style={{ color: "var(--sub)" }}>
+              Dashboard
+            </Link>
           </nav>
         </div>
       </footer>

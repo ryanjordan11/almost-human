@@ -14,7 +14,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-8 px-6">
-        <Link to="/"><Logo className="text-base" /></Link>
+        <Link to="/"><Logo size="md" /></Link>
         <nav className="flex items-center gap-6 text-sm">
           {links.map((l) => (
             <Link key={l.to} to={l.to} className="text-muted-foreground transition-colors hover:text-foreground" activeProps={{ className: "text-foreground" }}>

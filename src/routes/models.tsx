@@ -3,22 +3,60 @@ import { useMemo, useState } from "react";
 import { Check, Copy, MessageSquare, Search } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { SiteHeader } from "@/components/SiteHeader";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { AppTopBar } from "@/components/AppTopBar";
 import { isChatModel } from "@/lib/aihubmix-catalog";
 import { getCatalog, type CatalogModel } from "@/lib/catalog.functions";
 
-const MODALITIES = ["Text", "Image", "Speech", "Video", "Transcription", "Embeddings", "Rerank", "OCR", "Moderation"] as const;
-const MODALITY_TAG: Record<string, string> = { Image: "image-gen", Speech: "speech", Video: "video", Transcription: "transcription", Embeddings: "embeddings", Rerank: "rerank", OCR: "ocr", Moderation: "moderation" };
+const MODALITIES = [
+  "Text",
+  "Image",
+  "Speech",
+  "Video",
+  "Transcription",
+  "Embeddings",
+  "Rerank",
+  "OCR",
+  "Moderation",
+] as const;
+const MODALITY_TAG: Record<string, string> = {
+  Image: "image-gen",
+  Speech: "speech",
+  Video: "video",
+  Transcription: "transcription",
+  Embeddings: "embeddings",
+  Rerank: "rerank",
+  OCR: "ocr",
+  Moderation: "moderation",
+};
 const CATEGORIES = ["Featured", "Coding", "Free", "Discount"] as const;
-const SORTS = { newest: "Newest", price: "Lowest price", context: "Highest context", name: "Name" } as const;
+const SORTS = {
+  newest: "Newest",
+  price: "Lowest price",
+  context: "Highest context",
+  name: "Name",
+} as const;
 type Sort = keyof typeof SORTS;
 const PAGE = 24;
 
 const str = (v: unknown) => (typeof v === "string" && v ? v : undefined);
 
 export const Route = createFileRoute("/models")({
-  validateSearch: (s: Record<string, unknown>): { q?: string | undefined; modality?: string | undefined; category?: string | undefined; author?: string | undefined; sort?: Sort | undefined } => ({
+  validateSearch: (
+    s: Record<string, unknown>,
+  ): {
+    q?: string | undefined;
+    modality?: string | undefined;
+    category?: string | undefined;
+    author?: string | undefined;
+    sort?: Sort | undefined;
+  } => ({
     q: str(s["q"]),
     modality: str(s["modality"]),
     category: str(s["category"]),
@@ -29,9 +67,16 @@ export const Route = createFileRoute("/models")({
   head: () => ({
     meta: [
       { title: "Models — 000 Labs" },
-      { name: "description", content: "Browse every model on 000 Labs by modality, author and category, with context windows and prompt/completion pricing per million tokens." },
+      {
+        name: "description",
+        content:
+          "Browse every model on 000 Labs by modality, author and category, with context windows and prompt/completion pricing per million tokens.",
+      },
       { property: "og:title", content: "Models — 000 Labs" },
-      { property: "og:description", content: "Every model on 000 Labs with context windows and pricing per million tokens." },
+      {
+        property: "og:description",
+        content: "Every model on 000 Labs with context windows and pricing per million tokens.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -39,45 +84,77 @@ export const Route = createFileRoute("/models")({
   component: ModelsPage,
 });
 
-const fmtCtx = (n: number | null) => (n == null ? "—" : n >= 1_000_000 ? `${+(n / 1_000_000).toFixed(1)}M` : `${Math.round(n / 1000)}K`);
+const fmtCtx = (n: number | null) =>
+  n == null ? "—" : n >= 1_000_000 ? `${+(n / 1_000_000).toFixed(1)}M` : `${Math.round(n / 1000)}K`;
 const fmtPrice = (n: number) => (Number(n) === 0 ? "Free" : `$${+Number(n).toFixed(4)}`);
-const outputModality = (m: CatalogModel) => MODALITIES.find((x) => MODALITY_TAG[x] && m.tags.includes(MODALITY_TAG[x]!)) ?? "Text";
-const isFree = (m: CatalogModel) => Number(m.input_price_per_m) === 0 && Number(m.output_price_per_m) === 0;
+const outputModality = (m: CatalogModel) =>
+  MODALITIES.find((x) => MODALITY_TAG[x] && m.tags.includes(MODALITY_TAG[x]!)) ?? "Text";
+const isFree = (m: CatalogModel) =>
+  Number(m.input_price_per_m) === 0 && Number(m.output_price_per_m) === 0;
 const inCategory = (m: CatalogModel, c: string) =>
-  c === "Featured" ? m.is_featured : c === "Coding" ? m.tags.includes("coding") : c === "Free" ? isFree(m) : c === "Discount" ? Number(m.discount_pct) > 0 : true;
+  c === "Featured"
+    ? m.is_featured
+    : c === "Coding"
+      ? m.tags.includes("coding")
+      : c === "Free"
+        ? isFree(m)
+        : c === "Discount"
+          ? Number(m.discount_pct) > 0
+          : true;
 
 function ModelsPage() {
   const models = Route.useLoaderData();
   const { q = "", modality, category, author, sort = "newest" } = Route.useSearch();
   const navigate = useNavigate({ from: "/models" });
   const [shown, setShown] = useState(PAGE);
-  const set = (patch: Partial<{ q: string | undefined; modality: string | undefined; category: string | undefined; author: string | undefined; sort: Sort | undefined }>) => {
+  const set = (
+    patch: Partial<{
+      q: string | undefined;
+      modality: string | undefined;
+      category: string | undefined;
+      author: string | undefined;
+      sort: Sort | undefined;
+    }>,
+  ) => {
     setShown(PAGE);
     navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true });
   };
 
   const authors = useMemo(() => {
     const c: Record<string, number> = {};
-    models.forEach((m) => { const p = m.provider_label ?? "Other"; c[p] = (c[p] ?? 0) + 1; });
+    models.forEach((m) => {
+      const p = m.provider_label ?? "Other";
+      c[p] = (c[p] ?? 0) + 1;
+    });
     return Object.entries(c).sort((a, b) => b[1] - a[1]);
   }, [models]);
   const modalityCount = useMemo(() => {
     const c: Record<string, number> = {};
-    models.forEach((m) => { const k = outputModality(m); c[k] = (c[k] ?? 0) + 1; });
+    models.forEach((m) => {
+      const k = outputModality(m);
+      c[k] = (c[k] ?? 0) + 1;
+    });
     return c;
   }, [models]);
 
   const list = useMemo(() => {
     const needle = q.toLowerCase().trim();
-    const out = models.filter((m) =>
-      (!needle || `${m.display_name} ${m.id} ${m.provider_label ?? ""} ${m.description ?? ""}`.toLowerCase().includes(needle)) &&
-      (!modality || outputModality(m) === modality) &&
-      (!category || inCategory(m, category)) &&
-      (!author || (m.provider_label ?? "Other") === author),
+    const out = models.filter(
+      (m) =>
+        (!needle ||
+          `${m.display_name} ${m.id} ${m.provider_label ?? ""} ${m.description ?? ""}`
+            .toLowerCase()
+            .includes(needle)) &&
+        (!modality || outputModality(m) === modality) &&
+        (!category || inCategory(m, category)) &&
+        (!author || (m.provider_label ?? "Other") === author),
     );
     const by: Record<Sort, (a: CatalogModel, b: CatalogModel) => number> = {
       newest: (a, b) => String(b.released_at ?? "").localeCompare(String(a.released_at ?? "")),
-      price: (a, b) => Number(a.input_price_per_m) + Number(a.output_price_per_m) - (Number(b.input_price_per_m) + Number(b.output_price_per_m)),
+      price: (a, b) =>
+        Number(a.input_price_per_m) +
+        Number(a.output_price_per_m) -
+        (Number(b.input_price_per_m) + Number(b.output_price_per_m)),
       context: (a, b) => (b.context_window ?? 0) - (a.context_window ?? 0),
       name: (a, b) => a.display_name.localeCompare(b.display_name),
     };
@@ -85,63 +162,118 @@ function ModelsPage() {
   }, [models, q, modality, category, author, sort]);
 
   return (
-    <div className="min-h-screen">
-      <SiteHeader />
-      <main className="mx-auto max-w-7xl px-6 py-10">
+    <div className="min-h-screen" style={{ backgroundColor: "#02060f", color: "#ffffff" }}>
+      <AppTopBar />
+      <main
+        className="mx-auto max-w-7xl px-6"
+        style={{ paddingTop: "calc(var(--u) * 120)", paddingBottom: "2.5rem" }}
+      >
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Models</h1>
-            <p className="mt-1 text-sm text-muted-foreground">{models.length} models from {authors.length} providers through one API.</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {models.length} models from {authors.length} providers through one API.
+            </p>
           </div>
           <div className="relative w-full max-w-md">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input className="h-10 pl-9" placeholder={`Search ${models.length} models…`} defaultValue={q} onChange={(e) => set({ q: e.target.value || undefined })} />
+            <Input
+              className="h-10 pl-9"
+              placeholder={`Search ${models.length} models…`}
+              defaultValue={q}
+              onChange={(e) => set({ q: e.target.value || undefined })}
+            />
           </div>
         </div>
 
         <div className="mt-8 space-y-4 rounded-lg border bg-card p-4">
           <FilterRow label="Output">
-            <Pill active={!modality} onClick={() => set({ modality: undefined })}>All</Pill>
+            <Pill active={!modality} onClick={() => set({ modality: undefined })}>
+              All
+            </Pill>
             {MODALITIES.map((m) => {
               const n = modalityCount[m] ?? 0;
-              return <Pill key={m} active={modality === m} disabled={n === 0} onClick={() => set({ modality: m })}>{m}<span className="ml-1.5 text-muted-foreground">{n}</span></Pill>;
+              return (
+                <Pill
+                  key={m}
+                  active={modality === m}
+                  disabled={n === 0}
+                  onClick={() => set({ modality: m })}
+                >
+                  {m}
+                  <span className="ml-1.5 text-muted-foreground">{n}</span>
+                </Pill>
+              );
             })}
           </FilterRow>
           <FilterRow label="Category">
-            <Pill active={!category} onClick={() => set({ category: undefined })}>All</Pill>
+            <Pill active={!category} onClick={() => set({ category: undefined })}>
+              All
+            </Pill>
             {CATEGORIES.map((c) => {
               const n = models.filter((m) => inCategory(m, c)).length;
-              return <Pill key={c} active={category === c} disabled={n === 0} onClick={() => set({ category: c })}>{c}<span className="ml-1.5 text-muted-foreground">{n}</span></Pill>;
+              return (
+                <Pill
+                  key={c}
+                  active={category === c}
+                  disabled={n === 0}
+                  onClick={() => set({ category: c })}
+                >
+                  {c}
+                  <span className="ml-1.5 text-muted-foreground">{n}</span>
+                </Pill>
+              );
             })}
           </FilterRow>
           <FilterRow label="Authors">
-            <Pill active={!author} onClick={() => set({ author: undefined })}>All</Pill>
+            <Pill active={!author} onClick={() => set({ author: undefined })}>
+              All
+            </Pill>
             {authors.map(([a, n]) => (
               <Pill key={a} active={author === a} onClick={() => set({ author: a })}>
-                <ProviderLogo name={a} size="xs" /><span className="ml-1.5">{a}</span><span className="ml-1.5 text-muted-foreground">{n}</span>
+                <ProviderLogo name={a} size="xs" />
+                <span className="ml-1.5">{a}</span>
+                <span className="ml-1.5 text-muted-foreground">{n}</span>
               </Pill>
             ))}
           </FilterRow>
         </div>
 
         <div className="mb-4 mt-8 flex items-center justify-between">
-          <p className="text-sm text-muted-foreground">{list.length} result{list.length === 1 ? "" : "s"}</p>
+          <p className="text-sm text-muted-foreground">
+            {list.length} result{list.length === 1 ? "" : "s"}
+          </p>
           <Select value={sort} onValueChange={(v) => set({ sort: v as Sort })}>
-            <SelectTrigger className="h-9 w-44"><SelectValue /></SelectTrigger>
-            <SelectContent>{Object.entries(SORTS).map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}</SelectContent>
+            <SelectTrigger className="h-9 w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {Object.entries(SORTS).map(([k, l]) => (
+                <SelectItem key={k} value={k}>
+                  {l}
+                </SelectItem>
+              ))}
+            </SelectContent>
           </Select>
         </div>
 
         {list.length === 0 ? (
-          <div className="rounded-lg border border-dashed p-16 text-center text-sm text-muted-foreground">No models match these filters.</div>
+          <div className="rounded-lg border border-dashed p-16 text-center text-sm text-muted-foreground">
+            No models match these filters.
+          </div>
         ) : (
           <>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {list.slice(0, shown).map((m) => <ModelCard key={m.id} m={m} />)}
+              {list.slice(0, shown).map((m) => (
+                <ModelCard key={m.id} m={m} />
+              ))}
             </div>
             {shown < list.length && (
               <div className="mt-8 text-center">
-                <button onClick={() => setShown((s) => s + PAGE)} className="rounded-md border px-6 py-2 text-sm hover:bg-accent">
+                <button
+                  onClick={() => setShown((s) => s + PAGE)}
+                  className="rounded-md border px-6 py-2 text-sm hover:bg-accent"
+                >
                   Show more ({list.length - shown} left)
                 </button>
               </div>
@@ -156,25 +288,48 @@ function ModelsPage() {
 function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-2 md:flex-row md:items-start">
-      <p className="w-20 shrink-0 pt-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{label}</p>
+      <p className="w-20 shrink-0 pt-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+        {label}
+      </p>
       <div className="flex flex-wrap gap-1.5">{children}</div>
     </div>
   );
 }
 
-function Pill({ active, disabled, onClick, children }: { active: boolean; disabled?: boolean; onClick: () => void; children: React.ReactNode }) {
+function Pill({
+  active,
+  disabled,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
   return (
-    <button onClick={onClick} disabled={disabled}
-      className={`flex items-center rounded-full border px-3 py-1 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${active ? "border-foreground bg-foreground text-background [&_span]:text-background/70" : "hover:border-foreground/40"}`}>
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className={`flex items-center rounded-full border px-3 py-1 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${active ? "border-foreground bg-foreground text-background [&_span]:text-background/70" : "hover:border-foreground/40"}`}
+    >
       {children}
     </button>
   );
 }
 
 function ProviderLogo({ name, size = "md" }: { name: string; size?: "xs" | "md" }) {
-  const initials = name.replace(/[^A-Za-z0-9 ]/g, "").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  const initials = name
+    .replace(/[^A-Za-z0-9 ]/g, "")
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
   return (
-    <span className={`inline-flex shrink-0 items-center justify-center rounded-md border bg-accent font-mono font-bold text-foreground ${size === "xs" ? "h-4 w-4 text-[7px]" : "h-9 w-9 text-xs"}`}>
+    <span
+      className={`inline-flex shrink-0 items-center justify-center rounded-md border bg-accent font-mono font-bold text-foreground ${size === "xs" ? "h-4 w-4 text-[7px]" : "h-9 w-9 text-xs"}`}
+    >
       {initials}
     </span>
   );
@@ -196,15 +351,43 @@ function ModelCard({ m }: { m: CatalogModel }) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
             <h2 className="truncate font-semibold">{m.display_name}</h2>
-            {m.status_tag === "new" && <span className="rounded bg-success/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-success">New</span>}
-            {m.status_tag === "deprecated" && <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-muted-foreground">Deprecated</span>}
-            {m.status_tag === "beta" && <span className="rounded bg-brand/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-brand">Beta</span>}
-            {discount > 0 && <span className="rounded bg-destructive/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-destructive">-{discount}%</span>}
-            {isFree(m) && <span className="rounded bg-success/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-success">Free</span>}
+            {m.status_tag === "new" && (
+              <span className="rounded bg-success/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-success">
+                New
+              </span>
+            )}
+            {m.status_tag === "deprecated" && (
+              <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-muted-foreground">
+                Deprecated
+              </span>
+            )}
+            {m.status_tag === "beta" && (
+              <span className="rounded bg-brand/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-brand">
+                Beta
+              </span>
+            )}
+            {discount > 0 && (
+              <span className="rounded bg-destructive/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-destructive">
+                -{discount}%
+              </span>
+            )}
+            {isFree(m) && (
+              <span className="rounded bg-success/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-success">
+                Free
+              </span>
+            )}
           </div>
-          <button onClick={copy} className="group mt-0.5 flex max-w-full items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-foreground" aria-label={`Copy model ID ${m.id}`}>
+          <button
+            onClick={copy}
+            className="group mt-0.5 flex max-w-full items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-foreground"
+            aria-label={`Copy model ID ${m.id}`}
+          >
             <span className="truncate">{m.id}</span>
-            {copied ? <Check className="h-3 w-3 shrink-0 text-success" /> : <Copy className="h-3 w-3 shrink-0 opacity-60 group-hover:opacity-100" />}
+            {copied ? (
+              <Check className="h-3 w-3 shrink-0 text-success" />
+            ) : (
+              <Copy className="h-3 w-3 shrink-0 opacity-60 group-hover:opacity-100" />
+            )}
           </button>
         </div>
       </div>
@@ -216,11 +399,27 @@ function ModelCard({ m }: { m: CatalogModel }) {
       </div>
       <div className="mt-4 flex items-center justify-between">
         <div className="flex flex-wrap gap-1">
-          {m.tags.slice(0, 3).map((t) => <span key={t} className="rounded border px-1.5 py-0.5 font-mono text-[9px] uppercase text-muted-foreground">{t}</span>)}
+          {m.tags.slice(0, 3).map((t) => (
+            <span
+              key={t}
+              className="rounded border px-1.5 py-0.5 font-mono text-[9px] uppercase text-muted-foreground"
+            >
+              {t}
+            </span>
+          ))}
         </div>
-        {isChatModel(m.tags) ? <Link to="/playground" search={{ model: m.id }} className="flex shrink-0 items-center gap-1 text-xs text-brand hover:underline">
-          <MessageSquare className="h-3 w-3" />Playground
-        </Link> : <span className="shrink-0 text-xs text-muted-foreground">API only</span>}
+        {isChatModel(m.tags) ? (
+          <Link
+            to="/playground"
+            search={{ model: m.id }}
+            className="flex shrink-0 items-center gap-1 text-xs text-brand hover:underline"
+          >
+            <MessageSquare className="h-3 w-3" />
+            Playground
+          </Link>
+        ) : (
+          <span className="shrink-0 text-xs text-muted-foreground">API only</span>
+        )}
       </div>
     </div>
   );

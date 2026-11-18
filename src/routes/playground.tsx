@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { getCatalog, type CatalogModel } from "@/lib/catalog.functions";
 import { isChatModel } from "@/lib/aihubmix-catalog";
-import { SiteHeader } from "@/components/SiteHeader";
+import { AppTopBar } from "@/components/AppTopBar";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
@@ -233,7 +233,7 @@ function Playground() {
         .chat-toolbar-left, .chat-toolbar-right { display: flex; align-items: center; gap: 4px; }
         .chat-btn {
           width: 32px; height: 32px; border-radius: 999px; border: none; background: transparent;
-          color: rgba(255, 255, 255, 0.5); display: flex; align-items: center; justify-content: center;
+          color: rgba(255, 255, 255, 0.5); display: flex; align-items: center; justify_content: center;
           cursor: pointer; transition: all 0.15s;
         }
         .chat-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
@@ -264,8 +264,8 @@ function Playground() {
         }
         .send-btn:disabled { background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.3); cursor: not-allowed; }
       `}</style>
-      <div className="flex h-screen flex-col">
-        <SiteHeader />
+      <AppTopBar />
+      <div className="flex min-h-screen flex-col" style={{ paddingTop: "calc(var(--u) * 120)" }}>
         <div className="mx-auto grid w-full max-w-[1600px] flex-1 gap-6 overflow-hidden px-6 py-6 lg:grid-cols-[260px_1fr]">
           <aside className="space-y-5 overflow-y-auto">
             <div className="space-y-2">
