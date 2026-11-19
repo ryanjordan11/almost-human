@@ -145,7 +145,6 @@ function AuthorsPage() {
         .author-row .author-name { font-size: 15px; }
         @media (max-width: 1000px) { .authors-grid { grid-template-columns: repeat(2, 1fr); } }
         @media (max-width: 680px) { .authors-shell { width: min(100% - 32px, 560px); padding-top: 120px; } .authors-featured { grid-template-columns: 1fr; margin-bottom: 64px; } .authors-grid { grid-template-columns: 1fr; } .author-featured { min-height: 86px; } }
-        @media (prefers-color-scheme: light) { .authors-page { background: #fcfcfb; color: #101216; } .authors-kicker, .authors-header p:last-child, .author-count { color: #737982; } .author-featured, .author-row { border-color: rgba(16,18,22,.12); } .author-featured { background: #fff; } .author-featured:hover, .author-row:hover { border-color: rgba(16,18,22,.3); background: #f5f5f3; } .author-name { color: #101216; } .author-chevron { color: #a1a5aa; } }
       `}</style>
     </div>
   );
