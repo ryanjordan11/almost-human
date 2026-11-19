@@ -398,6 +398,109 @@ function Index() {
           justify-content: center;
           text-align: center;
         }
+
+        .hero-overlay {
+          position: absolute;
+          inset: 0;
+          z-index: 0;
+          pointer-events: none;
+          background:
+            radial-gradient(
+              ellipse 58% 42% at 50% 47%,
+              rgba(0, 0, 0, 0.7) 0%,
+              rgba(0, 0, 0, 0.5) 48%,
+              rgba(0, 0, 0, 0.24) 78%,
+              transparent 100%
+            ),
+            linear-gradient(
+              90deg,
+              rgba(0, 0, 0, 0.34),
+              rgba(0, 0, 0, 0.48) 50%,
+              rgba(0, 0, 0, 0.34)
+            );
+        }
+
+        .hero-overlay::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          opacity: 0.18;
+          background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.14), transparent 58%);
+          mask-image: linear-gradient(to bottom, transparent 2%, #000 18%, #000 84%, transparent 100%);
+          -webkit-mask-image: linear-gradient(to bottom, transparent 2%, #000 18%, #000 84%, transparent 100%);
+        }
+
+        .hero-particles {
+          position: absolute;
+          inset: 0;
+          z-index: 1;
+          overflow: hidden;
+          pointer-events: none;
+          mask-image: linear-gradient(to bottom, transparent 0%, #000 15%, #000 88%, transparent 100%);
+          -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 15%, #000 88%, transparent 100%);
+        }
+
+        .hero-particle {
+          position: absolute;
+          left: var(--left);
+          top: var(--top);
+          width: var(--size);
+          height: var(--size);
+          border-radius: 50%;
+          background: rgba(255, 255, 255, var(--opacity));
+          box-shadow: 0 0 var(--blur) rgba(255, 255, 255, var(--glow));
+          animation: particle-drift var(--duration) ease-in-out var(--delay) infinite alternate;
+          will-change: transform, opacity;
+        }
+
+        .hero-particle:nth-child(3n) {
+          background: rgba(255, 226, 178, var(--opacity));
+          box-shadow: 0 0 var(--blur) rgba(255, 226, 178, var(--glow));
+        }
+
+        .hero-particle:nth-child(5n) {
+          background: rgba(178, 215, 255, var(--opacity));
+          box-shadow: 0 0 var(--blur) rgba(178, 215, 255, var(--glow));
+        }
+
+        .hero-particle:nth-child(7n) {
+          width: calc(var(--size) * 1.8);
+          height: calc(var(--size) * 1.8);
+        }
+
+        .hero-particle:nth-child(11n) {
+          opacity: 0.9;
+          box-shadow: 0 0 18px rgba(255, 255, 255, 0.58);
+        }
+
+        .hero-particle:nth-child(13n) {
+          width: 5px;
+          height: 5px;
+          filter: blur(0.4px);
+        }
+
+        @keyframes particle-drift {
+          0% { transform: translate3d(-12px, 8px, 0) scale(0.86); opacity: 0.35; }
+          50% { opacity: 0.85; }
+          100% { transform: translate3d(16px, -18px, 0) scale(1.12); opacity: 0.58; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .hero-particle { animation: none; }
+        }
+
+        .hero > .title,
+        .hero > .sub,
+        .hero > .cta-row,
+        .hero > .logo-marquee {
+          z-index: 1;
+        }
+
+        .sub {
+          color: rgba(255, 255, 255, 0.88);
+          text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+        }
+
         .hero:before {
           content: '';
           position: absolute;
@@ -417,6 +520,11 @@ function Index() {
           letter-spacing: 0.01em;
           line-height: 1.07;
           color: #ffffff;
+        }
+
+        .title, .sub {
+          position: relative;
+          top: calc(var(--u) * -72);
         }
 
         .title span { display: block; color: #ffffff; }
@@ -1130,13 +1238,32 @@ function Index() {
 
       {/* Hero Section */}
       <main className="hero" id="home">
+        <div className="hero-overlay" aria-hidden="true" />
+        <div className="hero-particles" aria-hidden="true">
+          {Array.from({ length: 72 }, (_, index) => (
+            <span
+              className="hero-particle"
+              key={index}
+              style={{
+                "--left": `${(index * 37 + index * index * 3 + 7) % 100}%`,
+                "--top": `${(index * 61 + index * 7 + 11) % 92 + 4}%`,
+                "--size": `${1 + (index % 5)}px`,
+                "--opacity": `${0.22 + (index % 6) * 0.1}`,
+                "--blur": `${index % 4 === 0 ? 14 : 6}px`,
+                "--glow": `${index % 4 === 0 ? 0.52 : 0.26}`,
+                "--duration": `${16 + (index % 8) * 3}s`,
+                "--delay": `${-(index % 13) * 1.8}s`,
+              } as React.CSSProperties}
+            />
+          ))}
+        </div>
         <h1 className="title">
-          <span>One AI Gateway. 1,000+ AI Models.</span>
+          <span>One Key. Every Model.</span>
         </h1>
         <p className="sub">
           <span>
-            Buy Credits Once And Access Chat, Coding, Image, Video, Audio, And More Through One
-            Platform And One API.
+            Buy Credits Once And Access Chat, Coding, Image, Video, Audio,<br />
+            And More Through One Platform And One API.
           </span>
         </p>
         <div className="cta-row">

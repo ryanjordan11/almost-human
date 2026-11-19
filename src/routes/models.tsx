@@ -163,7 +163,7 @@ function ModelsPage() {
   }, [models, q, modality, category, author, sort]);
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: "#02060f", color: "#ffffff" }}>
+    <div className="min-h-screen bg-background" style={{ color: "#ffffff" }}>
       <AppTopBar />
       <main
         className="mx-auto max-w-7xl px-6"

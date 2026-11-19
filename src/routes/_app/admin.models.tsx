@@ -2,13 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { ArrowDown, ArrowUp, ArrowUpDown, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Pencil, Plus, Search, Trash2, SlidersHorizontal } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -45,6 +46,11 @@ function AdminModels() {
   });
   const [f, setF] = useState<Form | null>(null);
   const [search, setSearch] = useState("");
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkMode, setBulkMode] = useState<"set" | "adjust" | "reset-zero" | "reset-default">("set");
+  const [bulkValue, setBulkValue] = useState(10);
+  const [bulkSaving, setBulkSaving] = useState(false);
   type SortKey = "model" | "upstream" | "costIn" | "costOut" | "margin" | "priceIn" | "priceOut";
   const [sortKey, setSortKey] = useState<SortKey | null>(null);
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
@@ -98,6 +104,37 @@ function AdminModels() {
     return sorted;
   }, [data, providers, search, sortKey, sortDir]);
 
+  const selectedRows = data.filter((r) => selected.has(r.id));
+  const allVisibleSelected = rows.length > 0 && rows.every((r) => selected.has(r.id));
+
+  function toggleSelected(id: string, checked: boolean) {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (checked) next.add(id); else next.delete(id);
+      return next;
+    });
+  }
+
+  function previewMargin(margin: number) {
+    if (bulkMode === "set") return Math.max(0, bulkValue);
+    if (bulkMode === "adjust") return Math.max(0, Number(margin) + bulkValue);
+    if (bulkMode === "reset-zero") return 0;
+    return 30;
+  }
+
+  async function applyBulkPricing() {
+    if (!selectedRows.length) return;
+    setBulkSaving(true);
+    const results = await Promise.all(selectedRows.map((r) => supabase.from("model_routes").update({ margin_pct: previewMargin(Number(r.margin_pct)) }).eq("id", r.id)));
+    const error = results.find((result) => result.error)?.error;
+    setBulkSaving(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success(`Updated pricing for ${selectedRows.length} ${selectedRows.length === 1 ? "model" : "models"}`);
+    setSelected(new Set());
+    setBulkOpen(false);
+    refresh();
+  }
+
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (!f) return;
@@ -118,7 +155,7 @@ function AdminModels() {
   return (
     <div className="max-w-6xl">
       <PageHeader title="Models & pricing" description="Your public catalog. Customer price = upstream cost × (1 + margin)." action={<Button size="sm" onClick={() => setF({ ...blank })}><Plus className="mr-1 h-4 w-4" />Add model</Button>} />
-      <div className="mb-4 mt-6 flex items-center gap-2">
+      <div className="mb-4 mt-6 flex flex-wrap items-center gap-2">
         <div className="relative w-full max-w-sm">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
@@ -133,6 +170,9 @@ function AdminModels() {
             Clear
           </Button>
         )}
+        <Button variant="outline" size="sm" disabled={!selectedRows.length} onClick={() => setBulkOpen(true)}>
+          <SlidersHorizontal className="mr-1 h-4 w-4" />Bulk pricing{selectedRows.length ? ` (${selectedRows.length})` : ""}
+        </Button>
         <div className="ml-auto text-xs text-muted-foreground">
           {rows.length} {rows.length === 1 ? "model" : "models"}
         </div>
@@ -142,6 +182,15 @@ function AdminModels() {
           <table className="w-full text-sm">
             <thead className="bg-muted/50 text-left font-mono text-xs uppercase text-muted-foreground">
               <tr>
+                <th className="w-10 p-3">
+                  <Checkbox aria-label="Select visible models" checked={allVisibleSelected} onCheckedChange={(checked) => {
+                    setSelected((current) => {
+                      const next = new Set(current);
+                      rows.forEach((r) => checked === true ? next.add(r.id) : next.delete(r.id));
+                      return next;
+                    });
+                  }} />
+                </th>
                 <th
                   className="p-3 cursor-pointer select-none hover:text-foreground"
                   onClick={() => {
@@ -189,6 +238,7 @@ function AdminModels() {
             <tbody className="divide-y">
               {rows.map((r) => (
                 <tr key={r.id}>
+                  <td className="p-3"><Checkbox aria-label={`Select ${r.alias}`} checked={selected.has(r.id)} onCheckedChange={(checked) => toggleSelected(r.id, checked === true)} /></td>
                   <td className="p-3"><p className="font-medium">{r.display_name ?? r.alias}</p><p className="font-mono text-xs text-muted-foreground">{r.alias}</p></td>
                   <td className="p-3 font-mono text-xs text-muted-foreground">{r.upstream_model}<br />{providers.find((p) => p.id === r.provider_id)?.name ?? "default"}</td>
                   <td className="p-3 text-right font-mono text-xs">${Number(r.cost_input_per_m)}</td>
@@ -236,6 +286,46 @@ function AdminModels() {
               <div className="flex justify-end md:col-span-2"><Button>Save</Button></div>
             </form>
           )}
+        </DialogContent>
+      </Dialog>
+      <Dialog open={bulkOpen} onOpenChange={setBulkOpen}>
+        <DialogContent className="max-w-xl">
+          <DialogHeader>
+            <DialogTitle>Bulk pricing</DialogTitle>
+            <p className="text-sm text-muted-foreground">Preview and apply a margin change to {selectedRows.length} selected {selectedRows.length === 1 ? "model" : "models"}.</p>
+          </DialogHeader>
+          <div className="grid gap-4">
+            <Field label="Action">
+              <Select value={bulkMode} onValueChange={(value) => setBulkMode(value as typeof bulkMode)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="set">Set margin to</SelectItem>
+                  <SelectItem value="adjust">Increase / decrease margin by</SelectItem>
+                  <SelectItem value="reset-zero">Reset margin to zero</SelectItem>
+                  <SelectItem value="reset-default">Reset to platform default (30%)</SelectItem>
+                </SelectContent>
+              </Select>
+            </Field>
+            {(bulkMode === "set" || bulkMode === "adjust") && (
+              <Field label={bulkMode === "set" ? "Margin (%)" : "Change in percentage points (use a negative number to decrease)"}>
+                <Input type="number" step="any" value={bulkValue} onChange={(e) => setBulkValue(Number(e.target.value))} />
+              </Field>
+            )}
+            <div className="rounded-md border">
+              <div className="border-b bg-muted/50 px-3 py-2 text-xs font-medium uppercase text-muted-foreground">Preview</div>
+              <div className="max-h-56 divide-y overflow-y-auto">
+                {selectedRows.map((r) => <div key={r.id} className="flex items-center justify-between px-3 py-2 text-sm">
+                  <span className="min-w-0 truncate">{r.display_name ?? r.alias}</span>
+                  <span className="ml-4 whitespace-nowrap font-mono text-xs"><span className="text-muted-foreground">{Number(r.margin_pct)}%</span> → <span className="text-brand">{previewMargin(Number(r.margin_pct))}%</span></span>
+                </div>)}
+              </div>
+            </div>
+            <p className="text-xs text-muted-foreground">Margin is applied on top of upstream cost. Changes affect customer pricing immediately.</p>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setBulkOpen(false)}>Cancel</Button>
+              <Button disabled={bulkSaving || !selectedRows.length} onClick={applyBulkPricing}>{bulkSaving ? "Applying..." : "Apply pricing"}</Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
     </div>

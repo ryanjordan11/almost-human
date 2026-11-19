@@ -40,10 +40,6 @@ function Settings() {
   });
   const [s, setS] = useState<S>(DEFAULTS);
   const [pw, setPw] = useState("");
-  const [dark, setDark] = useState(true);
-  useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
-  }, []);
   useEffect(() => {
     if (data) setS({ display_name: data.display_name ?? "", company: data.company ?? "", default_model: data.default_model ?? "", low_balance_alert_usd: Number(data.low_balance_alert_usd), notify_low_balance: data.notify_low_balance, notify_weekly_report: data.notify_weekly_report, notify_product_updates: data.notify_product_updates });
   }, [data]);
@@ -69,12 +65,6 @@ function Settings() {
         <div className="space-y-2"><Label>Email</Label><Input value={user?.email ?? ""} disabled /></div>
         <div className="space-y-2"><Label>Display name</Label><Input value={s.display_name} onChange={(e) => setS({ ...s, display_name: e.target.value })} /></div>
         <div className="space-y-2"><Label>Company</Label><Input value={s.company} onChange={(e) => setS({ ...s, company: e.target.value })} /></div>
-      </Section>
-      <Section title="Appearance" desc="Choose light or dark mode.">
-        <label className="flex items-start justify-between gap-4 rounded-lg border p-4">
-          <span><span className="block text-sm font-medium">Dark mode</span><span className="block text-xs text-muted-foreground">Switch between light and dark theme.</span></span>
-          <Switch checked={dark} onCheckedChange={(v) => { setDark(v); document.documentElement.classList.toggle("dark", v); try { localStorage.setItem("theme", v ? "dark" : "light"); } catch {} }} />
-        </label>
       </Section>
       <Section title="Preferences" desc="Defaults for the Playground.">
         <div className="space-y-2">
