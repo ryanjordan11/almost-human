@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthorsRouteImport } from './routes/authors'
 import { Route as DocsRouteImport } from './routes/docs'
 import { Route as FreeModelsRouteImport } from './routes/free-models'
+import { Route as MockRouteImport } from './routes/mock'
 import { Route as ModelsRouteImport } from './routes/models'
 import { Route as PlaygroundRouteImport } from './routes/playground'
 import { Route as WhiteLabelRouteImport } from './routes/white-label'
@@ -69,6 +70,11 @@ const DocsRoute = DocsRouteImport.update({
 const FreeModelsRoute = FreeModelsRouteImport.update({
   id: '/free-models',
   path: '/free-models',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MockRoute = MockRouteImport.update({
+  id: '/mock',
+  path: '/mock',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ModelsRoute = ModelsRouteImport.update({
@@ -209,6 +215,7 @@ export interface FileRoutesByFullPath {
   '/authors': typeof AuthorsRoute
   '/docs': typeof DocsRouteWithChildren
   '/free-models': typeof FreeModelsRoute
+  '/mock': typeof MockRoute
   '/models': typeof ModelsRoute
   '/playground': typeof PlaygroundRoute
   '/white-label': typeof WhiteLabelRoute
@@ -241,6 +248,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/authors': typeof AuthorsRoute
   '/free-models': typeof FreeModelsRoute
+  '/mock': typeof MockRoute
   '/models': typeof ModelsRoute
   '/playground': typeof PlaygroundRoute
   '/white-label': typeof WhiteLabelRoute
@@ -275,6 +283,7 @@ export interface FileRoutesById {
   '/authors': typeof AuthorsRoute
   '/docs': typeof DocsRouteWithChildren
   '/free-models': typeof FreeModelsRoute
+  '/mock': typeof MockRoute
   '/models': typeof ModelsRoute
   '/playground': typeof PlaygroundRoute
   '/white-label': typeof WhiteLabelRoute
@@ -310,6 +319,7 @@ export interface FileRouteTypes {
     | '/authors'
     | '/docs'
     | '/free-models'
+    | '/mock'
     | '/models'
     | '/playground'
     | '/white-label'
@@ -342,6 +352,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/authors'
     | '/free-models'
+    | '/mock'
     | '/models'
     | '/playground'
     | '/white-label'
@@ -375,6 +386,7 @@ export interface FileRouteTypes {
     | '/authors'
     | '/docs'
     | '/free-models'
+    | '/mock'
     | '/models'
     | '/playground'
     | '/white-label'
@@ -410,6 +422,7 @@ export interface RootRouteChildren {
   AuthorsRoute: typeof AuthorsRoute
   DocsRoute: typeof DocsRouteWithChildren
   FreeModelsRoute: typeof FreeModelsRoute
+  MockRoute: typeof MockRoute
   ModelsRoute: typeof ModelsRoute
   PlaygroundRoute: typeof PlaygroundRoute
   WhiteLabelRoute: typeof WhiteLabelRoute
@@ -465,6 +478,13 @@ declare module '@tanstack/react-router' {
       path: '/free-models'
       fullPath: '/free-models'
       preLoaderRoute: typeof FreeModelsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mock': {
+      id: '/mock'
+      path: '/mock'
+      fullPath: '/mock'
+      preLoaderRoute: typeof MockRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/models': {
@@ -715,6 +735,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthorsRoute: AuthorsRoute,
   DocsRoute: DocsRouteWithChildren,
   FreeModelsRoute: FreeModelsRoute,
+  MockRoute: MockRoute,
   ModelsRoute: ModelsRoute,
   PlaygroundRoute: PlaygroundRoute,
   WhiteLabelRoute: WhiteLabelRoute,

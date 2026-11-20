@@ -189,7 +189,9 @@ function ProviderGroup({ hidden }: { hidden?: boolean }) {
     <div className="logo-group" aria-hidden={hidden || undefined}>
       {PROVIDERS.map((p) => (
         <span className="logo-item" key={p.name}>
-          {p.icon ? (
+          {p.name === "OpenAI" ? (
+            <img src="/provider-logos/logo_GPT.svg" alt="" aria-hidden="true" />
+          ) : p.icon ? (
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d={p.icon.path} />
             </svg>
@@ -632,10 +634,10 @@ function Index() {
         .switch-lane-icon { color: currentColor; font: 15px ui-monospace, SFMono-Regular, Menlo, monospace; }
         .switch-lane small { color: rgba(255,255,255,.45); font-size: 11px; }
         .switchboard-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 22px; min-height: 178px; }
-        .switch-pick { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 12px 14px; border: 1px solid rgba(255,255,255,.1); border-radius: 6px; background: rgba(255,255,255,.018); transition: transform .2s ease, border-color .2s ease, background .2s ease; }
-        .switch-pick:hover { transform: translateY(-2px); border-color: rgba(255,255,255,.28); background: rgba(255,255,255,.045); }
+        .switch-pick { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 12px 14px; border: 1px solid rgba(255,255,255,.1); border-radius: 6px; background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.01) 75%); transition: transform .2s ease, border-color .2s ease, background .2s ease; }
+        .switch-pick:hover { transform: translateY(-2px); border-color: rgba(255,255,255,.28); }
         .switch-pick-main { min-width: 0; flex: 1; }
-        .provider-mark { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,.12); border-radius: 5px; background: rgba(255,255,255,.035); }
+        .switch-pick .provider-logo { border: 0; background: transparent; }
         .provider-mark img { width: 20px; height: 20px; object-fit: contain; }
         .switch-pick strong { display: block; overflow: hidden; color: #fff; font-size: 13px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
         .switch-pick-id { display: block; min-height: 24px; margin-top: 8px; color: var(--sub); font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
@@ -1157,11 +1159,13 @@ function Index() {
           white-space: nowrap;
         }
 
-        .logo-item svg {
+        .logo-item svg,
+        .logo-item img {
           width: calc(var(--u) * 22);
           height: calc(var(--u) * 22);
           fill: #ffffff;
           flex-shrink: 0;
+          object-fit: contain;
         }
 
         .logo-mono {
@@ -1258,12 +1262,12 @@ function Index() {
           ))}
         </div>
         <h1 className="title">
-          <span>One Key. Every Model.</span>
+          <span>The Unified Gateway for AI Models</span>
         </h1>
         <p className="sub">
           <span>
-            Buy Credits Once And Access Chat, Coding, Image, Video, Audio,<br />
-            And More Through One Platform And One API.
+            Every model. One API. zero vendor lock-in.<br />
+            Access 1,000+ AI models through one unified gateway.
           </span>
         </p>
         <div className="cta-row">
