@@ -8,6 +8,7 @@ const PROVIDER_LOGOS: Record<string, string> = {
   deepseek: "/provider-logos/logo_deepseek.svg",
   zai: "/provider-logos/dev-z-ai-edbd8ffc.webp",
   "z.ai": "/provider-logos/dev-z-ai-edbd8ffc.webp",
+  "z ai": "/provider-logos/dev-z-ai-edbd8ffc.webp",
   bytedance: "/provider-logos/logo_doubao.svg",
   doubao: "/provider-logos/logo_doubao.svg",
   llama: "/provider-logos/dev-llama-f999eaa8.svg",
@@ -17,6 +18,7 @@ const PROVIDER_LOGOS: Record<string, string> = {
   mistral: "/provider-logos/logo_mistral2.svg",
   moonshot: "/provider-logos/logo_kimi.svg",
   "moonshot ai": "/provider-logos/logo_kimi.svg",
+  kimi: "/provider-logos/logo_kimi.svg",
   stepfun: "/provider-logos/dev-stepfun-ab0055c7.svg",
   nvidia: "/provider-logos/logo_nvidia.svg",
   minimax: "/provider-logos/logo_minimax.svg",
@@ -27,8 +29,10 @@ const PROVIDER_LOGOS: Record<string, string> = {
   stability: "/provider-logos/stability-color.svg",
   hunyuan: "/provider-logos/hunyuan-color.svg",
   baidu: "/provider-logos/logo_wenxin.svg",
+  wenxin: "/provider-logos/logo_wenxin.svg",
   flux: "/provider-logos/dev-flux-8ba0da55.svg",
   meituan: "/provider-logos/longcat.jpg",
+  longcat: "/provider-logos/longcat.jpg",
   inclusionai: "/provider-logos/original.png",
   baai: "/provider-logos/baai.png",
   xiaomi: "/provider-logos/xioami.jpg",
@@ -52,15 +56,48 @@ const PROVIDER_LOGOS: Record<string, string> = {
   elevenlabs: "/provider-logos/dev-elevenlabs-0ff6b146.svg",
 };
 
-const providerKey = (name: string) =>
+/** Black / dark marks that disappear on black UI — force white. */
+const INVERT_LOGOS = new Set([
+  "zai",
+  "z.ai",
+  "z ai",
+  "agnes",
+  "baidu",
+  "wenxin",
+  "jina",
+  "jina ai",
+  "xiaomi",
+  "baai",
+  "inception",
+  "kling",
+  "liquid",
+  "respan",
+  "meituan",
+  "longcat",
+  "particle",
+  "particle ai",
+]);
+
+export const providerKey = (name: string) =>
   name.trim().toLowerCase().replace(/[._-]+/g, " ").replace(/\s+/g, " ");
 
+export function needsLogoInvert(name: string) {
+  return INVERT_LOGOS.has(providerKey(name));
+}
+
 export function ProviderLogo({ name, size = "md" }: { name: string; size?: "xs" | "md" }) {
-  const src = PROVIDER_LOGOS[providerKey(name)];
+  const key = providerKey(name);
+  const src = PROVIDER_LOGOS[key];
   if (!src) return null;
 
+  const invert = INVERT_LOGOS.has(key) ? " provider-logo-invert" : "";
+
   return (
-    <span className={`provider-logo provider-logo-${size}`} title={name} aria-label={`${name} logo`}>
+    <span
+      className={`provider-logo provider-logo-${size}${invert}`}
+      title={name}
+      aria-label={`${name} logo`}
+    >
       <img src={src} alt={`${name} logo`} loading="lazy" />
     </span>
   );

@@ -214,6 +214,7 @@
   .provider-logo-md { width: 2.25rem; height: 2.25rem; }
   .provider-logo-xs { width: 1rem; height: 1rem; border-radius: 0.2rem; }
   .provider-logo img { width: 68%; height: 68%; object-fit: contain; }
+  .provider-logo-invert img { filter: brightness(0) invert(1); }
 
   /* Top Bar Styles - Global to prevent layout shift */
   @font-face {
