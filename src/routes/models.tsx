@@ -10,8 +10,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { AppTopBar } from "@/components/AppTopBar";
 import { ProviderLogo } from "@/components/ProviderLogo";
+import { SiteFooter } from "@/components/SiteFooter";
 import { isChatModel } from "@/lib/aihubmix-catalog";
 import { getCatalog, type CatalogModel } from "@/lib/catalog.functions";
 
@@ -163,7 +172,7 @@ function ModelsPage() {
   }, [models, q, modality, category, author, sort]);
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: "#02060f", color: "#ffffff" }}>
+    <div className="min-h-screen" style={{ backgroundColor: "#000000", color: "#ffffff" }}>
       <AppTopBar />
       <main
         className="mx-auto max-w-7xl px-6"
@@ -264,10 +273,25 @@ function ModelsPage() {
           </div>
         ) : (
           <>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {list.slice(0, shown).map((m) => (
-                <ModelCard key={m.id} m={m} />
-              ))}
+            <div className="rounded-lg border">
+              <Table>
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className="min-w-[220px]">Model</TableHead>
+                    <TableHead className="min-w-[180px]">ID</TableHead>
+                    <TableHead className="text-right">Input / M</TableHead>
+                    <TableHead className="text-right">Output / M</TableHead>
+                    <TableHead className="text-right">Context</TableHead>
+                    <TableHead>Tags</TableHead>
+                    <TableHead className="text-right"> </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {list.slice(0, shown).map((m) => (
+                    <ModelRow key={m.id} m={m} />
+                  ))}
+                </TableBody>
+              </Table>
             </div>
             {shown < list.length && (
               <div className="mt-8 text-center">
@@ -282,6 +306,7 @@ function ModelsPage() {
           </>
         )}
       </main>
+      <SiteFooter />
     </div>
   );
 }
@@ -319,7 +344,40 @@ function Pill({
   );
 }
 
-function ModelCard({ m }: { m: CatalogModel }) {
+function StatusBadges({ m }: { m: CatalogModel }) {
+  const discount = Number(m.discount_pct);
+  return (
+    <>
+      {m.status_tag === "new" && (
+        <span className="rounded bg-success/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-success">
+          New
+        </span>
+      )}
+      {m.status_tag === "deprecated" && (
+        <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-muted-foreground">
+          Deprecated
+        </span>
+      )}
+      {m.status_tag === "beta" && (
+        <span className="rounded bg-brand/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-brand">
+          Beta
+        </span>
+      )}
+      {discount > 0 && (
+        <span className="rounded bg-destructive/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-destructive">
+          -{discount}%
+        </span>
+      )}
+      {isFree(m) && (
+        <span className="rounded bg-success/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-success">
+          Free
+        </span>
+      )}
+    </>
+  );
+}
+
+function ModelRow({ m }: { m: CatalogModel }) {
   const [copied, setCopied] = useState(false);
   const copy = () => {
     navigator.clipboard.writeText(m.id);
@@ -327,61 +385,44 @@ function ModelCard({ m }: { m: CatalogModel }) {
     toast.success(`Copied ${m.id}`);
     setTimeout(() => setCopied(false), 1500);
   };
-  const discount = Number(m.discount_pct);
   return (
-    <div className="flex flex-col rounded-lg border bg-card p-5 transition-colors hover:border-foreground/30">
-      <div className="flex items-start gap-3">
-        <ProviderLogo name={m.provider_label ?? "Other"} />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <h2 className="truncate font-semibold">{m.display_name}</h2>
-            {m.status_tag === "new" && (
-              <span className="rounded bg-success/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-success">
-                New
-              </span>
-            )}
-            {m.status_tag === "deprecated" && (
-              <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-muted-foreground">
-                Deprecated
-              </span>
-            )}
-            {m.status_tag === "beta" && (
-              <span className="rounded bg-brand/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-brand">
-                Beta
-              </span>
-            )}
-            {discount > 0 && (
-              <span className="rounded bg-destructive/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-destructive">
-                -{discount}%
-              </span>
-            )}
-            {isFree(m) && (
-              <span className="rounded bg-success/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-success">
-                Free
-              </span>
-            )}
+    <TableRow>
+      <TableCell>
+        <div className="flex items-center gap-3">
+          <ProviderLogo name={m.provider_label ?? "Other"} />
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-medium">{m.display_name}</span>
+              <StatusBadges m={m} />
+            </div>
+            <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
+              {m.provider_label ?? "Other"}
+            </p>
           </div>
-          <button
-            onClick={copy}
-            className="group mt-0.5 flex max-w-full items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-foreground"
-            aria-label={`Copy model ID ${m.id}`}
-          >
-            <span className="truncate">{m.id}</span>
-            {copied ? (
-              <Check className="h-3 w-3 shrink-0 text-success" />
-            ) : (
-              <Copy className="h-3 w-3 shrink-0 opacity-60 group-hover:opacity-100" />
-            )}
-          </button>
         </div>
-      </div>
-      <p className="mt-3 line-clamp-2 min-h-10 text-sm text-muted-foreground">{m.description}</p>
-      <div className="mt-4 grid grid-cols-3 divide-x rounded-md border bg-background text-center">
-        <Stat label="Input / M" value={fmtPrice(m.input_price_per_m)} />
-        <Stat label="Output / M" value={fmtPrice(m.output_price_per_m)} />
-        <Stat label="Context" value={fmtCtx(m.context_window)} />
-      </div>
-      <div className="mt-4 flex items-center justify-between">
+      </TableCell>
+      <TableCell>
+        <button
+          onClick={copy}
+          className="group flex max-w-full items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-foreground"
+          aria-label={`Copy model ID ${m.id}`}
+        >
+          <span className="truncate">{m.id}</span>
+          {copied ? (
+            <Check className="h-3 w-3 shrink-0 text-success" />
+          ) : (
+            <Copy className="h-3 w-3 shrink-0 opacity-60 group-hover:opacity-100" />
+          )}
+        </button>
+      </TableCell>
+      <TableCell className="text-right font-mono text-sm">
+        {fmtPrice(m.input_price_per_m)}
+      </TableCell>
+      <TableCell className="text-right font-mono text-sm">
+        {fmtPrice(m.output_price_per_m)}
+      </TableCell>
+      <TableCell className="text-right font-mono text-sm">{fmtCtx(m.context_window)}</TableCell>
+      <TableCell>
         <div className="flex flex-wrap gap-1">
           {m.tags.slice(0, 3).map((t) => (
             <span
@@ -392,28 +433,21 @@ function ModelCard({ m }: { m: CatalogModel }) {
             </span>
           ))}
         </div>
+      </TableCell>
+      <TableCell className="text-right">
         {isChatModel(m.tags) ? (
           <Link
             to="/playground"
             search={{ model: m.id }}
-            className="flex shrink-0 items-center gap-1 text-xs text-brand hover:underline"
+            className="inline-flex items-center gap-1 text-xs text-brand hover:underline"
           >
             <MessageSquare className="h-3 w-3" />
             Playground
           </Link>
         ) : (
-          <span className="shrink-0 text-xs text-muted-foreground">API only</span>
+          <span className="text-xs text-muted-foreground">API only</span>
         )}
-      </div>
-    </div>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="px-2 py-2">
-      <p className="font-mono text-[9px] uppercase text-muted-foreground">{label}</p>
-      <p className="mt-0.5 font-mono text-sm">{value}</p>
-    </div>
+      </TableCell>
+    </TableRow>
   );
 }

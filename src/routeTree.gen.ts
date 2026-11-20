@@ -11,13 +11,19 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthorsRouteImport } from './routes/authors'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CookiePolicyRouteImport } from './routes/cookie-policy'
+import { Route as DataPolicyRouteImport } from './routes/data-policy'
 import { Route as DocsRouteImport } from './routes/docs'
 import { Route as FreeModelsRouteImport } from './routes/free-models'
 import { Route as MockRouteImport } from './routes/mock'
 import { Route as ModelsRouteImport } from './routes/models'
 import { Route as PlaygroundRouteImport } from './routes/playground'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WhiteLabelRouteImport } from './routes/white-label'
 import { Route as AppAdminRouteImport } from './routes/_app/admin'
 import { Route as AppCreditsRouteImport } from './routes/_app/credits'
@@ -52,6 +58,11 @@ const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -60,6 +71,21 @@ const AuthRoute = AuthRouteImport.update({
 const AuthorsRoute = AuthorsRouteImport.update({
   id: '/authors',
   path: '/authors',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CookiePolicyRoute = CookiePolicyRouteImport.update({
+  id: '/cookie-policy',
+  path: '/cookie-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DataPolicyRoute = DataPolicyRouteImport.update({
+  id: '/data-policy',
+  path: '/data-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DocsRoute = DocsRouteImport.update({
@@ -85,6 +111,16 @@ const ModelsRoute = ModelsRouteImport.update({
 const PlaygroundRoute = PlaygroundRouteImport.update({
   id: '/playground',
   path: '/playground',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WhiteLabelRoute = WhiteLabelRouteImport.update({
@@ -211,13 +247,19 @@ const ApiPublicV1ChatCompletionsRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/authors': typeof AuthorsRoute
+  '/contact': typeof ContactRoute
+  '/cookie-policy': typeof CookiePolicyRoute
+  '/data-policy': typeof DataPolicyRoute
   '/docs': typeof DocsRouteWithChildren
   '/free-models': typeof FreeModelsRoute
   '/mock': typeof MockRoute
   '/models': typeof ModelsRoute
   '/playground': typeof PlaygroundRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
   '/white-label': typeof WhiteLabelRoute
   '/admin': typeof AppAdminRouteWithChildren
   '/credits': typeof AppCreditsRoute
@@ -245,12 +287,18 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/authors': typeof AuthorsRoute
+  '/contact': typeof ContactRoute
+  '/cookie-policy': typeof CookiePolicyRoute
+  '/data-policy': typeof DataPolicyRoute
   '/free-models': typeof FreeModelsRoute
   '/mock': typeof MockRoute
   '/models': typeof ModelsRoute
   '/playground': typeof PlaygroundRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
   '/white-label': typeof WhiteLabelRoute
   '/credits': typeof AppCreditsRoute
   '/dashboard': typeof AppDashboardRoute
@@ -279,13 +327,19 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
+  '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/authors': typeof AuthorsRoute
+  '/contact': typeof ContactRoute
+  '/cookie-policy': typeof CookiePolicyRoute
+  '/data-policy': typeof DataPolicyRoute
   '/docs': typeof DocsRouteWithChildren
   '/free-models': typeof FreeModelsRoute
   '/mock': typeof MockRoute
   '/models': typeof ModelsRoute
   '/playground': typeof PlaygroundRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
   '/white-label': typeof WhiteLabelRoute
   '/_app/admin': typeof AppAdminRouteWithChildren
   '/_app/credits': typeof AppCreditsRoute
@@ -315,13 +369,19 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
     | '/auth'
     | '/authors'
+    | '/contact'
+    | '/cookie-policy'
+    | '/data-policy'
     | '/docs'
     | '/free-models'
     | '/mock'
     | '/models'
     | '/playground'
+    | '/privacy'
+    | '/terms'
     | '/white-label'
     | '/admin'
     | '/credits'
@@ -349,12 +409,18 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
     | '/auth'
     | '/authors'
+    | '/contact'
+    | '/cookie-policy'
+    | '/data-policy'
     | '/free-models'
     | '/mock'
     | '/models'
     | '/playground'
+    | '/privacy'
+    | '/terms'
     | '/white-label'
     | '/credits'
     | '/dashboard'
@@ -382,13 +448,19 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_app'
+    | '/about'
     | '/auth'
     | '/authors'
+    | '/contact'
+    | '/cookie-policy'
+    | '/data-policy'
     | '/docs'
     | '/free-models'
     | '/mock'
     | '/models'
     | '/playground'
+    | '/privacy'
+    | '/terms'
     | '/white-label'
     | '/_app/admin'
     | '/_app/credits'
@@ -418,13 +490,19 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
+  AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
   AuthorsRoute: typeof AuthorsRoute
+  ContactRoute: typeof ContactRoute
+  CookiePolicyRoute: typeof CookiePolicyRoute
+  DataPolicyRoute: typeof DataPolicyRoute
   DocsRoute: typeof DocsRouteWithChildren
   FreeModelsRoute: typeof FreeModelsRoute
   MockRoute: typeof MockRoute
   ModelsRoute: typeof ModelsRoute
   PlaygroundRoute: typeof PlaygroundRoute
+  PrivacyRoute: typeof PrivacyRoute
+  TermsRoute: typeof TermsRoute
   WhiteLabelRoute: typeof WhiteLabelRoute
   ApiPlaygroundRoute: typeof ApiPlaygroundRoute
   V1ModelsRoute: typeof V1ModelsRoute
@@ -452,6 +530,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -464,6 +549,27 @@ declare module '@tanstack/react-router' {
       path: '/authors'
       fullPath: '/authors'
       preLoaderRoute: typeof AuthorsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cookie-policy': {
+      id: '/cookie-policy'
+      path: '/cookie-policy'
+      fullPath: '/cookie-policy'
+      preLoaderRoute: typeof CookiePolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/data-policy': {
+      id: '/data-policy'
+      path: '/data-policy'
+      fullPath: '/data-policy'
+      preLoaderRoute: typeof DataPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/docs': {
@@ -499,6 +605,20 @@ declare module '@tanstack/react-router' {
       path: '/playground'
       fullPath: '/playground'
       preLoaderRoute: typeof PlaygroundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/white-label': {
@@ -731,13 +851,19 @@ const DocsRouteWithChildren = DocsRoute._addFileChildren(DocsRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
+  AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
   AuthorsRoute: AuthorsRoute,
+  ContactRoute: ContactRoute,
+  CookiePolicyRoute: CookiePolicyRoute,
+  DataPolicyRoute: DataPolicyRoute,
   DocsRoute: DocsRouteWithChildren,
   FreeModelsRoute: FreeModelsRoute,
   MockRoute: MockRoute,
   ModelsRoute: ModelsRoute,
   PlaygroundRoute: PlaygroundRoute,
+  PrivacyRoute: PrivacyRoute,
+  TermsRoute: TermsRoute,
   WhiteLabelRoute: WhiteLabelRoute,
   ApiPlaygroundRoute: ApiPlaygroundRoute,
   V1ModelsRoute: V1ModelsRoute,
