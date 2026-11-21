@@ -1,6 +1,7 @@
 import { AppTopBar } from "@/components/AppTopBar";
 import { ProviderLogo } from "@/components/ProviderLogo";
 import { SiteFooter } from "@/components/SiteFooter";
+import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import React, { useState, useEffect, useRef } from "react";
 import {
@@ -20,6 +21,39 @@ import { getCatalog, type CatalogModel } from "@/lib/catalog.functions";
 import { API_BASE_URL } from "@/lib/origin";
 
 const SAMPLE_MODEL = "openai/gpt-4o-mini";
+
+function RollWords({
+  text,
+  className,
+  delayMs = 0,
+  stepMs = 55,
+}: {
+  text: string;
+  className?: string;
+  delayMs?: number;
+  stepMs?: number;
+}) {
+  const words = text.split(/(\s+)/);
+  let wordIndex = 0;
+  return (
+    <span className={className}>
+      {words.map((token, i) => {
+        if (/^\s+$/.test(token)) {
+          return <span key={`s-${i}`}>{token}</span>;
+        }
+        const delay = delayMs + wordIndex * stepMs;
+        wordIndex += 1;
+        return (
+          <span key={`w-${i}`} className="roll-word">
+            <span className="roll-word-inner" style={{ animationDelay: `${delay}ms` }}>
+              {token}
+            </span>
+          </span>
+        );
+      })}
+    </span>
+  );
+}
 
 const SNIPPETS = [
   {
@@ -490,6 +524,11 @@ function Index() {
 
         @media (prefers-reduced-motion: reduce) {
           .hero-particle { animation: none; }
+          .roll-word-inner {
+            animation: none !important;
+            opacity: 1 !important;
+            transform: none !important;
+          }
         }
 
         .hero > .title,
@@ -530,7 +569,7 @@ function Index() {
           top: calc(var(--u) * -72);
         }
 
-        .title span { display: block; color: #ffffff; }
+        .title .roll-line { display: block; color: #ffffff; }
 
         .sub {
           margin: calc(var(--u) * 25) 0 0;
@@ -540,7 +579,35 @@ function Index() {
           line-height: 1.25;
         }
 
-        .sub span { display: block; }
+        .sub .roll-line { display: block; }
+
+        .roll-word {
+          display: inline-block;
+          overflow: hidden;
+          vertical-align: bottom;
+          padding-bottom: 0.08em;
+          margin-bottom: -0.08em;
+        }
+
+        .roll-word-inner {
+          display: inline-block;
+          opacity: 0;
+          transform: translate3d(0, 110%, 0) rotateX(70deg);
+          transform-origin: 50% 100%;
+          animation: word-roll-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+          will-change: transform, opacity;
+        }
+
+        @keyframes word-roll-up {
+          0% {
+            opacity: 0;
+            transform: translate3d(0, 110%, 0) rotateX(70deg);
+          }
+          100% {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) rotateX(0deg);
+          }
+        }
 
         .cta-row {
           margin-top: calc(var(--u) * 55);
@@ -1263,13 +1330,16 @@ function Index() {
           ))}
         </div>
         <h1 className="title">
-          <span>The Unified Gateway for AI Models</span>
+          <RollWords className="roll-line" text="The Unified Gateway for AI Models" delayMs={80} stepMs={70} />
         </h1>
         <p className="sub">
-          <span>
-            Every model. One API. zero vendor lock-in.<br />
-            Access 1,000+ AI models through one unified gateway.
-          </span>
+          <RollWords className="roll-line" text="Every model. One API. zero vendor lock-in." delayMs={520} stepMs={55} />
+          <RollWords
+            className="roll-line"
+            text="Access 1,000+ AI models through one unified gateway."
+            delayMs={980}
+            stepMs={50}
+          />
         </p>
         <div className="cta-row">
           <a className="cta" href="#pricing">
@@ -1617,6 +1687,8 @@ function Index() {
           </div>
         </div>
       </section>
+
+      <TestimonialsSection />
 
       <SiteFooter />
     </div>
