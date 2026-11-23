@@ -1391,6 +1391,8 @@ function Index() {
         </div>
       </section>
 
+      <TestimonialsSection />
+
       <section className="gate">
         <div className="gate-wrap">
           <p className="gate-kicker">API</p>
@@ -1687,8 +1689,6 @@ function Index() {
           </div>
         </div>
       </section>
-
-      <TestimonialsSection />
 
       <SiteFooter />
     </div>

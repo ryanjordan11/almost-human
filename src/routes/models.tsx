@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Check, Copy, MessageSquare, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Check, Copy, MessageSquare, Search } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import {
@@ -23,6 +23,7 @@ import { ProviderLogo } from "@/components/ProviderLogo";
 import { SiteFooter } from "@/components/SiteFooter";
 import { isChatModel } from "@/lib/aihubmix-catalog";
 import { getCatalog, type CatalogModel } from "@/lib/catalog.functions";
+import { cn } from "@/lib/utils";
 
 const MODALITIES = [
   "Text",
@@ -49,11 +50,24 @@ const CATEGORIES = ["Featured", "Coding", "Free", "Discount"] as const;
 const SORTS = {
   newest: "Newest",
   price: "Lowest price",
+  price_high: "Highest price",
+  input: "Lowest input",
+  input_high: "Highest input",
+  output: "Lowest output",
+  output_high: "Highest output",
   context: "Highest context",
+  context_low: "Lowest context",
   name: "Name",
 } as const;
 type Sort = keyof typeof SORTS;
 const PAGE = 24;
+
+type ColumnSort = "input" | "output" | "context";
+const COLUMN_SORTS: Record<ColumnSort, { asc: Sort; desc: Sort }> = {
+  input: { asc: "input", desc: "input_high" },
+  output: { asc: "output", desc: "output_high" },
+  context: { asc: "context_low", desc: "context" },
+};
 
 const str = (v: unknown) => (typeof v === "string" && v ? v : undefined);
 
@@ -159,17 +173,35 @@ function ModelsPage() {
         (!category || inCategory(m, category)) &&
         (!author || (m.provider_label ?? "Other") === author),
     );
+    const total = (m: CatalogModel) => Number(m.input_price_per_m) + Number(m.output_price_per_m);
     const by: Record<Sort, (a: CatalogModel, b: CatalogModel) => number> = {
       newest: (a, b) => String(b.released_at ?? "").localeCompare(String(a.released_at ?? "")),
-      price: (a, b) =>
-        Number(a.input_price_per_m) +
-        Number(a.output_price_per_m) -
-        (Number(b.input_price_per_m) + Number(b.output_price_per_m)),
+      price: (a, b) => total(a) - total(b),
+      price_high: (a, b) => total(b) - total(a),
+      input: (a, b) => Number(a.input_price_per_m) - Number(b.input_price_per_m),
+      input_high: (a, b) => Number(b.input_price_per_m) - Number(a.input_price_per_m),
+      output: (a, b) => Number(a.output_price_per_m) - Number(b.output_price_per_m),
+      output_high: (a, b) => Number(b.output_price_per_m) - Number(a.output_price_per_m),
       context: (a, b) => (b.context_window ?? 0) - (a.context_window ?? 0),
+      context_low: (a, b) => (a.context_window ?? 0) - (b.context_window ?? 0),
       name: (a, b) => a.display_name.localeCompare(b.display_name),
     };
     return out.sort(by[sort]);
   }, [models, q, modality, category, author, sort]);
+
+  const toggleColumnSort = (column: ColumnSort) => {
+    const { asc, desc } = COLUMN_SORTS[column];
+    if (sort === asc) set({ sort: desc });
+    else if (sort === desc) set({ sort: asc });
+    else set({ sort: asc });
+  };
+
+  const columnDir = (column: ColumnSort): "asc" | "desc" | null => {
+    const { asc, desc } = COLUMN_SORTS[column];
+    if (sort === asc) return "asc";
+    if (sort === desc) return "desc";
+    return null;
+  };
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: "#000000", color: "#ffffff" }}>
@@ -279,9 +311,21 @@ function ModelsPage() {
                   <TableRow className="hover:bg-transparent">
                     <TableHead className="min-w-[220px]">Model</TableHead>
                     <TableHead className="min-w-[180px]">ID</TableHead>
-                    <TableHead className="text-right">Input / M</TableHead>
-                    <TableHead className="text-right">Output / M</TableHead>
-                    <TableHead className="text-right">Context</TableHead>
+                    <SortableHead
+                      label="Input / M"
+                      dir={columnDir("input")}
+                      onClick={() => toggleColumnSort("input")}
+                    />
+                    <SortableHead
+                      label="Output / M"
+                      dir={columnDir("output")}
+                      onClick={() => toggleColumnSort("output")}
+                    />
+                    <SortableHead
+                      label="Context"
+                      dir={columnDir("context")}
+                      onClick={() => toggleColumnSort("context")}
+                    />
                     <TableHead>Tags</TableHead>
                     <TableHead className="text-right"> </TableHead>
                   </TableRow>
@@ -308,6 +352,35 @@ function ModelsPage() {
       </main>
       <SiteFooter />
     </div>
+  );
+}
+
+function SortableHead({
+  label,
+  dir,
+  onClick,
+}: {
+  label: string;
+  dir: "asc" | "desc" | null;
+  onClick: () => void;
+}) {
+  return (
+    <TableHead
+      className="cursor-pointer select-none text-right hover:text-foreground"
+      onClick={onClick}
+      aria-sort={dir === "asc" ? "ascending" : dir === "desc" ? "descending" : "none"}
+    >
+      <span className="inline-flex items-center justify-end gap-1">
+        {label}
+        {dir === "asc" ? (
+          <ArrowUp className="h-3 w-3" />
+        ) : dir === "desc" ? (
+          <ArrowDown className="h-3 w-3" />
+        ) : (
+          <ArrowUpDown className={cn("h-3 w-3 opacity-40")} />
+        )}
+      </span>
+    </TableHead>
   );
 }
 
