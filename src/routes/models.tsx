@@ -140,8 +140,18 @@ function ModelsPage() {
       sort: Sort | undefined;
     }>,
   ) => {
-    setShown(PAGE);
-    navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true });
+    // Keep scroll position on filter/sort updates; only reset pagination when the list membership changes.
+    const filtersChanged =
+      ("q" in patch && patch.q !== q) ||
+      ("modality" in patch && patch.modality !== modality) ||
+      ("category" in patch && patch.category !== category) ||
+      ("author" in patch && patch.author !== author);
+    if (filtersChanged) setShown(PAGE);
+    navigate({
+      search: (prev) => ({ ...prev, ...patch }),
+      replace: true,
+      resetScroll: false,
+    });
   };
 
   const authors = useMemo(() => {
