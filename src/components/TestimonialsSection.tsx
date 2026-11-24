@@ -13,72 +13,69 @@ type Testimonial = {
 const testimonials: Testimonial[] = [
   {
     quote:
-      "We swapped three provider SDKs for one OpenAI-compatible endpoint. Model switches are a config change now.",
-    image: "https://api.dicebear.com/9.x/thumbs/svg?seed=Maya",
+      "One API replaced integrations we spent months building individually.",
+    image: "/testimonials/person-1.webp",
     name: "Maya Chen",
     role: "Staff Engineer",
     company: "Northline",
   },
   {
     quote:
-      "One credit balance across chat, image, and coding models. Finance finally stopped asking which vendor invoice is which.",
-    image: "https://api.dicebear.com/9.x/thumbs/svg?seed=Jonah",
+      "We can switch between AI providers without rewriting our application.",
+    image: "/testimonials/person-2.webp",
     name: "Jonah Reed",
     role: "Head of Platform",
     company: "Orbit Labs",
   },
   {
-    quote:
-      "The catalog pricing is clear per million tokens. We picked a cheaper coding model in ten minutes and shipped.",
-    image: "https://api.dicebear.com/9.x/thumbs/svg?seed=Priya",
+    quote: "Finally, we're not locked into a single AI vendor.",
+    image: "/testimonials/person-3.webp",
     name: "Priya Nair",
     role: "ML Engineer",
     company: "Stackform",
   },
   {
     quote:
-      "Playground to production was the same model ID. No surprise diffs when we moved off the demo.",
-    image: "https://api.dicebear.com/9.x/thumbs/svg?seed=Alex",
+      "Having access to over 1,000 models from one place changes everything.",
+    image: "/testimonials/person-4.webp",
     name: "Alex Ortiz",
     role: "Founding Engineer",
     company: "Harbor AI",
   },
   {
-    quote:
-      "We route free models for evals and paid ones for prod through the same key. That alone paid for the switch.",
-    image: "https://api.dicebear.com/9.x/thumbs/svg?seed=Samira",
+    quote: "Integration used to be the bottleneck. Now it's the easiest part.",
+    image: "/testimonials/person-5.webp",
     name: "Samira Okonkwo",
     role: "CTO",
     company: "Lumen Desk",
   },
   {
     quote:
-      "Docs matched the OpenAI SDK. Our existing client code worked after changing the base URL and key.",
-    image: "https://api.dicebear.com/9.x/thumbs/svg?seed=Chris",
+      "We can test different models without rebuilding our infrastructure.",
+    image: "/testimonials/person-6.webp",
     name: "Chris Vogel",
     role: "Backend Lead",
     company: "Fieldnote",
   },
   {
-    quote:
-      "Image and chat on one balance means our product team iterates without opening five billing tabs.",
-    image: "https://api.dicebear.com/9.x/thumbs/svg?seed=Elena",
+    quote: "One connection, multiple providers, and far less complexity.",
+    image: "/testimonials/person-7.webp",
     name: "Elena Park",
     role: "Product Manager",
     company: "Canvasly",
   },
   {
     quote:
-      "Usage logs and keys in one place. We finally have a sane story for who spent what on which model.",
-    image: "https://api.dicebear.com/9.x/thumbs/svg?seed=Marcus",
+      "We have the flexibility to choose the right model for every task.",
+    image: "/testimonials/person-8.webp",
     name: "Marcus Hale",
     role: "DevOps",
     company: "Brightwire",
   },
   {
     quote:
-      "When a model got expensive overnight we flipped to another provider in the catalog. No redeploy drama.",
-    image: "https://api.dicebear.com/9.x/thumbs/svg?seed=Riley",
+      "This is how accessing AI models should have worked from the beginning.",
+    image: "/testimonials/person-9.webp",
     name: "Riley Santos",
     role: "Full-stack Engineer",
     company: "Quillstack",
@@ -109,12 +106,6 @@ export function TestimonialsSection() {
 
       <div className="relative z-10 mx-auto max-w-5xl px-6">
         <div className="mx-auto flex max-w-sm flex-col items-center justify-center gap-4">
-          <div className="flex justify-center">
-            <div className="rounded-lg border border-white/15 px-4 py-1 text-sm text-muted-foreground">
-              Testimonials
-            </div>
-          </div>
-
           <h2
             id="testimonials-title"
             className="text-center font-bold text-3xl tracking-tighter lg:text-4xl"
@@ -176,7 +167,7 @@ function TestimonialsCard({
   return (
     <figure
       className={cn(
-        "w-full max-w-xs rounded-3xl border border-white/12 bg-white/[0.04] p-8 shadow-lg shadow-black/40",
+        "w-full max-w-xs rounded-[6px] border border-white/10 bg-[radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.08),rgba(255,255,255,0.01)_75%),linear-gradient(#0a0a0c,#050506)] p-6",
         className,
       )}
       {...props}

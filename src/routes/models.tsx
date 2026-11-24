@@ -277,7 +277,7 @@ function ModelsPage() {
               );
             })}
           </FilterRow>
-          <FilterRow label="Authors">
+          <FilterRow label="Providers">
             <Pill active={!author} onClick={() => set({ author: undefined })}>
               All
             </Pill>

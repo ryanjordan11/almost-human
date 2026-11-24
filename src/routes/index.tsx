@@ -254,6 +254,7 @@ function ProviderMarquee() {
 }
 
 const SWITCHBOARD_LANES = [
+  { id: "featured", label: "Featured", icon: "★", description: "Hand-picked models to start with." },
   { id: "chat", label: "Text", icon: "T", description: "Text and chat models for everyday products." },
   { id: "image", label: "Image", icon: "▧", description: "Image generation models from one API." },
   { id: "video", label: "Video", icon: "▣", description: "Generate motion without changing providers." },
@@ -261,7 +262,10 @@ const SWITCHBOARD_LANES = [
   { id: "free", label: "Free", icon: "∞", description: "Explore capable models at zero cost." },
 ] as const;
 
+const FEATURED_LIMIT = 12;
+
 function laneModels(models: CatalogModel[], lane: (typeof SWITCHBOARD_LANES)[number]["id"]) {
+  if (lane === "featured") return models.filter((m) => m.is_featured).slice(0, FEATURED_LIMIT);
   if (lane === "chat") return models.filter((m) => isChatModel(m.tags));
   if (lane === "free") return models.filter((m) => Number(m.input_price_per_m) === 0 && Number(m.output_price_per_m) === 0);
   return models.filter((m) => m.tags.includes(lane === "image" ? "image-gen" : lane));
@@ -272,16 +276,15 @@ function availableCount(models: CatalogModel[], lane: (typeof SWITCHBOARD_LANES)
 }
 
 function ModelSwitchboard({ models }: { models: CatalogModel[] }) {
-  const [lane, setLane] = useState<(typeof SWITCHBOARD_LANES)[number]["id"]>("chat");
+  const [lane, setLane] = useState<(typeof SWITCHBOARD_LANES)[number]["id"]>("featured");
   const available = laneModels(models, lane);
-  const picks = available.slice(0, 9);
+  const picks = available.slice(0, 15);
   const money = (n: number) => (Number(n) === 0 ? "Free" : `$${Number(n).toFixed(4)}`);
 
   return (
-    <section className="switchboard" aria-labelledby="switchboard-title">
+    <section className="switchboard" aria-label="Browse models">
       <div className="switchboard-head">
         <div>
-          <h2 id="switchboard-title" className="gate-title">One API for every model</h2>
           <p className="gate-lead">{models.length}+ models for text, images, video, audio, and more from {new Set(models.map((m) => m.provider_label)).size}+ providers.</p>
         </div>
         <Link className="switchboard-discover" to="/models">Discover models <span>→</span></Link>
@@ -675,19 +678,13 @@ function Index() {
           width: 100%;
           max-width: none;
           margin: 0;
-          padding: 330px max(24px, calc((100vw - 1100px) / 2)) 120px;
+          padding: 200px max(24px, calc((100vw - 1100px) / 2)) 260px;
           color: #fff;
           background: #000;
         }
 
         .switchboard:before {
-          content: '';
-          position: absolute;
-          left: max(24px, calc((100vw - 1100px) / 2));
-          right: max(24px, calc((100vw - 1100px) / 2));
-          top: 0;
-          height: 1px;
-          background: linear-gradient(90deg, transparent, rgba(199,255,36,.55), transparent);
+          content: none;
         }
 
         .switchboard-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
@@ -697,7 +694,7 @@ function Index() {
         .switchboard-discover:hover { color: #fff; }
         .switchboard-discover span { margin-left: 8px; color: rgba(255,255,255,.7); }
         .switchboard-lanes { display: flex; align-items: stretch; gap: 0; margin-top: 26px; border-bottom: 1px solid rgba(255,255,255,.08); }
-        .switch-lane { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 0 18px; border: 0; background: transparent; color: #8c929b; cursor: pointer; transition: .2s ease; }
+        .switch-lane { flex: 1; display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 0 18px; border: 0; background: transparent; color: #8c929b; cursor: pointer; transition: .2s ease; }
         .switch-lane:hover, .switch-lane.active { border-bottom-color: #fff; color: #fff; background: rgba(255,255,255,.035); }
         .switch-lane-icon { color: currentColor; font: 15px ui-monospace, SFMono-Regular, Menlo, monospace; }
         .switch-lane small { color: rgba(255,255,255,.45); font-size: 11px; }
@@ -1220,31 +1217,31 @@ function Index() {
         .logo-item {
           display: inline-flex;
           align-items: center;
-          gap: calc(var(--u) * 10);
+          gap: calc(var(--u) * 14);
           color: #ffffff;
-          font-size: calc(var(--u) * 17);
+          font-size: calc(var(--u) * 24);
           font-weight: 500;
           white-space: nowrap;
         }
 
         .logo-item svg,
         .logo-item img {
-          width: calc(var(--u) * 22);
-          height: calc(var(--u) * 22);
+          width: calc(var(--u) * 32);
+          height: calc(var(--u) * 32);
           fill: #ffffff;
           flex-shrink: 0;
           object-fit: contain;
         }
 
         .logo-mono {
-          width: calc(var(--u) * 22);
-          height: calc(var(--u) * 22);
+          width: calc(var(--u) * 32);
+          height: calc(var(--u) * 32);
           border: 1px solid rgba(255, 255, 255, 0.7);
-          border-radius: 6px;
+          border-radius: 8px;
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          font-size: calc(var(--u) * 12);
+          font-size: calc(var(--u) * 17);
           font-weight: 700;
           flex-shrink: 0;
         }
@@ -1330,20 +1327,15 @@ function Index() {
           ))}
         </div>
         <h1 className="title">
-          <RollWords className="roll-line" text="The Unified Gateway for AI Models" delayMs={80} stepMs={70} />
+          <RollWords className="roll-line" text="Every Model. One API." delayMs={80} stepMs={70} />
         </h1>
         <p className="sub">
-          <RollWords className="roll-line" text="Every model. One API. zero vendor lock-in." delayMs={520} stepMs={55} />
-          <RollWords
-            className="roll-line"
-            text="Access 1,000+ AI models through one unified gateway."
-            delayMs={980}
-            stepMs={50}
-          />
+          <RollWords className="roll-line" text="Access 1,000+ AI models through one unified interface." delayMs={520} stepMs={55} />
+          <RollWords className="roll-line" text="No vendor lock-in. No fragmented integrations." delayMs={980} stepMs={50} />
         </p>
         <div className="cta-row">
           <a className="cta" href="#pricing">
-            Get Started
+            Get API key
             <svg className="arrow" viewBox="0 0 16 11">
               <path d="M0 5.5 H14.6 M10.3 1.2 L14.9 5.5 L10.3 9.8" />
             </svg>
@@ -1357,40 +1349,6 @@ function Index() {
 
       <ModelSwitchboard models={models} />
 
-      {/* Showcase / Tools Section */}
-      <section className="showcase">
-        <div className="tools-grid">
-          <div className="tool-card tool-card-plain">
-            <span className="tool-card-badge">API</span>
-            <h3 className="tool-card-title">One API</h3>
-            <p className="tool-card-desc">
-              OpenAI-compatible. Point an existing SDK at 000 Labs and keep the same code.
-            </p>
-          </div>
-          <div className="tool-card tool-card-plain">
-            <span className="tool-card-badge">Credits</span>
-            <h3 className="tool-card-title">One balance</h3>
-            <p className="tool-card-desc">
-              Buy credits once. Chat, coding, image, video, and audio all draw from that wallet.
-            </p>
-          </div>
-          <div className="tool-card tool-card-plain">
-            <span className="tool-card-badge">Pricing</span>
-            <h3 className="tool-card-title">Price on every model</h3>
-            <p className="tool-card-desc">
-              Prompt and completion price per million, plus the free models, before anyone calls.
-            </p>
-          </div>
-          <div className="tool-card tool-card-plain">
-            <span className="tool-card-badge">Console</span>
-            <h3 className="tool-card-title">Keys, limits, and logs</h3>
-            <p className="tool-card-desc">
-              Name a key, cap its spend, allow specific models, and see each request.
-            </p>
-          </div>
-        </div>
-      </section>
-
       <TestimonialsSection />
 
       <section className="gate">
@@ -1401,118 +1359,6 @@ function Index() {
             Change the base URL and the key. The rest of your app stays the same.
           </p>
           <Snippet />
-        </div>
-      </section>
-
-      <section className="gate">
-        <div className="gate-wrap">
-          <p className="gate-kicker">Models</p>
-          <h2 className="gate-title">Chat, code, image, video, and audio</h2>
-          <p className="gate-lead">
-            Every model lists its prompt price and completion price per million tokens.
-          </p>
-          <div className="cat-row">
-            {CATEGORIES.map((c) => (
-              <Link key={c.label} className="cat-link" to="/models" search={c.search}>
-                {c.label}
-              </Link>
-            ))}
-          </div>
-          {featured.length > 0 && (
-            <div className="spot-grid">
-              {featured.map((m) => (
-                <SpotCard key={m.id} model={m} />
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      <section className="gate">
-        <div className="gate-wrap">
-          <p className="gate-kicker">Start</p>
-          <h2 className="gate-title">Three steps</h2>
-          <div className="steps">
-            <div className="step">
-              <p className="step-num">01</p>
-              <h3>Create a key</h3>
-              <p>
-                <Link to="/auth">Sign up</Link> and name a key in the dashboard.
-              </p>
-            </div>
-            <div className="step">
-              <p className="step-num">02</p>
-              <h3>Add credits</h3>
-              <p>
-                <Link to="/credits">Buy credits once.</Link> Every model draws from that balance.
-              </p>
-            </div>
-            <div className="step">
-              <p className="step-num">03</p>
-              <h3>Point your app at the endpoint</h3>
-              <p>
-                Set the base URL to {API_BASE_URL}. The <Link to="/docs">docs</Link> have the SDK
-                snippets.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="gate">
-        <div className="gate-wrap">
-          <p className="gate-kicker">Console</p>
-          <h2 className="gate-title">Everything in one account</h2>
-          <div className="console-grid">
-            <Link className="console-card" to="/models">
-              <h3>Models</h3>
-              <p>Browse the catalog, copy an ID, and open a model in the playground.</p>
-            </Link>
-            <Link className="console-card" to="/playground">
-              <h3>Playground</h3>
-              <p>Chat with a model, or compare two side by side.</p>
-            </Link>
-            <Link className="console-card" to="/keys">
-              <h3>API keys</h3>
-              <p>Set a spend cap, an expiration, and which models a key can call.</p>
-            </Link>
-            <Link className="console-card" to="/usage">
-              <h3>Usage</h3>
-              <p>See requests, tokens, and spend for each key.</p>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="gate" id="pricing">
-        <div className="gate-wrap">
-          <p className="gate-kicker">Pricing</p>
-          <h2 className="gate-title">Pay for the tokens you use</h2>
-          <div className="price-grid">
-            <div className="price-card">
-              <h3>Pay as you go</h3>
-              <p>Credits, not a subscription. Buy any amount from $1.</p>
-            </div>
-            <div className="price-card">
-              <h3>One wallet</h3>
-              <p>Chat, coding, image, video, and audio share the same balance.</p>
-            </div>
-            <div className="price-card">
-              <h3>No seat fee</h3>
-              <p>The prompt and completion price on the model is what you pay.</p>
-            </div>
-          </div>
-          <div className="cta-row gate-cta">
-            <Link className="cta" to="/credits">
-              Add credits
-              <svg className="arrow" viewBox="0 0 16 11">
-                <path d="M0 5.5 H14.6 M10.3 1.2 L14.9 5.5 L10.3 9.8" />
-              </svg>
-            </Link>
-            <Link className="cta cta-ghost" to="/docs">
-              Read the docs
-            </Link>
-          </div>
         </div>
       </section>
 
