@@ -2,8 +2,9 @@ import { AppTopBar } from "@/components/AppTopBar";
 import { ProviderLogo } from "@/components/ProviderLogo";
 import { SiteFooter } from "@/components/SiteFooter";
 import { TestimonialsSection } from "@/components/TestimonialsSection";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import React, { useState, useEffect, useRef } from "react";
+import { useAuth } from "@/hooks/useAuth";
 import {
   siAnthropic,
   siGoogle,
@@ -331,6 +332,8 @@ function ModelSwitchboard({ models }: { models: CatalogModel[] }) {
 
 function Index() {
   const models = Route.useLoaderData();
+  const navigate = useNavigate();
+  const { session } = useAuth();
   const featured = spotlight(models);
   const [chatInput, setChatInput] = useState("");
   const [selectedFiles, setSelectedFiles] = useState([]);
@@ -1334,12 +1337,21 @@ function Index() {
           <RollWords className="roll-line" text="No vendor lock-in. No fragmented integrations." delayMs={980} stepMs={50} />
         </p>
         <div className="cta-row">
-          <a className="cta" href="#pricing">
+          <button
+            className="cta"
+            onClick={() => {
+              if (session) {
+                navigate({ to: "/keys" });
+              } else {
+                navigate({ to: "/auth" });
+              }
+            }}
+          >
             Get API key
             <svg className="arrow" viewBox="0 0 16 11">
               <path d="M0 5.5 H14.6 M10.3 1.2 L14.9 5.5 L10.3 9.8" />
             </svg>
-          </a>
+          </button>
           <a className="cta cta-ghost" href="/models">
             Explore Models
           </a>
