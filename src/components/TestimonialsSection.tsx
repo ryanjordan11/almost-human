@@ -92,7 +92,7 @@ const thirdColumn = testimonials.slice(6, 9);
 export function TestimonialsSection() {
   return (
     <section
-      className="relative overflow-hidden py-16 text-white"
+      className="relative overflow-hidden py-28 text-white"
       aria-labelledby="testimonials-title"
     >
       <video

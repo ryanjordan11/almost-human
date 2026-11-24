@@ -10,19 +10,46 @@ export function SiteFooter() {
           min-height: 100vh;
           background: #000;
           display: flex;
-          align-items: center;
-          justify-content: center;
+          flex-direction: column;
+          justify-content: space-between;
           color: #fff;
-          padding: 160px 24px 120px;
+          padding: 160px 24px 0;
+          overflow: hidden;
         }
 
         .site-footer .tools-grid {
           max-width: 1400px;
           margin: 0 auto;
+          padding-bottom: 80px;
           display: grid;
           grid-template-columns: repeat(4, 1fr);
           gap: 32px;
           width: 100%;
+        }
+
+        .site-footer .wordmark {
+          width: 100%;
+          text-align: center;
+          font-family: "JetBrains Mono", system-ui, -apple-system, sans-serif;
+          font-weight: 700;
+          font-size: 22vw;
+          line-height: 0.78;
+          letter-spacing: -0.04em;
+          user-select: none;
+          margin: 0;
+          padding: 0;
+          transform: translateY(0.12em);
+          background: linear-gradient(
+            to bottom,
+            #ffffff 0%,
+            rgba(255, 255, 255, 0.55) 45%,
+            rgba(255, 255, 255, 0.12) 80%,
+            transparent 100%
+          );
+          -webkit-background-clip: text;
+          background-clip: text;
+          -webkit-text-fill-color: transparent;
+          color: transparent;
         }
 
         .site-footer .brand {
@@ -68,7 +95,7 @@ export function SiteFooter() {
         className="site-footer black-section"
         style={{
           paddingTop: 120,
-          paddingBottom: 120,
+          paddingBottom: 0,
           borderTop: "1px solid rgba(255,255,255,0.1)",
         }}
       >
@@ -140,6 +167,9 @@ export function SiteFooter() {
               Dashboard
             </Link>
           </nav>
+        </div>
+        <div className="wordmark" aria-hidden="true">
+          000labs
         </div>
       </footer>
     </>

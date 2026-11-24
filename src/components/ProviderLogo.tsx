@@ -54,6 +54,8 @@ const PROVIDER_LOGOS: Record<string, string> = {
   baseten: "/provider-logos/dev-baseten-dd496f12.svg",
   respan: "/provider-logos/dev-respan-41842c6e.png",
   elevenlabs: "/provider-logos/dev-elevenlabs-0ff6b146.svg",
+  "000labs": "/000labs-logoi.png",
+  "000 labs": "/000labs-logoi.png",
 };
 
 /** Black / dark marks that disappear on black UI — force white. */

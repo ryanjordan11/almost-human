@@ -274,7 +274,7 @@ function availableCount(models: CatalogModel[], lane: (typeof SWITCHBOARD_LANES)
 function ModelSwitchboard({ models }: { models: CatalogModel[] }) {
   const [lane, setLane] = useState<(typeof SWITCHBOARD_LANES)[number]["id"]>("chat");
   const available = laneModels(models, lane);
-  const picks = available.slice(0, 6);
+  const picks = available.slice(0, 9);
   const money = (n: number) => (Number(n) === 0 ? "Free" : `$${Number(n).toFixed(4)}`);
 
   return (
@@ -707,7 +707,7 @@ function Index() {
         .switch-pick-main { min-width: 0; flex: 1; }
         .switch-pick .provider-logo { border: 0; background: transparent; }
         .provider-mark img { width: 20px; height: 20px; object-fit: contain; }
-        .switch-pick strong { display: block; overflow: hidden; color: #fff; font-size: 13px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+        .switch-pick strong { display: block; transform: translateY(4px); overflow: hidden; color: #fff; font-size: 13px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
         .switch-pick-id { display: block; min-height: 24px; margin-top: 8px; color: var(--sub); font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
         .switch-pick-metric { text-align: right; color: #d9dde2; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; }
         .switch-pick-metric small { display: block; margin-top: 3px; color: #777e88; font-size: 9px; }
@@ -806,7 +806,7 @@ function Index() {
           position: relative;
           z-index: 2;
           background: #000;
-          padding: 28px 24px 88px;
+          padding: 120px 24px 120px;
         }
 
         .gate-wrap {
@@ -1284,7 +1284,7 @@ function Index() {
           .switchboard-line { width: 100%; flex: none; }
           .tools-grid, .console-grid, .spot-grid, .steps, .price-grid { grid-template-columns: 1fr; }
           .offer { flex-direction: column; align-items: flex-start; padding: 22px; }
-          .gate { padding: 20px 20px 64px; }
+          .gate { padding: 80px 20px 80px; }
           .gate-title { font-size: 26px; }
           .hero { padding: 0 26px; padding-top: 18vh; }
           .title { font-size: calc(var(--u) * 32); margin-top: 0; }
