@@ -5,7 +5,6 @@ export type InfiniteSliderProps = {
   children: ReactNode;
   gap?: number;
   speed?: number;
-  speedOnHover?: number;
   direction?: "horizontal" | "vertical";
   reverse?: boolean;
   className?: string;
@@ -15,7 +14,6 @@ export function InfiniteSlider({
   children,
   gap = 16,
   speed = 40,
-  speedOnHover,
   direction = "horizontal",
   reverse = false,
   className,
@@ -36,8 +34,7 @@ export function InfiniteSlider({
     return () => ro.disconnect();
   }, [direction, children]);
 
-  const currentSpeed = hovering && speedOnHover ? speedOnHover : speed;
-  const duration = size > 0 ? size / Math.max(currentSpeed, 1) : 20;
+  const duration = size > 0 ? size / Math.max(speed, 1) : 20;
   const vertical = direction === "vertical";
 
   const style = {
@@ -50,6 +47,7 @@ export function InfiniteSlider({
     animationTimingFunction: "linear",
     animationIterationCount: "infinite",
     animationDirection: reverse ? "reverse" : "normal",
+    animationPlayState: hovering ? "paused" : "running",
   } as CSSProperties;
 
   return (

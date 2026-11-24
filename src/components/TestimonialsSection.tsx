@@ -123,7 +123,7 @@ export function TestimonialsSection() {
             "[mask-image:linear-gradient(to_bottom,transparent,black_25%,black_75%,transparent)]",
           )}
         >
-          <InfiniteSlider direction="vertical" gap={24} speed={30} speedOnHover={15}>
+          <InfiniteSlider direction="vertical" gap={24} speed={30}>
             {firstColumn.map((testimonial) => (
               <TestimonialsCard key={testimonial.name} testimonial={testimonial} />
             ))}
@@ -133,7 +133,6 @@ export function TestimonialsSection() {
             direction="vertical"
             gap={24}
             speed={50}
-            speedOnHover={25}
           >
             {secondColumn.map((testimonial) => (
               <TestimonialsCard key={testimonial.name} testimonial={testimonial} />
@@ -144,7 +143,6 @@ export function TestimonialsSection() {
             direction="vertical"
             gap={24}
             speed={35}
-            speedOnHover={17}
           >
             {thirdColumn.map((testimonial) => (
               <TestimonialsCard key={testimonial.name} testimonial={testimonial} />
