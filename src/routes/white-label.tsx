@@ -8,12 +8,12 @@ export const Route = createFileRoute("/white-label")({
       {
         name: "description",
         content:
-          "Launch your own branded AI platform. $59 setup, $9/month — your brand, your domain, your pricing, your margin.",
+          "Stop renting AI. Own the lab — we clone our white-label AI gateway, connect your Stripe, and hand you the keys for $59.",
       },
       { property: "og:title", content: "White Label AI Provider — 000 Labs" },
       {
         property: "og:description",
-        content: "Your own ChatGPT-like AI under your brand. $59 setup, $9/month.",
+        content: "Stop renting AI. Own the lab — we clone our white-label AI gateway, connect your Stripe, and hand you the keys for $59.",
       },
     ],
   }),
@@ -39,9 +39,10 @@ function WhiteLabelPage() {
           height: 100vh;
           display: flex;
           flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          text-align: center;
+          align-items: flex-start;
+          justify-content: flex-end;
+          text-align: left;
+          padding: 0 6vw 14vh;
         }
         .hero:before {
           content: '';
@@ -56,7 +57,7 @@ function WhiteLabelPage() {
         }
 
         .title {
-          margin: calc(var(--u) * -30) 0 0;
+          margin: 0;
           font-size: calc(var(--u) * 46.8);
           font-weight: 424;
           letter-spacing: 0.01em;
@@ -65,9 +66,11 @@ function WhiteLabelPage() {
         }
 
         .title span { display: block; color: #ffffff; }
+        .title span.dim { color: rgba(255, 255, 255, 0.5); }
 
         .sub {
           margin: calc(var(--u) * 25) 0 0;
+          max-width: 560px;
           color: var(--sub);
           font-size: calc(var(--u) * 24.6);
           font-weight: 446;
@@ -80,8 +83,8 @@ function WhiteLabelPage() {
           margin-top: calc(var(--u) * 55);
           display: flex;
           gap: calc(var(--u) * 16);
-          align-items: center;
-          justify-content: center;
+          align-items: flex-start;
+          justify-content: flex-start;
           flex-wrap: wrap;
         }
 
@@ -142,7 +145,7 @@ function WhiteLabelPage() {
         }
 
         @media (max-width: 1023px) {
-          .hero { padding: 0 22px; padding-top: 16vh; }
+          .hero { padding: 0 22px 12vh; }
           .title { font-size: calc(var(--u) * 33); line-height: 1.12; margin-top: 0; }
           .sub { font-size: calc(var(--u) * 17); margin-top: 20px; }
           .cta-row { margin-top: 30px; }
@@ -150,7 +153,7 @@ function WhiteLabelPage() {
         }
 
         @media (max-width: 599px) {
-          .hero { padding: 0 26px; padding-top: 18vh; }
+          .hero { padding: 0 26px 12vh; }
           .title { font-size: calc(var(--u) * 32); margin-top: 0; }
           .sub { font-size: calc(var(--u) * 16); }
           .cta-row { margin-top: 26px; }
@@ -160,16 +163,17 @@ function WhiteLabelPage() {
 
       <main className="hero" id="home">
         <h1 className="title">
-          <span>Your Own Branded AI Platform.</span>
+          <span className="dim">Stop Renting AI.</span>
+          <span>Own the Lab.</span>
         </h1>
         <p className="sub">
           <span>
-            White-labeled AI provider under your brand. Your domain, your interface, your pricing.
+            Why pay hundreds a month when you could be making money like the big AI providers, and running your own apps for pennies? We clone our white-label AI gateway, connect your Stripe, and hand you the keys for $59.
           </span>
         </p>
         <div className="cta-row">
           <a className="cta" href="#pricing">
-            Get Started
+            Get the keys
             <svg className="arrow" viewBox="0 0 16 11">
               <path d="M0 5.5 H14.6 M10.3 1.2 L14.9 5.5 L10.3 9.8" />
             </svg>
