@@ -19,7 +19,6 @@ import { Route as CookiePolicyRouteImport } from './routes/cookie-policy'
 import { Route as DataPolicyRouteImport } from './routes/data-policy'
 import { Route as DocsRouteImport } from './routes/docs'
 import { Route as FreeModelsRouteImport } from './routes/free-models'
-import { Route as MockRouteImport } from './routes/mock'
 import { Route as ModelsRouteImport } from './routes/models'
 import { Route as PlaygroundRouteImport } from './routes/playground'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -96,11 +95,6 @@ const DocsRoute = DocsRouteImport.update({
 const FreeModelsRoute = FreeModelsRouteImport.update({
   id: '/free-models',
   path: '/free-models',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MockRoute = MockRouteImport.update({
-  id: '/mock',
-  path: '/mock',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ModelsRoute = ModelsRouteImport.update({
@@ -255,7 +249,6 @@ export interface FileRoutesByFullPath {
   '/data-policy': typeof DataPolicyRoute
   '/docs': typeof DocsRouteWithChildren
   '/free-models': typeof FreeModelsRoute
-  '/mock': typeof MockRoute
   '/models': typeof ModelsRoute
   '/playground': typeof PlaygroundRoute
   '/privacy': typeof PrivacyRoute
@@ -294,7 +287,6 @@ export interface FileRoutesByTo {
   '/cookie-policy': typeof CookiePolicyRoute
   '/data-policy': typeof DataPolicyRoute
   '/free-models': typeof FreeModelsRoute
-  '/mock': typeof MockRoute
   '/models': typeof ModelsRoute
   '/playground': typeof PlaygroundRoute
   '/privacy': typeof PrivacyRoute
@@ -335,7 +327,6 @@ export interface FileRoutesById {
   '/data-policy': typeof DataPolicyRoute
   '/docs': typeof DocsRouteWithChildren
   '/free-models': typeof FreeModelsRoute
-  '/mock': typeof MockRoute
   '/models': typeof ModelsRoute
   '/playground': typeof PlaygroundRoute
   '/privacy': typeof PrivacyRoute
@@ -377,7 +368,6 @@ export interface FileRouteTypes {
     | '/data-policy'
     | '/docs'
     | '/free-models'
-    | '/mock'
     | '/models'
     | '/playground'
     | '/privacy'
@@ -416,7 +406,6 @@ export interface FileRouteTypes {
     | '/cookie-policy'
     | '/data-policy'
     | '/free-models'
-    | '/mock'
     | '/models'
     | '/playground'
     | '/privacy'
@@ -456,7 +445,6 @@ export interface FileRouteTypes {
     | '/data-policy'
     | '/docs'
     | '/free-models'
-    | '/mock'
     | '/models'
     | '/playground'
     | '/privacy'
@@ -498,7 +486,6 @@ export interface RootRouteChildren {
   DataPolicyRoute: typeof DataPolicyRoute
   DocsRoute: typeof DocsRouteWithChildren
   FreeModelsRoute: typeof FreeModelsRoute
-  MockRoute: typeof MockRoute
   ModelsRoute: typeof ModelsRoute
   PlaygroundRoute: typeof PlaygroundRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -584,13 +571,6 @@ declare module '@tanstack/react-router' {
       path: '/free-models'
       fullPath: '/free-models'
       preLoaderRoute: typeof FreeModelsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mock': {
-      id: '/mock'
-      path: '/mock'
-      fullPath: '/mock'
-      preLoaderRoute: typeof MockRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/models': {
@@ -859,7 +839,6 @@ const rootRouteChildren: RootRouteChildren = {
   DataPolicyRoute: DataPolicyRoute,
   DocsRoute: DocsRouteWithChildren,
   FreeModelsRoute: FreeModelsRoute,
-  MockRoute: MockRoute,
   ModelsRoute: ModelsRoute,
   PlaygroundRoute: PlaygroundRoute,
   PrivacyRoute: PrivacyRoute,

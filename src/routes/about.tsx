@@ -3,10 +3,7 @@ import { SimpleStaticPage } from "@/components/SimpleStaticPage";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
-    meta: [
-      { title: "About — 000 Labs" },
-      { name: "description", content: "About 000 Labs." },
-    ],
+    meta: [{ title: "About — 000 Labs" }, { name: "description", content: "About 000 Labs." }],
   }),
   component: AboutPage,
 });

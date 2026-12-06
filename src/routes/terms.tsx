@@ -4,10 +4,10 @@ import { SimpleStaticPage } from "@/components/SimpleStaticPage";
 export const Route = createFileRoute("/terms")({
   head: () => ({
     meta: [
-      { title: "Terms of Service — 000 Labs" },
+      { title: "Terms of Service — Almost Human" },
       {
         name: "description",
-        content: "Terms of Service for the 000 Labs API Gateway at 000labs.xyz.",
+        content: "Terms of Service for the Almost Human API Gateway at almosthuman.org.uk.",
       },
     ],
   }),
@@ -26,11 +26,11 @@ function TermsPage() {
     <SimpleStaticPage title="Terms of Service">
       <p style={p}>
         <strong style={{ color: "#fff" }}>Website:</strong>{" "}
-        <a href="https://000labs.xyz" style={{ color: "#fff" }}>
-          https://000labs.xyz
+        <a href="https://almosthuman.org.uk" style={{ color: "#fff" }}>
+          https://almosthuman.org.uk
         </a>
         <br />
-        <strong style={{ color: "#fff" }}>Service:</strong> 000 Labs API Gateway
+        <strong style={{ color: "#fff" }}>Service:</strong> Almost Human API Gateway
         <br />
         <strong style={{ color: "#fff" }}>Contact:</strong>{" "}
         <a href="mailto:admin@000labs.xyz" style={{ color: "#fff" }}>
@@ -43,17 +43,17 @@ function TermsPage() {
       <section style={section}>
         <h2 style={h2}>1. Introduction and Acceptance</h2>
         <p style={p}>
-          These Terms of Service (&quot;Terms&quot;) govern your access to and use of 000labs.xyz, its
-          API gateway, associated applications, tools, documentation and related services
-          (collectively, the &quot;Platform&quot;).
+          These Terms of Service (&quot;Terms&quot;) govern your access to and use of
+          almosthuman.org.uk, its API gateway, associated applications, tools, documentation and
+          related services (collectively, the &quot;Platform&quot;).
         </p>
         <p style={p}>
-          The Platform is operated by 000 Labs (&quot;we&quot;, &quot;us&quot; or &quot;our&quot;, also
-          referred to as the &quot;Provider&quot;).
+          The Platform is operated by Almost Human (&quot;we&quot;, &quot;us&quot; or
+          &quot;our&quot;, also referred to as the &quot;Provider&quot;).
         </p>
         <p style={p}>
-          By accessing or using the Platform, you agree to these Terms. If you do not agree, you must
-          discontinue use of the Platform.
+          By accessing or using the Platform, you agree to these Terms. If you do not agree, you
+          must discontinue use of the Platform.
         </p>
         <p style={p}>
           Additional terms may apply to specific features, subscriptions or services. Where
@@ -82,8 +82,8 @@ function TermsPage() {
           <li style={li}>Additional features made available through the Platform.</li>
         </ul>
         <p style={p}>
-          Available models, providers, features, pricing and technical configurations may change over
-          time.
+          Available models, providers, features, pricing and technical configurations may change
+          over time.
         </p>
         <h3 style={h3}>Third-Party Services</h3>
         <p style={p}>
@@ -163,8 +163,8 @@ function TermsPage() {
         <h2 style={h2}>6. Fees, Payments and Billing</h2>
         <p style={p}>Certain Platform services require payment.</p>
         <p style={p}>
-          Applicable fees, subscription prices, usage charges and billing cycles will be displayed at
-          the point of purchase or within the relevant billing interface.
+          Applicable fees, subscription prices, usage charges and billing cycles will be displayed
+          at the point of purchase or within the relevant billing interface.
         </p>
         <p style={p}>
           Payments are processed through supported payment service providers, including Stripe where
@@ -175,7 +175,8 @@ function TermsPage() {
           purchases and subscriptions.
         </p>
         <p style={p}>
-          You are responsible for applicable taxes, duties and other charges unless otherwise stated.
+          You are responsible for applicable taxes, duties and other charges unless otherwise
+          stated.
         </p>
         <p style={p}>
           Subscription renewals, usage-based charges, account balances and automatic payment
@@ -224,20 +225,20 @@ function TermsPage() {
       <section style={section}>
         <h2 style={h2}>8. User Content and AI-Generated Outputs</h2>
         <p style={p}>
-          You retain responsibility for the prompts, files, data and other content you submit through
-          the Platform (&quot;User Content&quot;).
+          You retain responsibility for the prompts, files, data and other content you submit
+          through the Platform (&quot;User Content&quot;).
         </p>
         <p style={p}>
-          You represent that you have the necessary rights and permissions to submit such content and
-          authorize its processing through the Platform and relevant third-party providers.
+          You represent that you have the necessary rights and permissions to submit such content
+          and authorize its processing through the Platform and relevant third-party providers.
         </p>
         <p style={p}>
-          AI-generated outputs may be inaccurate, incomplete, misleading or unsuitable for particular
-          purposes.
+          AI-generated outputs may be inaccurate, incomplete, misleading or unsuitable for
+          particular purposes.
         </p>
         <p style={p}>
-          You are responsible for reviewing and evaluating outputs before relying on them, publishing
-          them or using them in business-critical or consequential decisions.
+          You are responsible for reviewing and evaluating outputs before relying on them,
+          publishing them or using them in business-critical or consequential decisions.
         </p>
         <p style={p}>
           Ownership and permitted use of generated outputs may depend on the terms of the underlying
@@ -365,8 +366,8 @@ function TermsPage() {
         </p>
         <p style={p}>
           The Provider is not responsible for failures, interruptions or actions attributable to
-          independent third-party model providers or external services, except where liability cannot
-          lawfully be excluded.
+          independent third-party model providers or external services, except where liability
+          cannot lawfully be excluded.
         </p>
         <p style={p}>
           To the fullest extent permitted by applicable law, the Provider&apos;s aggregate liability
@@ -415,8 +416,8 @@ function TermsPage() {
       <section style={section}>
         <h2 style={h2}>18. General Provisions</h2>
         <p style={p}>
-          If any provision of these Terms is found invalid or unenforceable, the remaining provisions
-          will continue in effect.
+          If any provision of these Terms is found invalid or unenforceable, the remaining
+          provisions will continue in effect.
         </p>
         <p style={p}>
           Failure to enforce any provision does not constitute a waiver of the Provider&apos;s
@@ -430,15 +431,13 @@ function TermsPage() {
 
       <section style={section}>
         <h2 style={h2}>19. Contact</h2>
+        <p style={p}>For questions, legal notices or requests concerning these Terms, contact:</p>
         <p style={p}>
-          For questions, legal notices or requests concerning these Terms, contact:
-        </p>
-        <p style={p}>
-          <strong style={{ color: "#fff" }}>000 Labs</strong>
+          <strong style={{ color: "#fff" }}>Almost Human</strong>
           <br />
           Website:{" "}
-          <a href="https://000labs.xyz" style={{ color: "#fff" }}>
-            https://000labs.xyz
+          <a href="https://almosthuman.org.uk" style={{ color: "#fff" }}>
+            https://almosthuman.org.uk
           </a>
           <br />
           Email:{" "}

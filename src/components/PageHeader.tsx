@@ -1,6 +1,14 @@
 import type { ReactNode } from "react";
 
-export function PageHeader({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
+export function PageHeader({
+  title,
+  description,
+  action,
+}: {
+  title: string;
+  description?: string;
+  action?: ReactNode;
+}) {
   return (
     <div className="mb-8 flex items-start justify-between gap-4">
       <div>
@@ -26,5 +34,9 @@ export function meta(title: string, description: string) {
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <div className="rounded border border-dashed p-10 text-center text-sm text-muted-foreground">{children}</div>;
+  return (
+    <div className="rounded border border-dashed p-10 text-center text-sm text-muted-foreground">
+      {children}
+    </div>
+  );
 }

@@ -255,11 +255,31 @@ function ProviderMarquee() {
 }
 
 const SWITCHBOARD_LANES = [
-  { id: "featured", label: "Featured", icon: "★", description: "Hand-picked models to start with." },
-  { id: "chat", label: "Text", icon: "T", description: "Text and chat models for everyday products." },
+  {
+    id: "featured",
+    label: "Featured",
+    icon: "★",
+    description: "Hand-picked models to start with.",
+  },
+  {
+    id: "chat",
+    label: "Text",
+    icon: "T",
+    description: "Text and chat models for everyday products.",
+  },
   { id: "image", label: "Image", icon: "▧", description: "Image generation models from one API." },
-  { id: "video", label: "Video", icon: "▣", description: "Generate motion without changing providers." },
-  { id: "speech", label: "Speech", icon: "◖", description: "Voice and audio models for your products." },
+  {
+    id: "video",
+    label: "Video",
+    icon: "▣",
+    description: "Generate motion without changing providers.",
+  },
+  {
+    id: "speech",
+    label: "Speech",
+    icon: "◖",
+    description: "Voice and audio models for your products.",
+  },
   { id: "free", label: "Free", icon: "∞", description: "Explore capable models at zero cost." },
 ] as const;
 
@@ -268,7 +288,10 @@ const FEATURED_LIMIT = 12;
 function laneModels(models: CatalogModel[], lane: (typeof SWITCHBOARD_LANES)[number]["id"]) {
   if (lane === "featured") return models.filter((m) => m.is_featured).slice(0, FEATURED_LIMIT);
   if (lane === "chat") return models.filter((m) => isChatModel(m.tags));
-  if (lane === "free") return models.filter((m) => Number(m.input_price_per_m) === 0 && Number(m.output_price_per_m) === 0);
+  if (lane === "free")
+    return models.filter(
+      (m) => Number(m.input_price_per_m) === 0 && Number(m.output_price_per_m) === 0,
+    );
   return models.filter((m) => m.tags.includes(lane === "image" ? "image-gen" : lane));
 }
 
@@ -286,9 +309,14 @@ function ModelSwitchboard({ models }: { models: CatalogModel[] }) {
     <section className="switchboard" aria-label="Browse models">
       <div className="switchboard-head">
         <div>
-          <p className="gate-lead">{models.length}+ models for text, images, video, audio, and more from {new Set(models.map((m) => m.provider_label)).size}+ providers.</p>
+          <p className="gate-lead">
+            {models.length}+ models for text, images, video, audio, and more from{" "}
+            {new Set(models.map((m) => m.provider_label)).size}+ providers.
+          </p>
         </div>
-        <Link className="switchboard-discover" to="/models">Discover models <span>→</span></Link>
+        <Link className="switchboard-discover" to="/models">
+          Discover models <span>→</span>
+        </Link>
       </div>
       <div className="switchboard-lanes" role="tablist" aria-label="Model capabilities">
         {SWITCHBOARD_LANES.map((item) => (
@@ -301,31 +329,34 @@ function ModelSwitchboard({ models }: { models: CatalogModel[] }) {
             onClick={() => setLane(item.id)}
           >
             <span className="switch-lane-icon">{item.icon}</span>
-            <span>{item.label} <small>{availableCount(models, item.id)}</small></span>
+            <span>
+              {item.label} <small>{availableCount(models, item.id)}</small>
+            </span>
           </button>
         ))}
       </div>
       <div className="switchboard-picks">
-        {picks.length > 0 ? picks.map((model) => (
-          <Link
-            key={model.id}
-            className="switch-pick"
-            to="/models"
-            search={{ q: model.id }}
-          >
-            <ProviderLogo name={model.provider_label ?? "Other"} />
-            <div className="switch-pick-main">
-              <strong>{model.display_name}</strong>
-              <span className="switch-pick-id">{model.id}</span>
-            </div>
-            <div className="switch-pick-metric">
-              <span>{money(model.input_price_per_m)}</span>
-              <small>/ 1M</small>
-            </div>
-          </Link>
-        )) : <div className="switch-empty">No models in this lane yet. Browse the full catalog.</div>}
+        {picks.length > 0 ? (
+          picks.map((model) => (
+            <Link key={model.id} className="switch-pick" to="/models" search={{ q: model.id }}>
+              <ProviderLogo name={model.provider_label ?? "Other"} />
+              <div className="switch-pick-main">
+                <strong>{model.display_name}</strong>
+                <span className="switch-pick-id">{model.id}</span>
+              </div>
+              <div className="switch-pick-metric">
+                <span>{money(model.input_price_per_m)}</span>
+                <small>/ 1M</small>
+              </div>
+            </Link>
+          ))
+        ) : (
+          <div className="switch-empty">No models in this lane yet. Browse the full catalog.</div>
+        )}
       </div>
-      <Link className="switchboard-link" to="/models">View the full model catalog <span>→</span></Link>
+      <Link className="switchboard-link" to="/models">
+        View the full model catalog <span>→</span>
+      </Link>
     </section>
   );
 }
@@ -1316,16 +1347,18 @@ function Index() {
             <span
               className="hero-particle"
               key={index}
-              style={{
-                "--left": `${(index * 37 + index * index * 3 + 7) % 100}%`,
-                "--top": `${(index * 61 + index * 7 + 11) % 92 + 4}%`,
-                "--size": `${1 + (index % 5)}px`,
-                "--opacity": `${0.22 + (index % 6) * 0.1}`,
-                "--blur": `${index % 4 === 0 ? 14 : 6}px`,
-                "--glow": `${index % 4 === 0 ? 0.52 : 0.26}`,
-                "--duration": `${16 + (index % 8) * 3}s`,
-                "--delay": `${-(index % 13) * 1.8}s`,
-              } as React.CSSProperties}
+              style={
+                {
+                  "--left": `${(index * 37 + index * index * 3 + 7) % 100}%`,
+                  "--top": `${((index * 61 + index * 7 + 11) % 92) + 4}%`,
+                  "--size": `${1 + (index % 5)}px`,
+                  "--opacity": `${0.22 + (index % 6) * 0.1}`,
+                  "--blur": `${index % 4 === 0 ? 14 : 6}px`,
+                  "--glow": `${index % 4 === 0 ? 0.52 : 0.26}`,
+                  "--duration": `${16 + (index % 8) * 3}s`,
+                  "--delay": `${-(index % 13) * 1.8}s`,
+                } as React.CSSProperties
+              }
             />
           ))}
         </div>
@@ -1333,8 +1366,18 @@ function Index() {
           <RollWords className="roll-line" text="Every Model. One API." delayMs={80} stepMs={70} />
         </h1>
         <p className="sub">
-          <RollWords className="roll-line" text="Access 1,000+ AI models through one unified interface." delayMs={520} stepMs={55} />
-          <RollWords className="roll-line" text="No vendor lock-in. No fragmented integrations." delayMs={980} stepMs={50} />
+          <RollWords
+            className="roll-line"
+            text="Access 1,000+ AI models through one unified interface."
+            delayMs={520}
+            stepMs={55}
+          />
+          <RollWords
+            className="roll-line"
+            text="No vendor lock-in. No fragmented integrations."
+            delayMs={980}
+            stepMs={50}
+          />
         </p>
         <div className="cta-row">
           <button

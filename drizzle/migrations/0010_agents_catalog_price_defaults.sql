@@ -15,7 +15,7 @@ AS $function$
   ) s ON true
   WHERE m.is_active AND m.is_public
   UNION ALL
-  SELECT a.slug, a.slug, a.description, '000 Labs', r.context_window, r.max_output_tokens, COALESCE(r.modalities, 'text'), ARRAY['agent']::text[],
+  SELECT a.slug, a.slug, a.description, 'Almost Human', r.context_window, r.max_output_tokens, COALESCE(r.modalities, 'text'), ARRAY['agent']::text[],
     COALESCE(round(r.cost_input_per_m * (1 + r.margin_pct / 100) * (1 - r.discount_pct / 100), 4), 0),
     COALESCE(round(r.cost_output_per_m * (1 + r.margin_pct / 100) * (1 - r.discount_pct / 100), 4), 0),
     r.typical_tps, 0::bigint, false, NULL::text, 0::numeric, a.created_at::date

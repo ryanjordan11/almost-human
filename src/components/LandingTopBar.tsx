@@ -873,7 +873,7 @@ export function LandingTopBar() {
             <path d="M22.9 0 L19.3 0 L15.0 7.6 L18.6 7.6 Z" />
             <path d="M22.6 6.9 L19.0 6.9 L14.05 16.4 L17.65 16.4 Z" />
           </svg>
-          <span>000labs.XYZ</span>
+          <span>Almost Human</span>
         </Link>
 
         <nav className={`nav ${isNavOpen ? "open" : ""}`}>

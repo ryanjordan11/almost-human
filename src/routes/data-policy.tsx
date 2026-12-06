@@ -4,10 +4,10 @@ import { SimpleStaticPage } from "@/components/SimpleStaticPage";
 export const Route = createFileRoute("/data-policy")({
   head: () => ({
     meta: [
-      { title: "Data Policy — 000 Labs" },
+      { title: "Data Policy — Almost Human" },
       {
         name: "description",
-        content: "Data Policy for the 000 Labs API Gateway at 000labs.xyz.",
+        content: "Data Policy for the Almost Human API Gateway at almosthuman.org.uk.",
       },
     ],
   }),
@@ -25,11 +25,11 @@ function DataPolicyPage() {
     <SimpleStaticPage title="Data Policy">
       <p style={p}>
         <strong style={{ color: "#fff" }}>Website:</strong>{" "}
-        <a href="https://000labs.xyz" style={{ color: "#fff" }}>
-          https://000labs.xyz
+        <a href="https://almosthuman.org.uk" style={{ color: "#fff" }}>
+          https://almosthuman.org.uk
         </a>
         <br />
-        <strong style={{ color: "#fff" }}>Service:</strong> 000 Labs API Gateway
+        <strong style={{ color: "#fff" }}>Service:</strong> Almost Human API Gateway
         <br />
         <strong style={{ color: "#fff" }}>Contact:</strong>{" "}
         <a href="mailto:admin@000labs.xyz" style={{ color: "#fff" }}>
@@ -42,9 +42,9 @@ function DataPolicyPage() {
       <section style={section}>
         <h2 style={h2}>1. Introduction</h2>
         <p style={p}>
-          This Data Policy explains how 000 Labs (&quot;we&quot;, &quot;us&quot;, &quot;our&quot; or
-          the &quot;Provider&quot;) processes information submitted through the Platform and its API
-          gateway.
+          This Data Policy explains how Almost Human (&quot;we&quot;, &quot;us&quot;,
+          &quot;our&quot; or the &quot;Provider&quot;) processes information submitted through the
+          Platform and its API gateway.
         </p>
         <p style={p}>
           The Platform provides access to third-party artificial intelligence models and services
@@ -95,7 +95,8 @@ function DataPolicyPage() {
       <section style={section}>
         <h2 style={h2}>5. Data Storage and Retention</h2>
         <p style={p}>
-          The Platform may process and retain information necessary for service operation, including:
+          The Platform may process and retain information necessary for service operation,
+          including:
         </p>
         <ul style={ul}>
           <li style={li}>API request metadata.</li>
@@ -170,9 +171,7 @@ function DataPolicyPage() {
           <li style={li}>
             Ensuring you have the legal right to submit information through the Platform.
           </li>
-          <li style={li}>
-            Obtaining necessary permissions for personal or confidential data.
-          </li>
+          <li style={li}>Obtaining necessary permissions for personal or confidential data.</li>
           <li style={li}>Complying with applicable privacy and data protection laws.</li>
           <li style={li}>Reviewing third-party provider policies.</li>
           <li style={li}>
@@ -198,8 +197,8 @@ function DataPolicyPage() {
           retention requirements.
         </p>
         <p style={p}>
-          Information held independently by third-party model providers must be addressed under their
-          respective deletion procedures and policies.
+          Information held independently by third-party model providers must be addressed under
+          their respective deletion procedures and policies.
         </p>
       </section>
 
@@ -209,9 +208,7 @@ function DataPolicyPage() {
           Information may be processed in countries where the Provider, infrastructure providers or
           selected AI model providers operate.
         </p>
-        <p style={p}>
-          Different jurisdictions may have different data protection requirements.
-        </p>
+        <p style={p}>Different jurisdictions may have different data protection requirements.</p>
         <p style={p}>
           Where applicable, reasonable safeguards will be applied to international data transfers.
         </p>
@@ -230,11 +227,11 @@ function DataPolicyPage() {
         <h2 style={h2}>13. Contact</h2>
         <p style={p}>For questions or requests concerning this Data Policy:</p>
         <p style={p}>
-          <strong style={{ color: "#fff" }}>000 Labs</strong>
+          <strong style={{ color: "#fff" }}>Almost Human</strong>
           <br />
           Website:{" "}
-          <a href="https://000labs.xyz" style={{ color: "#fff" }}>
-            https://000labs.xyz
+          <a href="https://almosthuman.org.uk" style={{ color: "#fff" }}>
+            https://almosthuman.org.uk
           </a>
           <br />
           Email:{" "}

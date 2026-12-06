@@ -1,9 +1,11 @@
 # Stripe Checkout top-ups (customer `/credits`) — presets + custom ($1 min)
 
 ## Goal
+
 Enable signed-in customers to add USD credits from the dashboard via **hosted Stripe Checkout** (one-time payments), with credits granted **only after a verified Stripe webhook**. Keep existing quick-pick amounts `$10/$25/$50/$100` and add an **“Other amount”** field with a **$1.00 USD minimum**. Preserve the existing per-customer wallet model (`customer_accounts` / `account_transactions`, `charge_account`).
 
 ## Confirmed decisions
+
 - **Product surface**: customer `/credits` dashboard only (not admin). Aligns with `roadmap.md:14` (“credit purchases via checkout”).
 - **Checkout type**: Stripe **Checkout (hosted, one-time)**. No card data in-app; no Payment Element. (Recommended; lowest PCI/config surface.)
 - **Amounts**: presets `$10, $25, $50, $100` **plus** custom amount input, **minimum $1.00 USD**. Both use the same session-creation + webhook-credit flow.
@@ -12,6 +14,7 @@ Enable signed-in customers to add USD credits from the dashboard via **hosted St
 - **Idempotency**: required. Webhooks retry; a single payment must credit exactly once.
 
 ## Current codebase constraints (facts)
+
 - Stack: TanStack Start (React 19), Lovable/Nitro config (`vite.config.ts`), Supabase JS. **No `stripe` dep** (`package.json`).
 - Wallet: `customer_accounts.balance_usd`, `account_transactions(kind,amount_usd,balance_after,request_log_id,note,...)` (`drizzle/migrations/0002_roles_platform_catalog_accounts.sql`; `src/integrations/supabase/types.ts`).
 - Gateway deducts via service-role RPC `charge_account` (`src/lib/gateway.server.ts:223-225`); pricing in `src/lib/billing.ts`.
@@ -22,6 +25,7 @@ Enable signed-in customers to add USD credits from the dashboard via **hosted St
 - `.env` has Supabase/Lovable vars; **no `STRIPE_*`**. Roadmap `roadmap.md:14` open.
 
 ## Affected boundaries / files (implementation targets)
+
 - **Deps/env**: `package.json` (+ lockfile via package manager at implementation time) add `stripe`; `.env`/deployment secrets add `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PUBLISHABLE_KEY` only if ever needed (not for hosted Checkout) — treat as server secrets, never committed with real values; document required vars.
 - **DB migration (new, sequential after `0010_*`)**: e.g. `drizzle/migrations/0011_stripe_topups.sql` (+ meta/journal as the repo’s migration workflow requires).
   - Add an idempotency reference for wallet credits, **recommended**: `account_transactions.stripe_payment_ref text` (or `stripe_session_id`/`stripe_payment_intent`) nullable, with a **partial unique index** where not null (e.g. `UNIQUE (stripe_payment_ref) WHERE stripe_payment_ref IS NOT NULL`) so retries of the same payment cannot double-credit. (Alternative: dedicated `stripe_processed_events` table keyed by `event.id`; acceptable but more surface — pick one and be consistent.)
@@ -49,6 +53,7 @@ Enable signed-in customers to add USD credits from the dashboard via **hosted St
 - **Docs/roadmap**: update `roadmap.md:14` to done when implemented; if displayed docs mention top-ups/credits, keep them consistent (`src/components/docs/*` as applicable).
 
 ## Data & control flow
+
 1. User (signed-in) on `/credits` selects $10/$25/$50/$100 or enters custom (>= $1) → client calls `POST /api/billing/checkout` with bearer session token + amount.
 2. Checkout route verifies session (`supabaseAdmin.auth.getUser`), validates amount, creates Stripe Checkout Session with `user_id`/ref metadata, returns hosted `url` → browser redirects to Stripe.
 3. User pays → Stripe sends webhook to `/api/billing/webhook`.
@@ -56,6 +61,7 @@ Enable signed-in customers to add USD credits from the dashboard via **hosted St
 5. Stripe redirects user to `/credits?checkout=success&session_id=...`; UI refetches balance/transactions (webhook eventual consistency).
 
 ## Failure modes, edge cases, security
+
 - **Raw-body/signature**: wrong body parsing = signature failure. Treat as a hard requirement; confirm runtime behavior.
 - **Idempotency**: retries/duplicate events must not double-credit (unique ref + idempotent RPC/insert). Handle “already credited” as 200.
 - **Metadata trust**: only trust `user_id`/amount from verified Stripe event/session objects (and cross-check currency USD, `payment_status`/amount > 0). Never credit from unverified payloads.
@@ -66,17 +72,20 @@ Enable signed-in customers to add USD credits from the dashboard via **hosted St
 - **Deprecated tables**: do not write to `credit_transactions` (per-key, deprecated) for these top-ups.
 
 ## Rollout / migration
+
 - Deploy DB migration adding ref column/index + `credit_account_topup` RPC; regenerate Supabase types.
 - Configure Stripe secrets in the deployment environment (and local dev `.env` without committing real keys). Create webhook endpoint in Stripe pointing to the deployed `/api/billing/webhook` with the matching signing secret; select `checkout.session.completed` (and confirm event set for chosen flow).
 - Verify in Stripe **test mode** end-to-end before live. No data backfill required.
 
 ## Validation plan
+
 - Unit tests: amount parsing/rounding, rejects < $1 / non-finite / > max, converts dollars↔cents correctly (pure functions).
 - Manual (test mode): sign in → `/credits` preset $10 and custom $1/$1.23 → redirects to Checkout → pay test card → webhook received (200) → `customer_accounts.balance_usd` increases once; `account_transactions` has a `credit`/topup row with stripe ref; replay same webhook/event does **not** double-credit; refresh `/credits` shows updated balance/history; cancel path returns to credits with no credit.
 - Negative: unauthenticated checkout create → 401; amount 0.50 → 400; bad webhook signature → 400.
 - Regression: gateway `charge_account`/usage billing unaffected; `npm run test` and `npm run lint`/typecheck per project scripts (run at implementation time per AGENTS).
 
 ## Resolved defaults (recommended; adjust only if product requires)
+
 - Presets kept + custom “Other amount”, min **$1.00** (confirmed).
 - Hosted Checkout, one-time, USD, amount validated/capped server-side.
 - Idempotency via a **unique stripe payment ref on `account_transactions`** + **service-role `credit_account_topup`** RPC (no admin-gated RPC, no deprecated per-key tables).

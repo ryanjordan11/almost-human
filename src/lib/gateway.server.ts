@@ -29,21 +29,51 @@ async function getAdmin() {
 }
 type Admin = Awaited<ReturnType<typeof getAdmin>>;
 
-export type Caller = { userId: string; keyId: string | null; rpm: number | null; limitUsd?: number | null; allowedModels?: string[] | null };
+export type Caller = {
+  userId: string;
+  keyId: string | null;
+  rpm: number | null;
+  limitUsd?: number | null;
+  allowedModels?: string[] | null;
+};
 
-async function authenticate(request: Request, db: Admin): Promise<{ caller: Caller } | { error: Response }> {
+async function authenticate(
+  request: Request,
+  db: Admin,
+): Promise<{ caller: Caller } | { error: Response }> {
   const token = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
   if (!token) return { error: err(401, "Missing API key", "authentication_error") };
   const { data: key } = await db
     .from("client_keys")
-    .select("id,user_id,rate_limit_rpm,is_active,credit_limit_usd,expires_at,allowed_models,allowed_ips")
+    .select(
+      "id,user_id,rate_limit_rpm,is_active,credit_limit_usd,expires_at,allowed_models,allowed_ips",
+    )
     .eq("key_hash", await sha256Hex(token))
     .maybeSingle();
   if (!key || !key.is_active) return { error: err(401, "Invalid API key", "authentication_error") };
-  if (isExpired(key.expires_at)) return { error: err(401, "This API key has expired", "authentication_error") };
-  const ip = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
-  if (!ipAllowed(ip, key.allowed_ips)) return { error: err(403, "Requests from this IP address are not allowed for this key", "permission_error") };
-  return { caller: { userId: key.user_id, keyId: key.id, rpm: key.rate_limit_rpm, limitUsd: key.credit_limit_usd, allowedModels: key.allowed_models } };
+  if (isExpired(key.expires_at))
+    return { error: err(401, "This API key has expired", "authentication_error") };
+  const ip =
+    request.headers.get("cf-connecting-ip") ??
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    null;
+  if (!ipAllowed(ip, key.allowed_ips))
+    return {
+      error: err(
+        403,
+        "Requests from this IP address are not allowed for this key",
+        "permission_error",
+      ),
+    };
+  return {
+    caller: {
+      userId: key.user_id,
+      keyId: key.id,
+      rpm: key.rate_limit_rpm,
+      limitUsd: key.credit_limit_usd,
+      allowedModels: key.allowed_models,
+    },
+  };
 }
 
 export async function handleModels(request: Request) {
@@ -63,15 +93,15 @@ export async function handleModels(request: Request) {
           id: m.id,
           object: "model",
           created: now,
-          owned_by: m.provider_label ?? "000labs",
+          owned_by: m.provider_label ?? "almost-human",
           context_length: m.context_window,
           pricing: { prompt_per_m: m.input_price_per_m, completion_per_m: m.output_price_per_m },
         })),
         ...(agents ?? []).flatMap((g) => {
           const created = Math.floor(new Date(g.created_at).getTime() / 1000);
           return [
-            { id: g.slug, object: "model", created, owned_by: "000labs-agent" },
-            { id: `agent:${g.slug}`, object: "model", created, owned_by: "000labs-agent" },
+            { id: g.slug, object: "model", created, owned_by: "almost-human-agent" },
+            { id: `agent:${g.slug}`, object: "model", created, owned_by: "almost-human-agent" },
           ];
         }),
       ],
@@ -110,20 +140,38 @@ export async function runChat(caller: Caller, body: Record<string, unknown>): Pr
   }
 
   if (caller.keyId && caller.limitUsd != null) {
-    const { data: spentRows } = await db.from("request_logs").select("cost_usd").eq("client_key_id", caller.keyId).gt("cost_usd", 0).limit(100000);
+    const { data: spentRows } = await db
+      .from("request_logs")
+      .select("cost_usd")
+      .eq("client_key_id", caller.keyId)
+      .gt("cost_usd", 0)
+      .limit(100000);
     const spent = (spentRows ?? []).reduce((a, r) => a + Number(r.cost_usd), 0);
     if (!withinKeyLimit(spent, caller.limitUsd)) {
-      return err(402, "This API key has reached its credit limit. Raise the limit in your dashboard.", "insufficient_quota");
+      return err(
+        402,
+        "This API key has reached its credit limit. Raise the limit in your dashboard.",
+        "insufficient_quota",
+      );
     }
   }
 
   const [{ data: account }, { data: adminRole }] = await Promise.all([
     db.from("customer_accounts").select("balance_usd").eq("user_id", caller.userId).maybeSingle(),
-    db.from("user_roles").select("id").eq("user_id", caller.userId).eq("role", "admin").maybeSingle(),
+    db
+      .from("user_roles")
+      .select("id")
+      .eq("user_id", caller.userId)
+      .eq("role", "admin")
+      .maybeSingle(),
   ]);
   const isAdmin = !!adminRole;
   if (!canSpend(Number(account?.balance_usd ?? 0), isAdmin)) {
-    return err(402, "Insufficient balance. Add credits in your dashboard to continue.", "insufficient_quota");
+    return err(
+      402,
+      "Insufficient balance. Add credits in your dashboard to continue.",
+      "insufficient_quota",
+    );
   }
 
   const requested = typeof body["model"] === "string" ? body["model"] : "";
@@ -135,9 +183,15 @@ export async function runChat(caller: Caller, body: Record<string, unknown>): Pr
   let messages = body["messages"] as Array<Record<string, unknown>>;
   let modelName = requested;
 
-  const applyAgent = (agent: { system_prompt: string | null; temperature: number | null; model: string }) => {
-    if (agent.system_prompt) messages = [{ role: "system", content: agent.system_prompt }, ...messages];
-    if (agent.temperature != null && body["temperature"] == null) body["temperature"] = Number(agent.temperature);
+  const applyAgent = (agent: {
+    system_prompt: string | null;
+    temperature: number | null;
+    model: string;
+  }) => {
+    if (agent.system_prompt)
+      messages = [{ role: "system", content: agent.system_prompt }, ...messages];
+    if (agent.temperature != null && body["temperature"] == null)
+      body["temperature"] = Number(agent.temperature);
     modelName = agent.model;
   };
 
@@ -178,7 +232,8 @@ export async function runChat(caller: Caller, body: Record<string, unknown>): Pr
       route = r.data;
     }
   }
-  if (!route && !isAdmin) return err(404, `Model ${modelName} is not available`, "invalid_request_error");
+  if (!route && !isAdmin)
+    return err(404, `Model ${modelName} is not available`, "invalid_request_error");
   const upstreamModel = route?.upstream_model ?? modelName;
   const pricing = route ?? { cost_input_per_m: 0, cost_output_per_m: 0, margin_pct: 0 };
 
@@ -221,10 +276,17 @@ export async function runChat(caller: Caller, body: Record<string, unknown>): Pr
       .select("id")
       .single();
     if (charge > 0) {
-      await db.rpc("charge_account", { _user_id: caller.userId, _amount: charge, _log_id: row?.id as string });
+      await db.rpc("charge_account", {
+        _user_id: caller.userId,
+        _amount: charge,
+        _log_id: row?.id as string,
+      });
     }
     if (caller.keyId) {
-      await db.from("client_keys").update({ last_used_at: new Date().toISOString() }).eq("id", caller.keyId);
+      await db
+        .from("client_keys")
+        .update({ last_used_at: new Date().toISOString() })
+        .eq("id", caller.keyId);
     }
   };
 
@@ -245,7 +307,10 @@ export async function runChat(caller: Caller, body: Record<string, unknown>): Pr
     await log(upstream.status, undefined, text);
     return new Response(text, {
       status: upstream.status,
-      headers: { ...CORS, "Content-Type": upstream.headers.get("content-type") ?? "application/json" },
+      headers: {
+        ...CORS,
+        "Content-Type": upstream.headers.get("content-type") ?? "application/json",
+      },
     });
   }
 

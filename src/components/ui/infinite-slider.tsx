@@ -69,7 +69,11 @@ export function InfiniteSlider({
           .infinite-slider-track { animation: none !important; }
         }
       `}</style>
-      <div ref={measureRef} className="infinite-slider-track flex w-max will-change-transform" style={style}>
+      <div
+        ref={measureRef}
+        className="infinite-slider-track flex w-max will-change-transform"
+        style={style}
+      >
         {children}
         {children}
       </div>

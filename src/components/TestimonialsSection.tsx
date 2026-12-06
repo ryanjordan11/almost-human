@@ -12,16 +12,14 @@ type Testimonial = {
 
 const testimonials: Testimonial[] = [
   {
-    quote:
-      "One API replaced integrations we spent months building individually.",
+    quote: "One API replaced integrations we spent months building individually.",
     image: "/testimonials/person-1.webp",
     name: "Maya Chen",
     role: "Staff Engineer",
     company: "Northline",
   },
   {
-    quote:
-      "We can switch between AI providers without rewriting our application.",
+    quote: "We can switch between AI providers without rewriting our application.",
     image: "/testimonials/person-2.webp",
     name: "Jonah Reed",
     role: "Head of Platform",
@@ -35,8 +33,7 @@ const testimonials: Testimonial[] = [
     company: "Stackform",
   },
   {
-    quote:
-      "Having access to over 1,000 models from one place changes everything.",
+    quote: "Having access to over 1,000 models from one place changes everything.",
     image: "/testimonials/person-4.webp",
     name: "Alex Ortiz",
     role: "Founding Engineer",
@@ -50,8 +47,7 @@ const testimonials: Testimonial[] = [
     company: "Lumen Desk",
   },
   {
-    quote:
-      "We can test different models without rebuilding our infrastructure.",
+    quote: "We can test different models without rebuilding our infrastructure.",
     image: "/testimonials/person-6.webp",
     name: "Chris Vogel",
     role: "Backend Lead",
@@ -65,16 +61,14 @@ const testimonials: Testimonial[] = [
     company: "Canvasly",
   },
   {
-    quote:
-      "We have the flexibility to choose the right model for every task.",
+    quote: "We have the flexibility to choose the right model for every task.",
     image: "/testimonials/person-8.webp",
     name: "Marcus Hale",
     role: "DevOps",
     company: "Brightwire",
   },
   {
-    quote:
-      "This is how accessing AI models should have worked from the beginning.",
+    quote: "This is how accessing AI models should have worked from the beginning.",
     image: "/testimonials/person-9.webp",
     name: "Riley Santos",
     role: "Full-stack Engineer",
@@ -100,7 +94,7 @@ export function TestimonialsSection() {
         playsInline
         preload="metadata"
         aria-hidden="true"
-        src="/000labs-hero.mp4"
+        src="/almost-human-hero.mp4"
       />
       <div className="absolute inset-0 bg-black/80" aria-hidden="true" />
 
@@ -128,22 +122,12 @@ export function TestimonialsSection() {
               <TestimonialsCard key={testimonial.name} testimonial={testimonial} />
             ))}
           </InfiniteSlider>
-          <InfiniteSlider
-            className="hidden md:block"
-            direction="vertical"
-            gap={24}
-            speed={50}
-          >
+          <InfiniteSlider className="hidden md:block" direction="vertical" gap={24} speed={50}>
             {secondColumn.map((testimonial) => (
               <TestimonialsCard key={testimonial.name} testimonial={testimonial} />
             ))}
           </InfiniteSlider>
-          <InfiniteSlider
-            className="hidden lg:block"
-            direction="vertical"
-            gap={24}
-            speed={35}
-          >
+          <InfiniteSlider className="hidden lg:block" direction="vertical" gap={24} speed={35}>
             {thirdColumn.map((testimonial) => (
               <TestimonialsCard key={testimonial.name} testimonial={testimonial} />
             ))}
@@ -177,9 +161,7 @@ function TestimonialsCard({
           <AvatarFallback>{name.charAt(0)}</AvatarFallback>
         </Avatar>
         <div className="flex flex-col">
-          <cite className="font-medium not-italic leading-5 tracking-tight text-white">
-            {name}
-          </cite>
+          <cite className="font-medium not-italic leading-5 tracking-tight text-white">{name}</cite>
           <span className="text-muted-foreground text-sm leading-5 tracking-tight">
             {role}
             {company ? `, ${company}` : ""}

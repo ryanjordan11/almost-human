@@ -54,8 +54,8 @@ const PROVIDER_LOGOS: Record<string, string> = {
   baseten: "/provider-logos/dev-baseten-dd496f12.svg",
   respan: "/provider-logos/dev-respan-41842c6e.png",
   elevenlabs: "/provider-logos/dev-elevenlabs-0ff6b146.svg",
-  "000labs": "/000labs-logoi.png",
-  "000 labs": "/000labs-logoi.png",
+  "almost-human": "/almost-human-logoi.png",
+  "almost human": "/almost-human-logoi.png",
 };
 
 /** Black / dark marks that disappear on black UI — force white. */
@@ -81,7 +81,11 @@ const INVERT_LOGOS = new Set([
 ]);
 
 export const providerKey = (name: string) =>
-  name.trim().toLowerCase().replace(/[._-]+/g, " ").replace(/\s+/g, " ");
+  name
+    .trim()
+    .toLowerCase()
+    .replace(/[._-]+/g, " ")
+    .replace(/\s+/g, " ");
 
 export function needsLogoInvert(name: string) {
   return INVERT_LOGOS.has(providerKey(name));

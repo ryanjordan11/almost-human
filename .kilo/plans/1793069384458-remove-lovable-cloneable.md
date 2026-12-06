@@ -1,9 +1,11 @@
 # Remove Lovable and make cloneable per client
 
 ## Goal
+
 Decouple app from Lovable (vite config, auth storage, error reporting, README) and make branding/env-driven so each client clone is just env + domain.
 
 ## Scope
+
 - Remove Lovable-only packages and config; standard TanStack Start vite setup.
 - Remove `src/integrations/lovable`, `src/lib/lovable-error-reporting.ts`, and preview brokered storage fallback.
 - Make `src/lib/origin.ts` env-driven (`VITE_SITE_URL`, `VITE_API_BASE_URL`) with current values as defaults.
@@ -11,6 +13,7 @@ Decouple app from Lovable (vite config, auth storage, error reporting, README) a
 - Add `.env.example` listing all required vars.
 
 ## Tasks
+
 1. `vite.config.ts`: replace `@lovable.dev/vite-tanstack-config` with standard `@tanstack/react-start` + vite plugins (react, tailwind, tsconfig paths, nitro). Keep `server.entry = "server"`.
 2. `package.json`: remove `@lovable.dev/cloud-auth-js`, `@lovable.dev/vite-tanstack-config`; add needed dev deps if missing (vite react plugin etc). Run install.
 3. Delete `src/integrations/lovable/index.ts` and `src/lib/lovable-error-reporting.ts`; remove imports/usages (grep).
@@ -22,13 +25,16 @@ Decouple app from Lovable (vite config, auth storage, error reporting, README) a
 9. Run lint + tests + build to verify.
 
 ## Risks
+
 - Vite config replacement must preserve SSR entry and path alias.
 - Removing preview storage may break in-editor preview auth; acceptable post-Lovable.
 - Env-driven origin changes displayed API examples; ensure defaults keep current domain.
 
 ## Validation
+
 - `npm run lint`, `npm run test`, `npm run build` pass.
 - `npm run dev` boots and Supabase client initializes with env.
 
 ## Open
+
 - Hosting target (Vercel/Cloudflare) affects nitro preset; decide before build config.

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
-const STORAGE_KEY = "000labs.intro.seen";
+const STORAGE_KEY = "almost-human.intro.seen";
 
 export function VideoIntro({ onComplete }: { onComplete: () => void }) {
   const [mounted, setMounted] = useState(false);
@@ -71,13 +71,13 @@ export function VideoIntro({ onComplete }: { onComplete: () => void }) {
       <video
         ref={videoRef}
         className="zero-labs-video zero-labs-video-primary"
-        src="/000labs-hero.mp4"
+        src="/almost-human-hero.mp4"
         autoPlay
         muted
         loop
         playsInline
         preload="auto"
-        aria-label="000labs hero video"
+        aria-label="Almost Human hero video"
       />
       <div
         className={`zero-labs-title ${titleReady ? "zero-labs-title-visible" : ""}`}
@@ -89,15 +89,17 @@ export function VideoIntro({ onComplete }: { onComplete: () => void }) {
             INDEPENDENT INTELLIGENCE INFRASTRUCTURE
           </div>
           <h1 aria-label="000 labs.xyz">
-            {["0", "0", "0", " ", "l", "a", "b", "s", ".", "x", "y", "z"].map((character, index) => (
-              <span
-                className={`zero-labs-letter ${character === "." ? "zero-labs-accent" : ""}`}
-                style={{ "--letter-index": index } as CSSProperties}
-                key={`${character}-${index}`}
-              >
-                {character}
-              </span>
-            ))}
+            {["0", "0", "0", " ", "l", "a", "b", "s", ".", "x", "y", "z"].map(
+              (character, index) => (
+                <span
+                  className={`zero-labs-letter ${character === "." ? "zero-labs-accent" : ""}`}
+                  style={{ "--letter-index": index } as CSSProperties}
+                  key={`${character}-${index}`}
+                >
+                  {character}
+                </span>
+              ),
+            )}
           </h1>
           <p className="zero-labs-subtitle">Deterministic Architecture</p>
           <div className="zero-labs-status">

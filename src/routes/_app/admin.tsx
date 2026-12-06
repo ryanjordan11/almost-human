@@ -2,7 +2,9 @@ import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 
 export const Route = createFileRoute("/_app/admin")({
-  head: () => ({ meta: [{ title: "Admin — 000 Labs" }, { name: "robots", content: "noindex, nofollow" }] }),
+  head: () => ({
+    meta: [{ title: "Admin — 000 Labs" }, { name: "robots", content: "noindex, nofollow" }],
+  }),
   component: AdminLayout,
 });
 

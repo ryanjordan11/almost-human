@@ -4,10 +4,10 @@ import { SimpleStaticPage } from "@/components/SimpleStaticPage";
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: "Privacy Policy — 000 Labs" },
+      { title: "Privacy Policy — Almost Human" },
       {
         name: "description",
-        content: "Privacy Policy for the 000 Labs API Gateway at 000labs.xyz.",
+        content: "Privacy Policy for the Almost Human API Gateway at almosthuman.org.uk.",
       },
     ],
   }),
@@ -26,11 +26,11 @@ function PrivacyPage() {
     <SimpleStaticPage title="Privacy Policy">
       <p style={p}>
         <strong style={{ color: "#fff" }}>Website:</strong>{" "}
-        <a href="https://000labs.xyz" style={{ color: "#fff" }}>
-          https://000labs.xyz
+        <a href="https://almosthuman.org.uk" style={{ color: "#fff" }}>
+          https://almosthuman.org.uk
         </a>
         <br />
-        <strong style={{ color: "#fff" }}>Service:</strong> 000 Labs API Gateway
+        <strong style={{ color: "#fff" }}>Service:</strong> Almost Human API Gateway
         <br />
         <strong style={{ color: "#fff" }}>Contact:</strong>{" "}
         <a href="mailto:admin@000labs.xyz" style={{ color: "#fff" }}>
@@ -43,10 +43,10 @@ function PrivacyPage() {
       <section style={section}>
         <h2 style={h2}>1. Introduction</h2>
         <p style={p}>
-          This Privacy Policy explains how 000 Labs (&quot;we&quot;, &quot;us&quot;, &quot;our&quot; or
-          the &quot;Provider&quot;) collects, uses, stores, discloses and protects personal
-          information when you access or use 000labs.xyz, its API gateway, applications and
-          associated services (collectively, the &quot;Platform&quot;).
+          This Privacy Policy explains how Almost Human (&quot;we&quot;, &quot;us&quot;,
+          &quot;our&quot; or the &quot;Provider&quot;) collects, uses, stores, discloses and
+          protects personal information when you access or use almosthuman.org.uk, its API gateway,
+          applications and associated services (collectively, the &quot;Platform&quot;).
         </p>
         <p style={p}>
           We respect your privacy and are committed to handling personal information responsibly and
@@ -180,16 +180,16 @@ function PrivacyPage() {
           operate, maintain, secure and support the Platform.
         </p>
         <p style={p}>
-          <strong style={{ color: "#fff" }}>AI model providers:</strong> To the third-party providers
-          selected to process your API requests.
+          <strong style={{ color: "#fff" }}>AI model providers:</strong> To the third-party
+          providers selected to process your API requests.
         </p>
         <p style={p}>
           <strong style={{ color: "#fff" }}>Payment providers:</strong> To process payments,
           subscriptions, refunds and billing-related activities.
         </p>
         <p style={p}>
-          <strong style={{ color: "#fff" }}>Legal requirements:</strong> Where disclosure is required
-          by law, regulation, court order or competent authority.
+          <strong style={{ color: "#fff" }}>Legal requirements:</strong> Where disclosure is
+          required by law, regulation, court order or competent authority.
         </p>
         <p style={p}>
           <strong style={{ color: "#fff" }}>Security and protection:</strong> Where reasonably
@@ -197,9 +197,9 @@ function PrivacyPage() {
           Service.
         </p>
         <p style={p}>
-          <strong style={{ color: "#fff" }}>Business transfers:</strong> In connection with a merger,
-          acquisition, restructuring or transfer of business assets, subject to applicable privacy
-          requirements.
+          <strong style={{ color: "#fff" }}>Business transfers:</strong> In connection with a
+          merger, acquisition, restructuring or transfer of business assets, subject to applicable
+          privacy requirements.
         </p>
         <p style={p}>We do not sell personal information to third parties.</p>
       </section>
@@ -207,18 +207,18 @@ function PrivacyPage() {
       <section style={section}>
         <h2 style={h2}>6. Data Retention</h2>
         <p style={p}>
-          We retain personal information for as long as reasonably necessary to provide the Platform,
-          fulfill the purposes described in this Policy, meet legal obligations, resolve disputes and
-          enforce agreements.
+          We retain personal information for as long as reasonably necessary to provide the
+          Platform, fulfill the purposes described in this Policy, meet legal obligations, resolve
+          disputes and enforce agreements.
         </p>
         <p style={p}>
           Different categories of information may be retained for different periods depending on
           their purpose.
         </p>
         <p style={p}>
-          Operational logs, billing records, security records and account information may be retained
-          as necessary for service administration, financial reconciliation, fraud prevention and
-          legal compliance.
+          Operational logs, billing records, security records and account information may be
+          retained as necessary for service administration, financial reconciliation, fraud
+          prevention and legal compliance.
         </p>
         <p style={p}>
           Information processed by third-party model providers may be subject to their own retention
@@ -271,8 +271,8 @@ function PrivacyPage() {
       <section style={section}>
         <h2 style={h2}>9. Your Privacy Rights</h2>
         <p style={p}>
-          Depending on your location and applicable law, you may have rights concerning your personal
-          information, including:
+          Depending on your location and applicable law, you may have rights concerning your
+          personal information, including:
         </p>
         <ul style={ul}>
           <li style={li}>The right to request access to personal information.</li>
@@ -281,16 +281,12 @@ function PrivacyPage() {
           <li style={li}>The right to object to certain processing activities.</li>
           <li style={li}>The right to request restrictions on processing.</li>
           <li style={li}>The right to request a copy of certain information.</li>
-          <li style={li}>
-            The right to withdraw consent where processing is based on consent.
-          </li>
+          <li style={li}>The right to withdraw consent where processing is based on consent.</li>
           <li style={li}>
             The right to lodge a complaint with an applicable data protection authority.
           </li>
         </ul>
-        <p style={p}>
-          To exercise applicable rights, contact us using the details provided below.
-        </p>
+        <p style={p}>To exercise applicable rights, contact us using the details provided below.</p>
         <p style={p}>We may need to verify your identity before processing certain requests.</p>
         <p style={p}>
           Some information may need to be retained where required by law or necessary for legitimate
@@ -353,8 +349,8 @@ function PrivacyPage() {
           technology, legal obligations or business practices.
         </p>
         <p style={p}>
-          Updated versions will be published on the Platform with a revised effective or last-updated
-          date.
+          Updated versions will be published on the Platform with a revised effective or
+          last-updated date.
         </p>
         <p style={p}>
           Where required by applicable law, we will provide additional notice or obtain consent for
@@ -368,11 +364,11 @@ function PrivacyPage() {
           For questions, privacy requests or concerns regarding this Privacy Policy, contact:
         </p>
         <p style={p}>
-          <strong style={{ color: "#fff" }}>000 Labs</strong>
+          <strong style={{ color: "#fff" }}>Almost Human</strong>
           <br />
           Website:{" "}
-          <a href="https://000labs.xyz" style={{ color: "#fff" }}>
-            https://000labs.xyz
+          <a href="https://almosthuman.org.uk" style={{ color: "#fff" }}>
+            https://almosthuman.org.uk
           </a>
           <br />
           Email:{" "}

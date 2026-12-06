@@ -1,9 +1,11 @@
 # Plan: Provider → Connect → Auto Model Discovery Gateway Flow
 
 ## Goal
+
 Turn the admin Providers page into provider cards with a "Connect" (API key) flow that auto-fetches each provider's models and feeds the existing Models & pricing catalog.
 
 ## Scope
+
 - Modify `src/routes/_app/admin.providers.tsx` (provider cards + connect dialog + sync button).
 - Reuse `src/lib/aihubmix-catalog.ts` for AI Hub Mix sync.
 - Add a generic OpenAI-compatible `/models` fetch for other providers.
@@ -33,17 +35,21 @@ Turn the admin Providers page into provider cards with a "Connect" (API key) flo
    - Provider card model count = `model_routes` count grouped by provider_id.
 
 ## Data flow
+
 Provider card → connect dialog → upsert provider → sync → insert/update model_routes → invalidate queries → card shows count + Models page reflects.
 
 ## Failure modes
+
 - Sync fetch fails → toast error, provider still saved (allow retry).
 - Duplicate upstream_model → upsert on (provider_id, upstream_model) unique constraint; if constraint missing, add migration.
 - Non-chat models: tag via TYPE_TAG; keep in catalog but is_public defaults false for image/video/embedding/etc. (recommended).
 
 ## Validation
+
 - Lint + typecheck.
 - Manual: connect AI Hub Mix → models appear grouped; connect a second OpenAI-compatible provider → its models appear; disable a model → hidden from public catalog.
 
 ## Open questions
+
 - Should non-chat models default to is_public=false? (Recommended yes.)
 - Need unique constraint on model_routes (provider_id, upstream_model) for upsert; confirm exists or add migration.

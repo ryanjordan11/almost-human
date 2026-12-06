@@ -8,7 +8,9 @@ export function dollarsToCents(value: unknown): number | null {
   const text = String(value).trim();
   if (!/^\d+(?:\.\d{1,2})?$/.test(text)) return null;
   const cents = Math.round(Number(text) * 100);
-  return Number.isSafeInteger(cents) && cents >= MIN_TOPUP_CENTS && cents <= MAX_TOPUP_CENTS ? cents : null;
+  return Number.isSafeInteger(cents) && cents >= MIN_TOPUP_CENTS && cents <= MAX_TOPUP_CENTS
+    ? cents
+    : null;
 }
 
 export function getStripe() {

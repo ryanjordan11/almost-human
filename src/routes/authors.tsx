@@ -14,18 +14,20 @@ function authorsFromModels(models: CatalogModel[]): Author[] {
     const name = model.provider_label?.trim() || "Other";
     counts.set(name, (counts.get(name) ?? 0) + 1);
   }
-  if (![...counts.keys()].some((name) => /^000\s*labs$/i.test(name))) {
-    counts.set("000Labs", 0);
+  if (![...counts.keys()].some((name) => /^Almost\s*Human$/i.test(name))) {
+    counts.set("Almost Human", 0);
   }
   return [...counts.entries()]
     .map(([name, count]) => ({ name, count }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
-    .sort((a, b) => Number(b.name === "000Labs") - Number(a.name === "000Labs"));
+    .sort((a, b) => Number(b.name === "Almost Human") - Number(a.name === "Almost Human"));
 }
 
 function AuthorLogo({ author }: { author: Author }) {
-  if (/^000\s*labs$/i.test(author.name)) {
-    return <img className="authors-logo" src="/000labs-logoi.png" alt={`${author.name} logo`} />;
+  if (/^Almost\s*Human$/i.test(author.name)) {
+    return (
+      <img className="authors-logo" src="/almost-human-logoi.png" alt={`${author.name} logo`} />
+    );
   }
   return (
     <span className="authors-logo-wrap">
@@ -57,10 +59,10 @@ export const Route = createFileRoute("/authors")({
   loader: () => getCatalog(),
   head: () => ({
     meta: [
-      { title: "Model Providers — 000 Labs" },
+      { title: "Model Providers — Almost Human" },
       {
         name: "description",
-        content: "Explore the companies and labs behind the models available through 000 Labs.",
+        content: "Explore the companies and labs behind the models available through Almost Human.",
       },
     ],
   }),

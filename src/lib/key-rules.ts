@@ -23,7 +23,10 @@ function ipv4ToInt(ip: string): number | null {
 }
 
 /** null/empty = any IP. Entries are exact IPs (v4 or v6) or IPv4 CIDR ranges like 10.0.0.0/8. */
-export function ipAllowed(ip: string | null | undefined, allowed: string[] | null | undefined): boolean {
+export function ipAllowed(
+  ip: string | null | undefined,
+  allowed: string[] | null | undefined,
+): boolean {
   if (!allowed || allowed.length === 0) return true;
   if (!ip) return false;
   const ipN = ipv4ToInt(ip);
@@ -36,6 +39,6 @@ export function ipAllowed(ip: string | null | undefined, allowed: string[] | nul
     if (ipN == null || baseN == null || !(bits >= 0 && bits <= 32)) return false;
     if (bits === 0) return true;
     const mask = (0xffffffff << (32 - bits)) >>> 0;
-    return ((ipN & mask) >>> 0) === ((baseN & mask) >>> 0);
+    return (ipN & mask) >>> 0 === (baseN & mask) >>> 0;
   });
 }

@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -7,9 +8,11 @@
 >
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
+
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+
 - Public website and API addresses are centralized in `src/lib/origin.ts`; displayed API examples never derive their base from the preview origin.
 - Gateway logic lives in `src/lib/gateway.server.ts`; `/v1/*` and `/api/public/v1/*` routes are thin wrappers so the API stays reachable even if the site is private.
 - Client API keys are stored only as SHA-256 hashes; the gateway authenticates them with the service-role client inside the handler.

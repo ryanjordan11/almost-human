@@ -1,4 +1,8 @@
-export type ModelPricing = { cost_input_per_m: number; cost_output_per_m: number; margin_pct: number };
+export type ModelPricing = {
+  cost_input_per_m: number;
+  cost_output_per_m: number;
+  margin_pct: number;
+};
 export type Usage = { prompt_tokens?: number; completion_tokens?: number } | undefined;
 
 const round = (n: number) => Math.round(n * 1e8) / 1e8;

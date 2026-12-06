@@ -1,4 +1,5 @@
 # Roadmap
+
 - [x] Use canonical production website/API addresses in all displayed examples and verify homepage/docs/customer console.
 - [x] Standardize homepage, documentation, integration and SDK key references to 000_LABS_API_KEY.
 - [x] Gateway proxy /v1/chat/completions, /v1/models (auth, rate limit, logs)

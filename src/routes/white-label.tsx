@@ -13,7 +13,8 @@ export const Route = createFileRoute("/white-label")({
       { property: "og:title", content: "White Label AI Provider — 000 Labs" },
       {
         property: "og:description",
-        content: "Stop renting AI. Own the lab — we clone our white-label AI gateway, connect your Stripe, and hand you the keys for $59.",
+        content:
+          "Stop renting AI. Own the lab — we clone our white-label AI gateway, connect your Stripe, and hand you the keys for $59.",
       },
     ],
   }),
@@ -168,7 +169,9 @@ function WhiteLabelPage() {
         </h1>
         <p className="sub">
           <span>
-            Why pay hundreds a month when you could be making money like the big AI providers, and running your own apps for pennies? We clone our white-label AI gateway, connect your Stripe, and hand you the keys for $59.
+            Why pay hundreds a month when you could be making money like the big AI providers, and
+            running your own apps for pennies? We clone our white-label AI gateway, connect your
+            Stripe, and hand you the keys for $59.
           </span>
         </p>
         <div className="cta-row">

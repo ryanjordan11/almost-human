@@ -4,10 +4,10 @@ import { SimpleStaticPage } from "@/components/SimpleStaticPage";
 export const Route = createFileRoute("/cookie-policy")({
   head: () => ({
     meta: [
-      { title: "Cookie Policy — 000 Labs" },
+      { title: "Cookie Policy — Almost Human" },
       {
         name: "description",
-        content: "Cookie Policy for the 000 Labs API Gateway at 000labs.xyz.",
+        content: "Cookie Policy for the Almost Human API Gateway at almosthuman.org.uk.",
       },
     ],
   }),
@@ -26,11 +26,11 @@ function CookiePolicyPage() {
     <SimpleStaticPage title="Cookie Policy">
       <p style={p}>
         <strong style={{ color: "#fff" }}>Website:</strong>{" "}
-        <a href="https://000labs.xyz" style={{ color: "#fff" }}>
-          https://000labs.xyz
+        <a href="https://almosthuman.org.uk" style={{ color: "#fff" }}>
+          https://almosthuman.org.uk
         </a>
         <br />
-        <strong style={{ color: "#fff" }}>Service:</strong> 000 Labs API Gateway
+        <strong style={{ color: "#fff" }}>Service:</strong> Almost Human API Gateway
         <br />
         <strong style={{ color: "#fff" }}>Contact:</strong>{" "}
         <a href="mailto:admin@000labs.xyz" style={{ color: "#fff" }}>
@@ -43,9 +43,10 @@ function CookiePolicyPage() {
       <section style={section}>
         <h2 style={h2}>1. Introduction</h2>
         <p style={p}>
-          This Cookie Policy explains how 000 Labs (&quot;we&quot;, &quot;us&quot;, &quot;our&quot; or
-          the &quot;Provider&quot;) uses cookies and similar technologies when you visit or use
-          000labs.xyz and its associated services (the &quot;Platform&quot;).
+          This Cookie Policy explains how Almost Human (&quot;we&quot;, &quot;us&quot;,
+          &quot;our&quot; or the &quot;Provider&quot;) uses cookies and similar technologies when
+          you visit or use almosthuman.org.uk and its associated services (the
+          &quot;Platform&quot;).
         </p>
         <p style={p}>
           This Policy describes the types of cookies that may be used, why they are used and how you
@@ -55,7 +56,9 @@ function CookiePolicyPage() {
 
       <section style={section}>
         <h2 style={h2}>2. What Are Cookies?</h2>
-        <p style={p}>Cookies are small text files stored on your device when you visit a website.</p>
+        <p style={p}>
+          Cookies are small text files stored on your device when you visit a website.
+        </p>
         <p style={p}>
           They help websites remember information about your visit, maintain authenticated sessions,
           improve functionality and understand how visitors interact with services.
@@ -88,9 +91,7 @@ function CookiePolicyPage() {
         </p>
 
         <h3 style={h3}>3.2 Functional Cookies</h3>
-        <p style={p}>
-          Functional cookies may be used to remember user preferences and settings.
-        </p>
+        <p style={p}>Functional cookies may be used to remember user preferences and settings.</p>
         <p style={p}>They may support:</p>
         <ul style={ul}>
           <li style={li}>User interface preferences.</li>
@@ -113,7 +114,8 @@ function CookiePolicyPage() {
           <li style={li}>General usage trends.</li>
         </ul>
         <p style={p}>
-          Analytics information may be processed by third-party analytics providers where applicable.
+          Analytics information may be processed by third-party analytics providers where
+          applicable.
         </p>
 
         <h3 style={h3}>3.4 Third-Party Cookies</h3>
@@ -122,8 +124,8 @@ function CookiePolicyPage() {
           technologies.
         </p>
         <p style={p}>
-          These may include payment providers, authentication services, analytics providers and other
-          integrated services.
+          These may include payment providers, authentication services, analytics providers and
+          other integrated services.
         </p>
         <p style={p}>
           For example, Stripe may use cookies and similar technologies when processing payments or
@@ -173,9 +175,7 @@ function CookiePolicyPage() {
 
       <section style={section}>
         <h2 style={h2}>6. Cookie Retention</h2>
-        <p style={p}>
-          Cookies may be stored for different periods depending on their purpose.
-        </p>
+        <p style={p}>Cookies may be stored for different periods depending on their purpose.</p>
         <p style={p}>Session cookies generally expire when you close your browser.</p>
         <p style={p}>
           Persistent cookies may remain on your device until their expiration date or until you
@@ -202,11 +202,11 @@ function CookiePolicyPage() {
         <h2 style={h2}>8. Contact</h2>
         <p style={p}>For questions regarding this Cookie Policy or our use of cookies, contact:</p>
         <p style={p}>
-          <strong style={{ color: "#fff" }}>000 Labs</strong>
+          <strong style={{ color: "#fff" }}>Almost Human</strong>
           <br />
           Website:{" "}
-          <a href="https://000labs.xyz" style={{ color: "#fff" }}>
-            https://000labs.xyz
+          <a href="https://almosthuman.org.uk" style={{ color: "#fff" }}>
+            https://almosthuman.org.uk
           </a>
           <br />
           Email:{" "}

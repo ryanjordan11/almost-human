@@ -11,7 +11,7 @@ export function AppTopBar() {
       {/* Header Bar */}
       <header className="bar">
         <Link className="brand" to="/">
-          <img src="/000labs-logoi.png" alt="000 Labs" className="brand-logo" />
+          <img src="/almost-human-logoi.png" alt="Almost Human" className="brand-logo" />
         </Link>
 
         <nav className={`nav ${isNavOpen ? "open" : ""}`}>
